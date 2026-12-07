@@ -24,7 +24,7 @@ Tenx's **updated** documents (folder `Technical Challenge updated`) ask for a **
 
 ## Environment decision
 - **Dev machine: GitHub Codespace** (Linux container, free 120 core-h; 2-core ≈ 60 h — stop it when idle). Pi interactive testing, building, git happen here. Keys as Codespaces secrets.
-- **Benchmark runs: Modal sandboxes** via `harbor run -e modal` (changed 2026-12-07: Daytona and E2B free tiers cap a sandbox at 10 GB disk; SWE-rebench tasks ask for 16 GB — see repo `research/2026-12-07-platform-and-providers.md` §1). Modal only for now; a better 16 GB PC = possible backup for tuning runs only. Orchestrated from the Codespace or WSL (Harbor CLI only — Pi itself never runs on the host). Monday check: does a long `harbor run` survive Codespace idle timeout? If not, orchestrate from WSL.
+- **Benchmark runs (updated 2026-12-07, late):** Harbor with Docker (`-e docker`) on the better PC (Windows 11, 16 GB RAM, ~200 GB free), from the repo's dev container opened locally; heavy work moved there. Held-out runs: decided Thursday from measured time per task — all A/B/Best on the PC if they fit, otherwise all on Modal. Modal and the Codespace are backups. Daytona dropped (10 GB disk cap vs 16 GB per task).
 - **Model pool:** decided Monday evening after measuring one real task (Mode Z $0 free tiers vs Mode S ~$5–20). Pool must be ≥2 providers, priciest ≥3× cheapest per token.
 
 ## Plugin architecture (unchanged from v2, summarised)

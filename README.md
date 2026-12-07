@@ -23,9 +23,9 @@ A Pi plugin that decides, before each LLM call and for each sub-task, which mode
 *TBD* (decided after measuring a real task; ≥2 providers, priciest ≥3× the cheapest per token).
 
 ## Development environment
-This repo opens in a GitHub Codespace (`.devcontainer/`). Pi has no permission prompts, so it only runs inside the Codespace or Harbor's sandboxes — never on a personal machine with personal credentials. API keys are Codespaces secrets.
+This repo opens in a dev container (`.devcontainer/`) — locally through VS Code Dev Containers, or as a GitHub Codespace. Pi has no permission prompts, so it only runs inside containers (the dev container, Harbor's task containers) or cloud sandboxes — never directly on a host machine. API keys are project-only keys, kept in a git-ignored `.env` locally or as Codespaces secrets.
 
-Benchmark runs use Harbor with **Modal** sandboxes (`-e modal`): every SWE-rebench task asks for 8 GB memory and 16 GB disk, which Modal's limits allow (Daytona's and E2B's free tiers cap disk at 10 GB). See [research/2026-12-07-platform-and-providers.md](research/2026-12-07-platform-and-providers.md) §1.
+Benchmark runs use Harbor with **Docker on a 16 GB Windows 11 machine** (`-e docker`, from the same dev container opened locally); **Modal** sandboxes (`-e modal`) are the backup. Every SWE-rebench task asks for 8 GB memory and 16 GB disk (Daytona's and E2B's free tiers cap disk at 10 GB). See [research/2026-12-07-platform-and-providers.md](research/2026-12-07-platform-and-providers.md) §1.
 
 ## Prior work and credits
 *TBD.*

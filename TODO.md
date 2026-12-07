@@ -11,11 +11,11 @@ Owner: **U** = Samuel, **C** = Claude, **U+C** = together. Requirement/deliverab
 - [ ] **P0.3 (U)** Ask tenx: held-out list size + arrival time; repo public/private & grader access; is the Monday Sim Hours sitting still on? *Done when:* answers in NOTES.md.
 - [ ] **P0.4 (U)** Copy the Sim Hours authoring-skill format from the Author page. *Done when:* shared with Claude (by Tue morning).
 - [x] **P0.5 (C)** Repo + skeleton + devcontainer. *Evidence:* commit 6d53b55, github.com/SammyG02/trp2-week1-routed-harness (private).
-- [ ] **P0.6 (U+C)** Start Codespace; set secrets; idle timeout to max.
+- [ ] **P0.6 (U+C)** Set up the better PC (changed 2026-12-07; see HANDOFF.md §1): WSL2 + Docker Desktop, repo cloned in WSL, opened in the local dev container, keys in git-ignored `.env` wired into the container. (Codespace = backup.)
 
 ## Phase 1 — Platform proof (Mon 7)
 - [ ] **P1.1 (C)** Harbor 0.28.0, Node, Pi 1.8.0 installed in Codespace; versions in README. *Evidence:* README "Pinned platform".
-- [ ] **P1.2 (C)** One task with `-a oracle -e modal`; confirm Modal gives the 8 GB / 16 GB the task asks for; work out the real Modal cost per task from the run files (decides whether $30/month is enough, or whether the better-PC backup is needed for tuning runs). *Evidence:* `runs/smoke/oracle/`, NOTES.md.
+- [ ] **P1.2 (C)** One task with `-a oracle -e docker` on the better PC; measure memory, disk, image size and wall-clock per task; prune the image afterwards. The time per task decides (on Thursday) whether held-out runs fit on the PC or go to Modal. *Evidence:* `runs/smoke/oracle/`, NOTES.md.
 - [ ] **P1.3 (C)** Same task with `-a pi --ak version=1.8.0` on a free model; tokens/calls/time measured; check Harbor's `gemini` vs Pi's `google` provider name works. *Evidence:* `runs/smoke/pi/`, NOTES.md.
 - [ ] **P1.4 (C)** Mid-run model-change test (setModel on `turn_end`; and via `route()`). *Evidence:* `experiments/midrun/`. (R9)
 - [ ] **P1.5 (C)** Does changing effort keep the cache? *Evidence:* `experiments/effort-cache/`. (Ownership)
@@ -23,7 +23,7 @@ Owner: **U** = Samuel, **C** = Claude, **U+C** = together. Requirement/deliverab
 - [ ] **P1.7 (C)** Search for open routers released since 5 Dec. *Evidence:* README "Prior work". *Started:* research note §5 (none found first-published after 5 Dec; `pi-task-router` 3 Dec and `pi-subagent-tiers` 4 Dec to read and cite).
 - [ ] **P1.8 (U+C)** Budget decision (Mode Z $0 vs Mode S ~$5–20) + model pool (≥2 providers, priciest ≥3× cheapest). *Evidence:* NOTES.md, README.
 - [ ] **P1.9 (C)** 10–15 tuning tasks chosen. *Evidence:* TUNING.md.
-- [ ] **P1.10 (U+C)** Walkthrough: Harbor/Pi/Modal; mid-run result.
+- [ ] **P1.10 (U+C)** Walkthrough: Harbor/Pi/Docker on the PC; mid-run result.
 
 ## Phase 2 — Plugin core (Tue 8)
 - [ ] **P2.1 (C)** Policy schema + loader + `apply()` with rule ids; floors after engine. (R1)

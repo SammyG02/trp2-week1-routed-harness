@@ -53,4 +53,11 @@ Full notes with sources: [research/2026-12-07-platform-and-providers.md](researc
 ### Modal account (P0.1)
 - Observed at sign-up (Modal dashboard, 2026-12-07): "You have $1 of $30/mo in free credits. Add a payment method to unlock the rest." The pricing page did not say this. We work within the $1 of free credit.
 - Token created in the Modal web UI (not installed on the laptop); stored as Codespaces secrets `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET` (user, 2026-12-07).
-- **Spending rule (user asked for very conservative use):** nothing runs on Modal before P1.2; the first run is one oracle task, one at a time, no retries, with a time cap; measure its cost before anything else. Every further Modal run needs the user's OK with an expected cost stated first. Before adding a card, check for a spending limit.
+- **Spending rule (Samuel asked for very conservative use):** nothing runs on Modal before P1.2; the first run is one oracle task, one at a time, no retries, with a time cap; measure its cost before anything else. Every further Modal run needs the user's OK with an expected cost stated first. Before adding a card, check for a spending limit.
+
+### Decision update (2026-12-07, late) — better PC does the heavy work
+- Samuel has a better PC for the whole week: Windows 11, 16 GB RAM, about 200 GB free disk. WSL2 + Docker Desktop and long runs are agreed.
+- **Heavy work moves to that PC** (replaces "Modal only for now" above): repo opened in a local dev container (same `.devcontainer/`), Harbor with `-e docker`. Smoke tests, experiments and tuning run there at no cost.
+- **Held-out runs:** decided Thursday from the time per task measured on the PC. All of A, B and Best on the PC if 60 runs fit before Sat 23:00 EAT; otherwise all on Modal (card + spending limit). Never split configurations across machines.
+- Modal and the Codespace become backups. Keys on the PC live in a git-ignored `.env`, never committed.
+- Unverified, to check at install: Docker Desktop licence terms; how much memory WSL2/Docker gets by default (set about 12 GB in `.wslconfig`).
