@@ -102,3 +102,11 @@ OpenRouter `:free`: 20 requests/min; 50/day (1,000/day after buying at least 10 
 - Admission checklist on the page: the world compiles · in the target domain (software) · observability (dashboards, traces, logs, metrics, alerts or CI) · enough components · ≥3 admitted scenarios (max 10) · each admitted scenario's sealed half complete.
 - Deadline: the page shows 12/12 22:00, but Samuel confirmed the interim is due **Wed 9 Dec, 23:00 EAT**. We work to Wednesday.
 - To find out in P0.4: what "compiles" means, how many components are enough, and whether the world can be read back to save in `interim/world/`.
+
+## 2026-12-08 — Assignment documents re-read
+Read: the three documents in `assignment-docs/` (brief, Interim, Final; the two "Copy of" files are byte-identical to the originals). The folder is kept out of git (`.git/info/exclude`). No comments or tracked changes in them; file dates 6–7 Dec, i.e. the updated versions this plan was built from. **Nothing in them changes the plan.** What the repo had not yet captured:
+- **Interim authoring wording.** The Interim doc says to author "with the authoring skill on the Author page and load it with Import & check"; `interim/world/` = "the world and scenario files as loaded with Import & check"; `interim/ADMISSION.md` = "each scenario's Admission result". Our 8 Dec note says authoring is over MCP. P0.4 must confirm the MCP route yields both of those.
+- **Prior work named by the brief:** `pi-jev-router` 0.5.0 (MIT, once-per-session Jev routing), link pi.dev/packages/pi-jev-router. We may read and fork it, with credit and our own parts marked. Not yet read → P1.7. If Jev is unavailable to us we use another decision model or engine and say so ("This is not penalised").
+- **Brief's claim to verify in code:** "Pi drops another model's thinking blocks after a switch, and providers differ in how they format tools and reasoning." Not checked yet → P1.11.
+- **Brief's planning figures (not measurements):** a task "takes 10 to 30 minutes and needs Docker with at least 4 GB of memory; budget about 30 GB of disk". One at a time, 60 runs ≈ 10–30 h. Makes P1.2 timing and the held-out list's arrival time (P0.3) more urgent.
+- **Rubric details** (interview questions, what scores 5 per row) copied into TRACEABILITY.md, "What each final rubric row needs for a 5".

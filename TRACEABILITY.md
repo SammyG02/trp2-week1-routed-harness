@@ -12,7 +12,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (evidence exists)
 | R2 | ≥2 engines, swappable without touching policy; ≥1 uses no LLM | P2.2, P4.1, P4.7 | `plugin/src/engines/`, tests, NOTES.md | Policy & engines | ⬜ |
 | R3 | Every switch priced before it happens (prefix, cache warm vs lifetime, prices incl. write premium); log estimate; log provider-reported cached/uncached after | P1.6, P2.4, P2.8 | `plugin/src/cost/`, `policy/prices.yaml`, traces | Switch economics 15% | ⬜ |
 | R4 | ≥2 routing levels: between calls, and sub-tasks with a written spec; context + cost stated per level | P2.5, P4.2 | `route()`, `plugin/src/subtask/`, DESIGN.md | Context integrity 10% | ⬜ |
-| R5 | Context integrity: what a switch loses; compaction = cache reset; assemble context only for sub-task specs | P2.4, P4.3 | tests, traces, DESIGN.md | Context integrity | ⬜ |
+| R5 | Context integrity: what a switch loses; compaction = cache reset; assemble context only for sub-task specs | P1.11, P2.4, P4.3 | tests, traces, DESIGN.md | Context integrity | ⬜ |
 | R6 | ≥2 run signals to step up; explicit step-down rule | P2.3 | `plugin/src/signals/`, policy, traces | Policy & engines | ⬜ |
 | R7 | Short record per decision; `/route` in plain words; end-of-task receipt (model mix, cost, cache hit rate, est. cost if pinned to A — labelled estimate); one command to switch routing off | P4.4 | `plugin/src/receipt.ts`, receipts in `runs/` | Explanation 10% | ⬜ |
 | R8 | One JSONL record per decision: engine inputs+output, rule fired, stay/switch estimates, actual usage, task outcome | P2.6, P4.8, P5.7 | `traces/` | Switch economics / Explanation | ⬜ |
@@ -31,7 +31,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (evidence exists)
 | F8 | FAILURES.md — every plugin failure, matched to PREDICTIONS scenarios | L2, P5.9 | FAILURES.md | Failure prediction 10% | ⬜ |
 | F9 | CLAIMS.md (confidence + file:lines) + KNOWN_GAPS.md (every gap) | L1, P5.10 | CLAIMS.md, KNOWN_GAPS.md | Calibrated claims 15% | ⬜ |
 | F10 | MEMO.md — one page to the VP, recommendation first | P5.11 | MEMO.md | Explanation | ⬜ |
-| OWN | A finding nobody asked for, with evidence | P1.4, P1.5, P1.6 | `experiments/`, NOTES.md | Ownership 5% | ⬜ |
+| OWN | A finding nobody asked for, with evidence (the final doc's example: "provider behaviour the documentation gets wrong") | P1.4, P1.5, P1.6 | `experiments/`, NOTES.md | Ownership 5% | ⬜ |
 
 ## Interim (interim doc)
 | ID | Item | To-do | Evidence | Rubric row | Status |
@@ -41,6 +41,19 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (evidence exists)
 | I-C | Each mechanism cited (documented or observed) | I3, L3 | `interim/SOURCES.md` | Realism | ⬜ |
 | I-P | PREDICTIONS.md, one probability per scenario with reasons | I6 | PREDICTIONS.md | Predictions 15% | ⬜ |
 | I-I | Interim interview | I8 | — | Interview 25% | ⬜ |
+
+## What each final rubric row needs for a 5 (final doc, "Rubric")
+A 3 means "the work is there and you can explain what it does, but not where it stops holding". Where an interview answer contradicts the code or traces, the row takes the lower score.
+| Row | Scores 5 when (quoted or closely paraphrased) | Interview asks | To-do |
+|---|---|---|---|
+| Switch economics 15% | Estimates hold against reported usage, and we **say with numbers when a switch pays** | Work one drawn switch decision | P2.4, P2.8, P5.2 |
+| Policy & engines 15% | Every rule in POLICY.md matches the code, floors hold, each rule explained from our traces | Why each rule exists; what an engine's answer can and cannot do | P2.1, P2.7, P5.1 |
+| Context integrity 10% | Name what is lost at each switch point, **show it in a trace**, treat compaction as a cache reset | What a switch loses; what compaction does to the cache | P1.11, P4.3, P5.2 |
+| Results integrity 20% | Every figure for every configuration matches its runs; RESULTS.md says plainly where Best did worse than A | How one figure was computed | P4.8, P5.8 |
+| Failure prediction 10% | A low Brier score, with the misses explained | Which predicted failures happened, and why the others did not | I6, P5.9 |
+| Calibrated claims 15% | Every claim holds at its stated confidence; none reaches beyond the held-out runs | Where the weakest claim is weak | P5.10 |
+| Explanation 10% | **All five drawn decision records** explained (which model ran, why, and what staying on the previous model would have cost); memo's recommendation is the one the results support | The five drawn decision records | P4.4, P5.11, P5.12 |
+| Ownership 5% | A finding with evidence, e.g. provider behaviour the documentation gets wrong | What we found that nobody asked about | P1.5 |
 
 ## Gates to check before each submission
 - [ ] No number without a run file or trace behind it (any fabricated number disqualifies).
