@@ -7,11 +7,11 @@ Owner: **U** = Samuel, **C** = Claude, **U+C** = together. Requirement/deliverab
 
 ## Phase 0 — Accounts & prerequisites (Mon 7)
 - [x] **P0.1 (U)** *Done 2026-12-07: Modal Starter account, $1 usable without a card; secrets added by Samuel (see NOTES.md "Modal account").* Sign up **Modal** (Starter, $30/month free credit; set a spending limit if a card is asked for) → API token. *Done when:* `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` stored as Codespaces secrets. (Changed 2026-12-07 from Daytona: Daytona caps a sandbox at 10 GB disk, every SWE-rebench task asks for 16 GB — see research note §1.)
-- [ ] **P0.2 (U)** Sign up free AI providers: Google AI Studio (Gemini), Groq, OpenRouter → keys. *Done when:* stored as Codespaces secrets; no personal key reused; **the free-tier limits shown in each console (AI Studio, Groq) copied into NOTES.md** (they are not published on the providers' pages).
+- [ ] **P0.2 (U)** *Progress 2026-12-08: keys created and in the PC's `.env`; console limits recorded in NOTES.md. Left: Codespaces secrets.* Sign up free AI providers: Google AI Studio (Gemini), Groq, OpenRouter → keys. *Done when:* stored as Codespaces secrets; no personal key reused; **the free-tier limits shown in each console (AI Studio, Groq) copied into NOTES.md** (they are not published on the providers' pages).
 - [ ] **P0.3 (U)** Ask tenx: held-out list size + arrival time; repo public/private & grader access; is the Monday Sim Hours sitting still on? *Done when:* answers in NOTES.md.
 - [ ] **P0.4 (U)** Copy the Sim Hours authoring-skill format from the Author page. *Done when:* shared with Claude (by Tue morning).
 - [x] **P0.5 (C)** Repo + skeleton + devcontainer. *Evidence:* commit 6d53b55, github.com/SammyG02/trp2-week1-routed-harness (private).
-- [ ] **P0.6 (U+C)** Set up the better PC (changed 2026-12-07; see HANDOFF.md §1): WSL2 + Docker Desktop, repo cloned in WSL, opened in the local dev container, keys in git-ignored `.env` wired into the container. (Codespace = backup.)
+- [ ] **P0.6 (U+C)** *Progress 2026-12-08: all installed, image built, `.env` wired; first container start pending (see HANDOFF.md "Setup status", NOTES.md 7–8 Dec night).* Set up the better PC (changed 2026-12-07; see HANDOFF.md §1): WSL2 + Docker Desktop, repo cloned in WSL, opened in the local dev container, keys in git-ignored `.env` wired into the container. (Codespace = backup.)
 
 ## Phase 1 — Platform proof (Mon 7)
 - [ ] **P1.1 (C)** Harbor 0.28.0, Node, Pi 1.8.0 installed in Codespace; versions in README. *Evidence:* README "Pinned platform".
