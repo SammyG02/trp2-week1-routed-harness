@@ -10,7 +10,7 @@ Owner: **U** = Samuel, **C** = Claude, **U+C** = together. Requirement/deliverab
 - [ ] **P0.2 (U)** Sign up free AI providers: Google AI Studio (Gemini), Groq, OpenRouter → keys. *Done when:* stored as Codespaces secrets; no personal key reused.
 - [ ] **P0.3 (U)** Ask tenx: held-out list size + arrival time; repo public/private & grader access; is the Monday Sim Hours sitting still on? *Done when:* answers in NOTES.md.
 - [ ] **P0.4 (U)** Copy the Sim Hours authoring-skill format from the Author page. *Done when:* shared with Claude (by Tue morning).
-- [ ] **P0.5 (C)** Repo + skeleton + devcontainer. *Evidence:* first commit.
+- [x] **P0.5 (C)** Repo + skeleton + devcontainer. *Evidence:* commit 6d53b55, github.com/SammyG02/trp2-week1-routed-harness (private).
 - [ ] **P0.6 (U+C)** Start Codespace; set secrets; idle timeout to max.
 
 ## Phase 1 — Platform proof (Mon 7)
