@@ -8,7 +8,8 @@
   },
   "postCreateCommand": "bash .devcontainer/setup.sh",
   "secrets": {
-    "DAYTONA_API_KEY": { "description": "Daytona sandbox key (benchmark runs). Free tier account only." },
+    "MODAL_TOKEN_ID": { "description": "Modal token ID (benchmark sandboxes). Starter plan account only." },
+    "MODAL_TOKEN_SECRET": { "description": "Modal token secret (benchmark sandboxes). Starter plan account only." },
     "GEMINI_API_KEY": { "description": "Google AI Studio key for this project only." },
     "GROQ_API_KEY": { "description": "Groq key for this project only." },
     "OPENROUTER_API_KEY": { "description": "OpenRouter key for this project only." }

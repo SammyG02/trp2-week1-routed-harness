@@ -25,6 +25,8 @@ A Pi plugin that decides, before each LLM call and for each sub-task, which mode
 ## Development environment
 This repo opens in a GitHub Codespace (`.devcontainer/`). Pi has no permission prompts, so it only runs inside the Codespace or Harbor's sandboxes — never on a personal machine with personal credentials. API keys are Codespaces secrets.
 
+Benchmark runs use Harbor with **Modal** sandboxes (`-e modal`): every SWE-rebench task asks for 8 GB memory and 16 GB disk, which Modal's limits allow (Daytona's and E2B's free tiers cap disk at 10 GB). See [research/2026-12-07-platform-and-providers.md](research/2026-12-07-platform-and-providers.md) §1.
+
 ## Prior work and credits
 *TBD.*
 

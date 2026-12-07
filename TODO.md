@@ -6,8 +6,8 @@ Owner: **U** = Samuel, **C** = Claude, **U+C** = together. Requirement/deliverab
 **Deadlines:** Interim **Wed 9 Dec 20:00 UTC = 23:00 EAT**. Final **Sat 12 Dec 20:00 UTC = 23:00 EAT**.
 
 ## Phase 0 — Accounts & prerequisites (Mon 7)
-- [ ] **P0.1 (U)** Sign up Daytona (backup: Modal) → API key. *Done when:* key stored as Codespaces secret `DAYTONA_API_KEY`.
-- [ ] **P0.2 (U)** Sign up free AI providers: Google AI Studio (Gemini), Groq, OpenRouter → keys. *Done when:* stored as Codespaces secrets; no personal key reused.
+- [x] **P0.1 (U)** *Done 2026-12-07: Modal Starter account, $1 usable without a card; secrets added by Samuel (see NOTES.md "Modal account").* Sign up **Modal** (Starter, $30/month free credit; set a spending limit if a card is asked for) → API token. *Done when:* `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` stored as Codespaces secrets. (Changed 2026-12-07 from Daytona: Daytona caps a sandbox at 10 GB disk, every SWE-rebench task asks for 16 GB — see research note §1.)
+- [ ] **P0.2 (U)** Sign up free AI providers: Google AI Studio (Gemini), Groq, OpenRouter → keys. *Done when:* stored as Codespaces secrets; no personal key reused; **the free-tier limits shown in each console (AI Studio, Groq) copied into NOTES.md** (they are not published on the providers' pages).
 - [ ] **P0.3 (U)** Ask tenx: held-out list size + arrival time; repo public/private & grader access; is the Monday Sim Hours sitting still on? *Done when:* answers in NOTES.md.
 - [ ] **P0.4 (U)** Copy the Sim Hours authoring-skill format from the Author page. *Done when:* shared with Claude (by Tue morning).
 - [x] **P0.5 (C)** Repo + skeleton + devcontainer. *Evidence:* commit 6d53b55, github.com/SammyG02/trp2-week1-routed-harness (private).
@@ -15,15 +15,15 @@ Owner: **U** = Samuel, **C** = Claude, **U+C** = together. Requirement/deliverab
 
 ## Phase 1 — Platform proof (Mon 7)
 - [ ] **P1.1 (C)** Harbor 0.28.0, Node, Pi 1.8.0 installed in Codespace; versions in README. *Evidence:* README "Pinned platform".
-- [ ] **P1.2 (C)** One task with `-a oracle -e daytona`. *Evidence:* `runs/smoke/oracle/`.
-- [ ] **P1.3 (C)** Same task with `-a pi` on a free model; tokens/calls/time measured. *Evidence:* `runs/smoke/pi/`, NOTES.md.
+- [ ] **P1.2 (C)** One task with `-a oracle -e modal`; confirm Modal gives the 8 GB / 16 GB the task asks for; work out the real Modal cost per task from the run files (decides whether $30/month is enough, or whether the better-PC backup is needed for tuning runs). *Evidence:* `runs/smoke/oracle/`, NOTES.md.
+- [ ] **P1.3 (C)** Same task with `-a pi --ak version=1.8.0` on a free model; tokens/calls/time measured; check Harbor's `gemini` vs Pi's `google` provider name works. *Evidence:* `runs/smoke/pi/`, NOTES.md.
 - [ ] **P1.4 (C)** Mid-run model-change test (setModel on `turn_end`; and via `route()`). *Evidence:* `experiments/midrun/`. (R9)
 - [ ] **P1.5 (C)** Does changing effort keep the cache? *Evidence:* `experiments/effort-cache/`. (Ownership)
-- [ ] **P1.6 (C)** Official price + cache docs per pool provider, dated. *Evidence:* `policy/prices.yaml`, SOURCES.md. (R3)
-- [ ] **P1.7 (C)** Search for open routers released since 5 Dec. *Evidence:* README "Prior work".
+- [ ] **P1.6 (C)** Official price + cache docs per pool provider, dated — including cache lifetimes, which Pi's catalog lacks for every provider except Anthropic. *Evidence:* `policy/prices.yaml`, SOURCES.md. (R3) *Started:* research note §4.
+- [ ] **P1.7 (C)** Search for open routers released since 5 Dec. *Evidence:* README "Prior work". *Started:* research note §5 (none found first-published after 5 Dec; `pi-task-router` 3 Dec and `pi-subagent-tiers` 4 Dec to read and cite).
 - [ ] **P1.8 (U+C)** Budget decision (Mode Z $0 vs Mode S ~$5–20) + model pool (≥2 providers, priciest ≥3× cheapest). *Evidence:* NOTES.md, README.
 - [ ] **P1.9 (C)** 10–15 tuning tasks chosen. *Evidence:* TUNING.md.
-- [ ] **P1.10 (U+C)** Walkthrough: Harbor/Pi/Daytona; mid-run result.
+- [ ] **P1.10 (U+C)** Walkthrough: Harbor/Pi/Modal; mid-run result.
 
 ## Phase 2 — Plugin core (Tue 8)
 - [ ] **P2.1 (C)** Policy schema + loader + `apply()` with rule ids; floors after engine. (R1)
@@ -54,7 +54,7 @@ Owner: **U** = Samuel, **C** = Claude, **U+C** = together. Requirement/deliverab
 - [ ] **P4.5 (C)** RoutedPi Harbor adapter; `plugin_loaded` in a Harbor trace. (R9)
 - [ ] **P4.6 (C)** `scripts/install.sh` + `scripts/run.sh <A|B|Best> <ids-file>`. (F1)
 - [ ] **P4.7 (C)** Engine 1 vs engine 2 on tuning tasks → name Best (evidence in NOTES.md, not RESULTS.md).
-- [ ] **P4.8 (C)** `make_results.py` + `attach_outcomes.py`; dry run 2 tasks × A/B/Best.
+- [ ] **P4.8 (C)** `make_results.py` + `attach_outcomes.py`; dry run 2 tasks × A/B/Best. Must: add plugin-side usage Harbor does not count (judge calls, sub-tasks — research note §3.3); take the physical model per call from Pi's session files; count rate-limit re-runs as infrastructure, never as task results; report "$ paid" and a labelled list-price estimate.
 - [ ] **P4.9 (U+C)** Walkthrough: engine 2, sub-tasks, /route, receipt, off switch.
 
 ## Phase 5 — Docs & held-out (Fri 11 → Sat 12, 23:00 EAT)

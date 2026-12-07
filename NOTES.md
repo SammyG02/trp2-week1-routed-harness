@@ -29,3 +29,28 @@ Dated, append-only. Facts here are either **verified** (with how) or marked **un
 - How many held-out ids, and when on Friday does the list arrive?
 - Repo public or private? How does the grader get access?
 - Is the Monday Sim Hours sitting still happening?
+
+## 2026-12-07 (Mon, evening) — research round 1
+Full notes with sources: [research/2026-12-07-platform-and-providers.md](research/2026-12-07-platform-and-providers.md). Pi and Harbor were downloaded as packages and read, not run.
+
+### Verified (key points; section numbers refer to the research note)
+- SWE-rebench leaderboard tasks ask for 1 CPU / **8 GB memory / 16 GB disk** (850 of 860; 10 ask for 16 GB memory). *How:* Harbor Hub manifest, revision 2 (§1.1).
+- Daytona caps a sandbox at **10 GB disk**; E2B Hobby also 10 GB and 1-hour sessions; Modal: 512 GiB default disk, runs up to 24 h, $30/month free credit. *How:* official pages (§1.3).
+- Pi: `route()` runs before every request; the agent loop re-reads model and level before each request (`prepareRequest`). *How:* Pi docs + pi-agent-core code (§2.1). This replaces the earlier note "third-party code says no" — the mid-run test (P1.4) is still required.
+- Harbor installs Pi `@latest` unless `--ak version=…` is given; Harbor's token/cost totals skip Pi `usage` entries (cache warming, `appendUsage`); rate-limit errors are retried with the reward marked invalid. *How:* Harbor 0.28.0 code (§3).
+- Free models are priced $0 in Pi's catalog, and only Anthropic models carry cache lifetimes there. *How:* pi-ai catalog files (§2.3).
+- Gemini: Hydrogen, 3.8 Flash, 3.6 Flash, 3.5 Flash-Lite have a free tier; changing `thinking_level` on Gemini 4 busts 100% of the cache. *How:* Google's pricing and caching pages (§4.1).
+
+### Unverified, to check
+- Free-tier limits for Gemini (shown only in AI Studio) and Groq (free-plan table not readable) — read them in the consoles (P0.2).
+- Modal's maximum sandbox memory (not stated) — P1.2.
+- Harbor `gemini` vs Pi `google` provider name — P1.3.
+
+### Decisions
+- **Benchmark runs: Modal sandboxes, Modal only for now** (replaces "Daytona" above). All held-out runs (A, B, Best) on Modal, so that time figures compare like with like.
+- Possible backup, not set up: a second, better 16 GB PC for **tuning runs only**, if the Modal cost measured in P1.2 shows $30/month is too tight. Pi only inside Docker there; our keys removed afterwards.
+
+### Modal account (P0.1)
+- Observed at sign-up (Modal dashboard, 2026-12-07): "You have $1 of $30/mo in free credits. Add a payment method to unlock the rest." The pricing page did not say this. We work within the $1 of free credit.
+- Token created in the Modal web UI (not installed on the laptop); stored as Codespaces secrets `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET` (user, 2026-12-07).
+- **Spending rule (user asked for very conservative use):** nothing runs on Modal before P1.2; the first run is one oracle task, one at a time, no retries, with a time cap; measure its cost before anything else. Every further Modal run needs the user's OK with an expected cost stated first. Before adding a card, check for a spending limit.
