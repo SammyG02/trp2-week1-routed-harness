@@ -1,0 +1,79 @@
+# TODO — TRP2 Week 1, The Routed Harness
+
+IDs are permanent. Tick an item only when its evidence exists, and write the evidence (file path or commit) next to it.
+Owner: **U** = Samuel, **C** = Claude, **U+C** = together. Requirement/deliverable IDs (R1–R9, F1–F10, I-*) are in [TRACEABILITY.md](TRACEABILITY.md).
+
+**Deadlines:** Interim **Wed 9 Dec 20:00 UTC = 23:00 EAT**. Final **Sat 12 Dec 20:00 UTC = 23:00 EAT**.
+
+## Phase 0 — Accounts & prerequisites (Mon 7)
+- [ ] **P0.1 (U)** Sign up Daytona (backup: Modal) → API key. *Done when:* key stored as Codespaces secret `DAYTONA_API_KEY`.
+- [ ] **P0.2 (U)** Sign up free AI providers: Google AI Studio (Gemini), Groq, OpenRouter → keys. *Done when:* stored as Codespaces secrets; no personal key reused.
+- [ ] **P0.3 (U)** Ask tenx: held-out list size + arrival time; repo public/private & grader access; is the Monday Sim Hours sitting still on? *Done when:* answers in NOTES.md.
+- [ ] **P0.4 (U)** Copy the Sim Hours authoring-skill format from the Author page. *Done when:* shared with Claude (by Tue morning).
+- [ ] **P0.5 (C)** Repo + skeleton + devcontainer. *Evidence:* first commit.
+- [ ] **P0.6 (U+C)** Start Codespace; set secrets; idle timeout to max.
+
+## Phase 1 — Platform proof (Mon 7)
+- [ ] **P1.1 (C)** Harbor 0.28.0, Node, Pi 1.8.0 installed in Codespace; versions in README. *Evidence:* README "Pinned platform".
+- [ ] **P1.2 (C)** One task with `-a oracle -e daytona`. *Evidence:* `runs/smoke/oracle/`.
+- [ ] **P1.3 (C)** Same task with `-a pi` on a free model; tokens/calls/time measured. *Evidence:* `runs/smoke/pi/`, NOTES.md.
+- [ ] **P1.4 (C)** Mid-run model-change test (setModel on `turn_end`; and via `route()`). *Evidence:* `experiments/midrun/`. (R9)
+- [ ] **P1.5 (C)** Does changing effort keep the cache? *Evidence:* `experiments/effort-cache/`. (Ownership)
+- [ ] **P1.6 (C)** Official price + cache docs per pool provider, dated. *Evidence:* `policy/prices.yaml`, SOURCES.md. (R3)
+- [ ] **P1.7 (C)** Search for open routers released since 5 Dec. *Evidence:* README "Prior work".
+- [ ] **P1.8 (U+C)** Budget decision (Mode Z $0 vs Mode S ~$5–20) + model pool (≥2 providers, priciest ≥3× cheapest). *Evidence:* NOTES.md, README.
+- [ ] **P1.9 (C)** 10–15 tuning tasks chosen. *Evidence:* TUNING.md.
+- [ ] **P1.10 (U+C)** Walkthrough: Harbor/Pi/Daytona; mid-run result.
+
+## Phase 2 — Plugin core (Tue 8)
+- [ ] **P2.1 (C)** Policy schema + loader + `apply()` with rule ids; floors after engine. (R1)
+- [ ] **P2.2 (C)** Engine interface + engine 1 (rules, no LLM). (R2)
+- [ ] **P2.3 (C)** Session signals: ≥2 step-up signals + step-down rule with hysteresis. (R6)
+- [ ] **P2.4 (C)** Cost estimator: stay vs switch, per-model warm/cold, compaction = reset. (R3, R5)
+- [ ] **P2.5 (C)** Virtual model `router/auto` + `route()` between calls. (R4)
+- [ ] **P2.6 (C)** Trace writer + `plugin_loaded` record. (R8, R9)
+- [ ] **P2.7 (C)** Unit tests: floors vs any engine output incl. injected text; 60k example; hysteresis; POLICY.md↔code parity.
+- [ ] **P2.8 (C)** Plugin on 2–3 tuning tasks; estimates vs reported usage. *Evidence:* `experiments/estimator-check/`.
+- [ ] **P2.9 (U+C)** Walkthrough: policy, engine 1, estimate, one real trace record.
+
+## Phase 3 — Interim (Tue 8 → Wed 9, 23:00 EAT)
+- [ ] **I1 (C)** World draft (each behaviour marked documented/observed).
+- [ ] **I2 (C)** 4 scenario drafts (≥1 plugin-caused, ≥1 Pi/provider-caused, ≥1 on observed behaviour; public + sealed halves, decoy, unsafe moves).
+- [ ] **I3 (C)** `interim/SOURCES.md` complete and verified.
+- [ ] **I4 (U)** Author → Import & check → ≥3 admitted. *Evidence:* `interim/world/`.
+- [ ] **I5 (U)** `interim/ADMISSION.md`.
+- [ ] **I6 (U+C)** `PREDICTIONS.md` (reasons from plugin features/observed runs; real spread). Frozen at deadline.
+- [ ] **I7 (U)** Submit link + commit (target 21:00 EAT).
+- [ ] **I8 (U+C)** Interview prep.
+
+## Phase 4 — Plugin complete (Thu 10)
+- [ ] **P4.1 (C)** Engine 2 (cheap LLM judge); swap by config only. (R2)
+- [ ] **P4.2 (C)** Sub-task level: `delegate` tool + spec template + policy-chosen child model + child usage counted. (R4)
+- [ ] **P4.3 (C)** Context integrity: no request rewriting outside sub-tasks (tested); switch losses in traces; compaction handled. (R5)
+- [ ] **P4.4 (C)** `/route`, receipt, `/route off`. (R7)
+- [ ] **P4.5 (C)** RoutedPi Harbor adapter; `plugin_loaded` in a Harbor trace. (R9)
+- [ ] **P4.6 (C)** `scripts/install.sh` + `scripts/run.sh <A|B|Best> <ids-file>`. (F1)
+- [ ] **P4.7 (C)** Engine 1 vs engine 2 on tuning tasks → name Best (evidence in NOTES.md, not RESULTS.md).
+- [ ] **P4.8 (C)** `make_results.py` + `attach_outcomes.py`; dry run 2 tasks × A/B/Best.
+- [ ] **P4.9 (U+C)** Walkthrough: engine 2, sub-tasks, /route, receipt, off switch.
+
+## Phase 5 — Docs & held-out (Fri 11 → Sat 12, 23:00 EAT)
+- [ ] **P5.1 (C)** POLICY.md. (F2)
+- [ ] **P5.2 (C)** DESIGN.md ≤2 pages. (F3)
+- [ ] **P5.3 (C)** README complete. (F1)
+- [ ] **P5.4 (C)** Tag the plugin/policy version used for held-out.
+- [ ] **P5.5 (U)** Commit held-out list unchanged as HELDOUT.md. (F4)
+- [ ] **P5.6 (C)** Run A, B, Best on every id; infra failures re-run and logged. (F5, F6)
+- [ ] **P5.7 (C)** `runs/` + `traces/` committed; outcomes attached.
+- [ ] **P5.8 (C)** RESULTS.md generated (one table; where Best did worse than A). (F7)
+- [ ] **P5.9 (C)** FAILURES.md matched to predictions + Brier score by script. (F8)
+- [ ] **P5.10 (U+C)** CLAIMS.md + KNOWN_GAPS.md. (F9)
+- [ ] **P5.11 (U+C)** MEMO.md. (F10)
+- [ ] **P5.12 (U+C)** Interview prep: 5 random Best decisions, weakest claim, each figure's computation.
+- [ ] **P5.13 (U)** Submit link + final commit (target 20:00 EAT).
+
+## Running logs (every day)
+- [ ] **L1** KNOWN_GAPS.md — add each gap when found.
+- [ ] **L2** FAILURES.md — add each plugin failure seen in any run.
+- [ ] **L3** interim/SOURCES.md — add each verified fact with its source.
+- [ ] **L4** This file + TRACEABILITY.md — tick with evidence.

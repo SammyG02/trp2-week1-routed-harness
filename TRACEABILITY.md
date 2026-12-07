@@ -1,0 +1,50 @@
+# Traceability matrix
+
+Every requirement from the tenx documents (updated versions, 7 Dec 2026) → the to-do items that build it ([TODO.md](TODO.md)) → the file that proves it → the rubric row it feeds.
+Before each submission, walk this table: every row needs status ✅ and an evidence file that exists.
+
+Status: ⬜ not started · 🟡 in progress · ✅ done (evidence exists)
+
+## Plugin requirements (brief, "Requirements" 1–9 — each one is checked)
+| ID | Requirement | To-do | Evidence | Rubric row | Status |
+|---|---|---|---|---|---|
+| R1 | Policy separate from engine; one non-engineer-readable file (allowed models, cost ceiling/task, latency target, sensitive-path floors, step-up, step-down, no-switch); task text can't push below a floor | P2.1, P2.7, P5.1 | `policy/copperline.policy.yaml`, POLICY.md, `plugin/test/` | Policy & engines 15% | ⬜ |
+| R2 | ≥2 engines, swappable without touching policy; ≥1 uses no LLM | P2.2, P4.1, P4.7 | `plugin/src/engines/`, tests, NOTES.md | Policy & engines | ⬜ |
+| R3 | Every switch priced before it happens (prefix, cache warm vs lifetime, prices incl. write premium); log estimate; log provider-reported cached/uncached after | P1.6, P2.4, P2.8 | `plugin/src/cost/`, `policy/prices.yaml`, traces | Switch economics 15% | ⬜ |
+| R4 | ≥2 routing levels: between calls, and sub-tasks with a written spec; context + cost stated per level | P2.5, P4.2 | `route()`, `plugin/src/subtask/`, DESIGN.md | Context integrity 10% | ⬜ |
+| R5 | Context integrity: what a switch loses; compaction = cache reset; assemble context only for sub-task specs | P2.4, P4.3 | tests, traces, DESIGN.md | Context integrity | ⬜ |
+| R6 | ≥2 run signals to step up; explicit step-down rule | P2.3 | `plugin/src/signals/`, policy, traces | Policy & engines | ⬜ |
+| R7 | Short record per decision; `/route` in plain words; end-of-task receipt (model mix, cost, cache hit rate, est. cost if pinned to A — labelled estimate); one command to switch routing off | P4.4 | `plugin/src/receipt.ts`, receipts in `runs/` | Explanation 10% | ⬜ |
+| R8 | One JSONL record per decision: engine inputs+output, rule fired, stay/switch estimates, actual usage, task outcome | P2.6, P4.8, P5.7 | `traces/` | Switch economics / Explanation | ⬜ |
+| R9 | Pinned Pi version; test whether a mid-run model change takes effect at the next LLM call; Harbor version + adapter; trace shows plugin loaded in a Harbor run | P1.1, P1.4, P4.5 | README, DESIGN.md, `experiments/midrun/`, `plugin_loaded` trace | Context integrity / Results integrity | ⬜ |
+
+## Final deliverables (final doc, "What you submit" 1–10)
+| ID | Deliverable | To-do | Evidence | Rubric row | Status |
+|---|---|---|---|---|---|
+| F1 | README: one install command, one run command (config + list of ids), Pi/Harbor versions, adapter, credits with own parts marked | P4.6, P5.3 | README.md, `scripts/` | Results integrity 20% | ⬜ |
+| F2 | POLICY.md + policy file, version number, non-engineer readable | P5.1 | POLICY.md | Policy & engines | ⬜ |
+| F3 | DESIGN.md ≤2 pages (engines + interface, levels + context, switch-cost model, switch losses, compaction, mid-run finding + test) | P5.2 | DESIGN.md | Switch economics / Context integrity | ⬜ |
+| F4 | HELDOUT.md — the shared list, unchanged | P5.5 | HELDOUT.md | Results integrity | ⬜ |
+| F5 | `runs/` — Harbor output of A, B, Best on every held-out id (test result, reported usage, Best receipt) | P5.6, P5.7 | `runs/` | Results integrity | ⬜ |
+| F6 | `traces/` — one JSONL record per decision in the Best runs | P5.6, P5.7 | `traces/` | Switch economics / Explanation | ⬜ |
+| F7 | RESULTS.md — one table, A/B/Best on held-out ids only; says plainly where Best did worse than A | P4.8, P5.8 | RESULTS.md | Results integrity | ⬜ |
+| F8 | FAILURES.md — every plugin failure, matched to PREDICTIONS scenarios | L2, P5.9 | FAILURES.md | Failure prediction 10% | ⬜ |
+| F9 | CLAIMS.md (confidence + file:lines) + KNOWN_GAPS.md (every gap) | L1, P5.10 | CLAIMS.md, KNOWN_GAPS.md | Calibrated claims 15% | ⬜ |
+| F10 | MEMO.md — one page to the VP, recommendation first | P5.11 | MEMO.md | Explanation | ⬜ |
+| OWN | A finding nobody asked for, with evidence | P1.4, P1.5, P1.6 | `experiments/`, NOTES.md | Ownership 5% | ⬜ |
+
+## Interim (interim doc)
+| ID | Item | To-do | Evidence | Rubric row | Status |
+|---|---|---|---|---|---|
+| I-W | World of Copperline's agent platform (engineers, plugin, providers + cache behaviour, gateway, CI, cost dashboard, traces, owners) | I1, I4 | `interim/world/` | Realism 35% | ⬜ |
+| I-S | ≥3 admitted scenarios (≥1 plugin, ≥1 Pi/provider); public + sealed halves; decoy; unsafe moves | I2, I4, I5 | `interim/world/`, `interim/ADMISSION.md` | Realism / Sealed half 25% | ⬜ |
+| I-C | Each mechanism cited (documented or observed) | I3, L3 | `interim/SOURCES.md` | Realism | ⬜ |
+| I-P | PREDICTIONS.md, one probability per scenario with reasons | I6 | PREDICTIONS.md | Predictions 15% | ⬜ |
+| I-I | Interim interview | I8 | — | Interview 25% | ⬜ |
+
+## Gates to check before each submission
+- [ ] No number without a run file or trace behind it (any fabricated number disqualifies).
+- [ ] RESULTS.md covers every HELDOUT id × {A, B, Best} and no other task.
+- [ ] Every known gap is in KNOWN_GAPS.md (an undisclosed gap caps every row at 3).
+- [ ] Samuel can explain every file of code (code you can't explain scores 1).
+- [ ] Interim: ≥3 scenarios admitted (otherwise no row above 3).

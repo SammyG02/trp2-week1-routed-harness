@@ -1,0 +1,21 @@
+{
+  "name": "trp2-routed-harness",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    "ghcr.io/devcontainers/features/python:1": { "version": "3.12" },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "secrets": {
+    "DAYTONA_API_KEY": { "description": "Daytona sandbox key (benchmark runs). Free tier account only." },
+    "GEMINI_API_KEY": { "description": "Google AI Studio key for this project only." },
+    "GROQ_API_KEY": { "description": "Groq key for this project only." },
+    "OPENROUTER_API_KEY": { "description": "OpenRouter key for this project only." }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "ms-python.python"]
+    }
+  }
+}
