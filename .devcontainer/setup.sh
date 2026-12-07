@@ -7,9 +7,14 @@ set -euo pipefail
 PI_VERSION="1.8.0"
 HARBOR_VERSION="0.28.0"
 
+# Slow networks: wait longer and retry more before a download counts as failed
+# (pip's default read timeout of 15 s failed on the better PC, 2026-12-08).
+export PIP_DEFAULT_TIMEOUT=120 PIP_RETRIES=10
+export UV_HTTP_TIMEOUT=300
+
 # uv (Python tool runner) -> Harbor CLI
 # uv comes from PyPI, not astral.sh: the astral.sh installer downloads from GitHub releases,
-# which time out on the better PC network (2026-12-07).
+# which time out on the better PC's network (2026-12-07).
 python3 -m pip install --user --disable-pip-version-check uv
 export PATH="$HOME/.local/bin:$PATH"
 # Use the container's Python 3.12; never let uv fetch its own Python (that download also comes from GitHub).

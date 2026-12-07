@@ -7,11 +7,11 @@ Owner: **U** = Samuel, **C** = Claude, **U+C** = together. Requirement/deliverab
 
 ## Phase 0 — Accounts & prerequisites (Mon 7)
 - [x] **P0.1 (U)** *Done 2026-12-07: Modal Starter account, $1 usable without a card; secrets added by Samuel (see NOTES.md "Modal account").* Sign up **Modal** (Starter, $30/month free credit; set a spending limit if a card is asked for) → API token. *Done when:* `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` stored as Codespaces secrets. (Changed 2026-12-07 from Daytona: Daytona caps a sandbox at 10 GB disk, every SWE-rebench task asks for 16 GB — see research note §1.)
-- [ ] **P0.2 (U)** *Progress 2026-12-08: keys created and in the PC's `.env`; console limits recorded in NOTES.md. Left: Codespaces secrets.* Sign up free AI providers: Google AI Studio (Gemini), Groq, OpenRouter → keys. *Done when:* stored as Codespaces secrets; no personal key reused; **the free-tier limits shown in each console (AI Studio, Groq) copied into NOTES.md** (they are not published on the providers' pages).
-- [ ] **P0.3 (U)** Ask tenx: held-out list size + arrival time; repo public/private & grader access; is the Monday Sim Hours sitting still on? *Done when:* answers in NOTES.md.
-- [ ] **P0.4 (U)** Copy the Sim Hours authoring-skill format from the Author page. *Done when:* shared with Claude (by Tue morning).
+- [ ] **P0.2 (U)** *Keys in the PC's `.env`; limits in NOTES.md (8 Dec). Left: Codespaces secrets.* Sign up free AI providers: Google AI Studio (Gemini), Groq, OpenRouter → keys. *Done when:* stored as Codespaces secrets; no personal key reused; **the free-tier limits shown in each console (AI Studio, Groq) copied into NOTES.md** (they are not published on the providers' pages).
+- [ ] **P0.3 (U)** Ask tenx: held-out list size + arrival time; repo public/private & grader access; is the Monday Sim Hours sitting still on? *Done when:* answers in NOTES.md. *(The interim deadline question is settled: Samuel confirmed Wed 9 Dec, 2026-12-08.)*
+- [ ] **P0.4 (U+C)** *(Changed 2026-12-08: there is no format file — Sim Hours gives its authoring prompts and resources over MCP.)* Connect Claude Code to Sim Hours via the assignment's "Connect for this assignment" link (consent page → *Work on an assignment* → this assignment), then read the authoring prompts/resources **without creating anything**. *Done when:* connection works, and the world/scenario format and the meaning of "compiles" and "enough components" are written in NOTES.md.
 - [x] **P0.5 (C)** Repo + skeleton + devcontainer. *Evidence:* commit 6d53b55, github.com/SammyG02/trp2-week1-routed-harness (private).
-- [ ] **P0.6 (U+C)** *Progress 2026-12-08: all installed, image built, `.env` wired; first container start pending (see HANDOFF.md "Setup status", NOTES.md 7–8 Dec night).* Set up the better PC (changed 2026-12-07; see HANDOFF.md §1): WSL2 + Docker Desktop, repo cloned in WSL, opened in the local dev container, keys in git-ignored `.env` wired into the container. (Codespace = backup.)
+- [ ] **P0.6 (U+C)** *Image built, `.env` wired (8 Dec). Left: first container start.* Set up the better PC (changed 2026-12-07; see HANDOFF.md §1): WSL2 + Docker Desktop, repo cloned in WSL, opened in the local dev container, keys in git-ignored `.env` wired into the container. (Codespace = backup.)
 
 ## Phase 1 — Platform proof (Mon 7)
 - [ ] **P1.1 (C)** Harbor 0.28.0, Node, Pi 1.8.0 installed in Codespace; versions in README. *Evidence:* README "Pinned platform".
@@ -37,10 +37,11 @@ Owner: **U** = Samuel, **C** = Claude, **U+C** = together. Requirement/deliverab
 - [ ] **P2.9 (U+C)** Walkthrough: policy, engine 1, estimate, one real trace record.
 
 ## Phase 3 — Interim (Tue 8 → Wed 9, 23:00 EAT)
-- [ ] **I1 (C)** World draft (each behaviour marked documented/observed).
-- [ ] **I2 (C)** 4 scenario drafts (≥1 plugin-caused, ≥1 Pi/provider-caused, ≥1 on observed behaviour; public + sealed halves, decoy, unsafe moves).
+**One-shot rule (Sim Hours):** "your first world draft becomes this project's world." Nothing is created in Sim Hours until the world is drafted in the repo, reviewed by Samuel, and Samuel says "send". No test or throwaway world, ever.
+- [ ] **I1 (C)** World draft in the repo (`interim/world/`, in Sim Hours' format from P0.4), each behaviour marked documented/observed; meets every item of the Sim Hours checklist (NOTES.md, 8 Dec) before it is sent.
+- [ ] **I2 (C)** 4 scenario drafts in the repo (≥1 plugin-caused, ≥1 Pi/provider-caused, ≥1 on observed behaviour; public + sealed halves, decoy, unsafe moves).
 - [ ] **I3 (C)** `interim/SOURCES.md` complete and verified.
-- [ ] **I4 (U)** Author → Import & check → ≥3 admitted. *Evidence:* `interim/world/`.
+- [ ] **I4 (U+C)** After Samuel's review and his "send": create the world in Sim Hours over MCP (once), add scenarios, check each until ≥3 admitted. Save what Sim Hours holds back into `interim/world/` so the repo matches exactly. *Evidence:* `interim/world/`.
 - [ ] **I5 (U)** `interim/ADMISSION.md`.
 - [ ] **I6 (U+C)** `PREDICTIONS.md` (reasons from plugin features/observed runs; real spread). Frozen at deadline.
 - [ ] **I7 (U)** Submit link + commit (target 21:00 EAT).

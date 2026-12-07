@@ -55,74 +55,50 @@ Full notes with sources: [research/2026-12-07-platform-and-providers.md](researc
 - Token created in the Modal web UI (not installed on the laptop); stored as Codespaces secrets `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET` (user, 2026-12-07).
 - **Spending rule (Samuel asked for very conservative use):** nothing runs on Modal before P1.2; the first run is one oracle task, one at a time, no retries, with a time cap; measure its cost before anything else. Every further Modal run needs the user's OK with an expected cost stated first. Before adding a card, check for a spending limit.
 
-### Decision update (2026-12-07, late) — better PC does the heavy work
-- Samuel has a better PC for the whole week: Windows 11, 16 GB RAM, about 200 GB free disk. WSL2 + Docker Desktop and long runs are agreed.
+### Decision update (2026-12-07, late) — the better PC does the heavy work
+- Samuel has a better PC for the whole week: Windows 11, 16 GB RAM, about 200 GB free disk (later measured: ~79 GB). WSL2 + Docker Desktop and long runs are agreed.
 - **Heavy work moves to that PC** (replaces "Modal only for now" above): repo opened in a local dev container (same `.devcontainer/`), Harbor with `-e docker`. Smoke tests, experiments and tuning run there at no cost.
 - **Held-out runs:** decided Thursday from the time per task measured on the PC. All of A, B and Best on the PC if 60 runs fit before Sat 23:00 EAT; otherwise all on Modal (card + spending limit). Never split configurations across machines.
 - Modal and the Codespace become backups. Keys on the PC live in a git-ignored `.env`, never committed.
 - Unverified, to check at install: Docker Desktop licence terms; how much memory WSL2/Docker gets by default (set about 12 GB in `.wslconfig`).
 
-## 2026-12-07 (Mon, night) → 2026-12-08 — setting up the better PC (P0.6)
+## 2026-12-08 (Tue, early) — the better PC set up (P0.6)
 
-### Machine, verified on the PC
-- Windows 11 Home, 15.2 GB usable RAM, **one drive (C:) with ~79 GB free** — not ~200 GB as assumed in HANDOFF.md. *How:* `Get-PSDrive` on 2026-12-07. Task images must be pruned between tasks.
-- Hardware virtualisation on (`VirtualizationFirmwareEnabled = True`).
+### Verified
+- Free disk on the PC: ~79 GB on C: (its only drive), not ~200 GB as assumed. Task images must be pruned between tasks. *How:* `Get-PSDrive`, 2026-12-07.
+- Docker sees 4 CPUs and ~10 GB memory (limit set in `.wslconfig`). Each task asks for 1 CPU / 8 GB, so one task at a time. *How:* `docker info`.
+- Docker Desktop licence: free for "Personal use", "Education" and small businesses ("fewer than 250 employees AND less than $10 million in annual revenue"). Our use (one trainee's learning project, Personal plan) fits. *Source:* docs.docker.com/subscription/desktop-license, read 2026-12-08.
 
-### What was installed, and how (each step had a reason)
-| Step | How | Why this way |
-|---|---|---|
-| `.wslconfig` | `memory=10GB, processors=4, swap=8GB` in `C:\Users\<user>\.wslconfig` | Each task asks for 8 GB; leaves ~5 GB for Windows. Docker reports 4 CPUs / ~10 GB after restart. |
-| WSL 3.0.1 | Microsoft Store (winget id `9P9TQF7MRM4R`) | `wsl --install` downloads from GitHub releases, which stalled at 0.4%. |
-| VirtualMachinePlatform | `dism /enable-feature` (admin) | Needed by WSL 2. |
-| Docker Desktop 4.102.0 | Official installer from desktop.docker.com, Authenticode signature checked ("Docker Inc", Valid) | — |
-| Ubuntu 26.04 LTS | `wsl --install -d Ubuntu --web-download` | Avoids the GitHub route. User `samuel`. |
-| Docker ↔ Ubuntu | Docker Desktop → Settings → WSL integration → Ubuntu | Without it Ubuntu has no Docker. Afterwards WSL had to be restarted (`wsl --shutdown`) so the new `docker` group applied. |
-| Repo in WSL | cloned from the Windows checkout (commit 5403385), remote reset to GitHub | Faster file access for containers; avoids a GitHub download. The Windows copy is a leftover. |
-| GitHub CLI on Windows | skipped | Its download (GitHub releases) stalled. |
+### Observed: the PC's network
+- Downloads from GitHub releases mostly time out, and overall speed is slow and varies with the time of day. Pulling a large task image may take a long time, so P1.2 must time the image pull separately from the task (gap G4). This feeds Thursday's PC-or-Modal decision.
 
-### Network on this PC (observed; it varies by hour)
-- GitHub **release** downloads: 0–80 KB/s, often time out (gh, `wsl --install`, uv installer, docker-compose/buildx). github.com, ghcr.io, npm, PyPI: reachable, 1–4 s per request.
-- General speed: ~1 MB/s early evening (Cloudflare test), **~0.2 MB/s around 23:00 EAT**; base image layers pulled at ~17 KB/s at that time. Docker Hub ~1.4 MB/s at 21:00.
-- Dev container tool gives up on a feature download after ~10 s (failed twice at 10.0 s; the same 60 KB file took 7 s by hand). The VS Code server download (~60 MB) was cut by `ECONNRESET`.
-- **Consequence for P1.2 / Thursday:** SWE-rebench task images are large; at these speeds pulling one image may take a long time. P1.2 must measure image pull time separately from task time. Keep in mind for "PC or Modal" for the held-out runs.
+### Why `.devcontainer/` differs from a standard setup (because of the network)
+- `features/docker-in-docker/`: the official add-on (v2.17.0) copied into the repo, because downloading it hit the build tool's ~10 s limit. Unmodified: its SHA-256 matches the registry's digest (see its SOURCE.md). Buildx and standalone docker-compose are switched off because they download from GitHub releases; `docker compose` v2 still comes from Microsoft's packages.
+- Python add-on: `installTools: false`. Its optional tools step failed; Python 3.12 itself installs.
+- `setup.sh`: uv installed from PyPI, not astral.sh (which downloads from GitHub releases); `UV_PYTHON_DOWNLOADS=never`.
 
-### Dev container changes made because of the network (see `.devcontainer/`)
-- docker-in-docker feature **copied into the repo** (`.devcontainer/features/docker-in-docker/`, v2.17.0, SHA-256 equals ghcr's digest; see its SOURCE.md). Options `installDockerBuildx: false`, `dockerDashComposeVersion: "none"` because those parts download from GitHub releases; engine, buildx and `docker compose` v2 still come from packages.microsoft.com.
-- Python feature: `installTools: false` — its optional tools step (pipx + 12 linters) failed with "Cannot write the shared pip path". Python 3.12 itself builds.
-- `setup.sh`: uv from **PyPI** instead of astral.sh (GitHub releases); `UV_PYTHON_DOWNLOADS=never` so uv uses the container's Python.
-- Keys: `.env` (git-ignored, `chmod 600`) loaded with `runArgs --env-file`; `initializeCommand: touch .env` so the build never fails for a missing file. The Codespace still uses Codespaces secrets.
-
-### Docker Desktop licence (verified 2026-12-08)
-- docs.docker.com/subscription/desktop-license: "Docker Desktop is free for:" small businesses (fewer than 250 employees AND less than $10 million in annual revenue), "Personal use", "Education", "Non-commercial open source projects". "Personal use" is not defined; no line names individual training. Our use (one trainee's learning project, personal plan) reads as personal/education use. Not legal advice; full terms are in the Docker Subscription Service Agreement (not read).
-
-### P0.2 — free-tier limits, read in the consoles on 2026-12-08 (screenshots by Samuel)
-Google AI Studio → Rate Limit (project's free tier):
-
-| Model | RPM | TPM | RPD |
+### P0.2 — free-tier limits (read in the Gemini and Groq consoles, 2026-12-08)
+| Gemini model | Requests/min | Tokens/min | Requests/day |
 |---|---|---|---|
 | Gemini 4 Hydrogen | 5 | 250K | 20 |
 | Gemini 3.8 Flash | 5 | 250K | 20 |
 | Gemini 3.6 Flash | 5 | 250K | 20 |
 | Gemini 3.5 Flash Lite | 15 | 250K | 500 |
 | Gemini Decision 1 | 200 | 50K | 10K |
-| Gemini 4 Neon / 4 Carbon | 0 | 0 | 0 |
+| Gemini 4 Neon, 4 Carbon | no free tier (0) | | |
 
-Groq console → Settings → Limits (organisation, free plan):
-
-| Model | RPM | RPD | TPM | TPD |
+| Groq model | Requests/min | Requests/day | Tokens/min | Tokens/day |
 |---|---|---|---|---|
 | openai/gpt-oss-120b | 30 | 1K | 8K | 200K |
 | openai/gpt-oss-20b | 30 | 1K | 8K | 200K |
-| openai/gpt-oss-safeguard-20b | 3 | 1K | 2K | 200K |
-| qwen/qwen3.8-27b | 30 | 1K | 8K | 200K |
 
-OpenRouter `:free` models (docs, research note §4.3): 20 RPM, 50/day under 10 credits purchased, 1,000/day with at least 10.
+OpenRouter `:free`: 20 requests/min; 50/day (1,000/day after buying at least 10 credits). *Source:* research note §4.3.
 
-**What this suggests (to confirm with P1.3's real calls and tokens per task):**
-- Hydrogen, 3.8 Flash and 3.6 Flash allow **20 requests/day**. An agent makes many calls per task, so these free tiers likely can't carry A on the held-out list.
-- Groq's **8K tokens/minute** is smaller than one typical agent request later in a task. *TO-TEST:* whether Groq rejects a single request larger than the TPM limit.
-- Decision 1 (10K/day) fits engine 2 (small judge calls).
-- → Free tiers alone very likely can't run A/B/Best on the held-out list; **Mode S (small paid budget)** looks necessary. Decision stays with Samuel at P1.8, after P1.3.
+**Implication, to confirm with P1.3's real calls and tokens per task:** 20 requests/day (Hydrogen, 3.8 and 3.6 Flash) and Groq's 8K tokens/minute look too small for an agent working through the held-out list. Decision 1 (10K/day) suits engine 2. So free tiers alone probably can't carry A, B and Best, and Mode S is likely. Samuel decides at P1.8.
 
-### Keys
-- Gemini, Groq, OpenRouter keys created by Samuel (2026-12-08) and stored in the PC's `.env`, plus a new Modal token. Not yet added as Codespaces secrets (backup).
+## 2026-12-08 — Sim Hours: how the interim is built
+- The world and scenarios are authored by connecting Claude Code to Sim Hours **over MCP** ("Connect for this assignment" on the project page, then choose this assignment on the consent page). Sim Hours supplies the authoring prompts and resources; there is no format file.
+- **One shot:** "your first world draft becomes this project's world". Nothing is created in Sim Hours until Samuel has reviewed the repo draft and says "send" (HANDOFF.md §3).
+- Admission checklist on the page: the world compiles · in the target domain (software) · observability (dashboards, traces, logs, metrics, alerts or CI) · enough components · ≥3 admitted scenarios (max 10) · each admitted scenario's sealed half complete.
+- Deadline: the page shows 12/12 22:00, but Samuel confirmed the interim is due **Wed 9 Dec, 23:00 EAT**. We work to Wednesday.
+- To find out in P0.4: what "compiles" means, how many components are enough, and whether the world can be read back to save in `interim/world/`.
