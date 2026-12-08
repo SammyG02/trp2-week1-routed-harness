@@ -1,0 +1,26 @@
+task: swe-rebench/spulec__freezegun-582
+reward: 1.0  exception: None
+environment_setup: 4.3 s
+agent_setup: 141.5 s
+agent_execution: 120.8 s
+verifier: 1.4 s
+trial total (Harbor): 280.2 s
+our wall clock: exit=0 wall_seconds=306 end=2026-12-08T07:31:31Z
+disk after: swerebench/sweb.eval.x86_64.spulec_1776_freezegun-582 latest 377e66a5ab96 7 months ago 4.98GB 0B 4.983GB 0
+disk after: Build cache usage: 1.39GB
+memory samples of the trial's containers, inside the trial: 125
+memory, highest sample: 309.9 MiB
+memory, cgroup peak: 725.0 MiB
+
+session file: runs/smoke/pi/trial/agent/pi/sessions/2026-12-08T07-29-16-019Z_01a2548e-84f1-7728-9969-6e9d11271e9b.jsonl
+model: ['google/gemini-3.5-flash-lite']
+calls: 22  over 2.1 min of agent time -> 10.3 calls/min
+prompt tokens per call (input + cacheRead): mean 9707, median 9398, max 17747
+cached share of prompt tokens: 151256/213563 = 7083 bp
+calls with any cacheRead: 17/22
+output tokens per call: mean 313, median 91, max 1804
+call latency ms: mean 2460, median 1572, max 11133
+pacer waits: 0 calls held, 0.0 s in all
+busiest 60 s window of request sends: 16 requests
+cost reported by Pi (list prices): $0.0404
+stop reasons: ['error', 'toolUse']

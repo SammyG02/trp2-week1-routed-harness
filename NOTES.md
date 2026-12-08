@@ -148,3 +148,46 @@ Connected in Claude Code as the MCP server `swan`, bound to the Week 1 Interim a
 - **The authoring skills' own text.** It is not reachable before the world exists (see above). We have the schema shape (from the tool descriptions), the units, the components and the sealed/rubric template, which is enough to draft.
 - **How the world itself is submitted and read back** on this connection. There is no `assignment_submit` or `content_get` in the tool list. After the one shot, `world_agent_pack` on our own world should return `world.yaml` (and the skills) for `interim/world/`. Check this right after "send".
 - **Whether to run `world_validate` on our repo draft before "send".** It writes nothing and creates nothing, but it sends the draft to Sim Hours. Samuel decides.
+
+## 2026-12-08 — Tutors on Slack; the provider name for Pi under Harbor; P1.3 started
+- **Slack (pasted by Samuel, 8 Dec):** a tutor said the MCP connection is under Connect in Sim Hours and that "the authoring skill will be shared soon"; the lead tutor said "We'll be sharing more about this today". **Decision:** draft the world and scenarios in the repo now; do not send anything to Sim Hours before reading that skill.
+- **Provider name, checked offline before the run (no model call):** Harbor's `parse_model_name` turns `gemini/<model>` into provider `gemini` and passes `--provider gemini` to Pi; Pi 1.8.0 answers `Unknown provider "gemini"` (`pi --provider gemini --list-models`). `google/<model>` is not resolved by Harbor (warning: "passing it unchanged to the agent") and reaches Pi as `--model google/<model>`, which Pi accepts. **Use `-m google/<model>` with `--ae 'GEMINI_API_KEY=${GEMINI_API_KEY}'`.** Harbor writes key-like variables to its saved config as `${NAME}` or a redacted form (`harbor/utils/env.py`, `templatize_sensitive_env`), so the key is not stored in `runs/`.
+- **P1.3 started** 07:26 UTC: same task as P1.2, `-a pi --ak version=1.8.0 --ak max_turns=80 -m google/gemini-3.5-flash-lite` (Flash Lite: 500 requests/day on the free tier; Hydrogen's 20/day could be used up by one task). Results go in `runs/smoke/pi/`.
+- **Deny list widened** (Samuel's OK): `attempt_start`, `world_repin`, `agent_register`, `ask_question` added to the Sim Hours tools blocked in `~/.claude/settings.json`.
+- **Our plugin vs the Sim Hours router (8 Dec):** our loader refuses unknown keys, so the router's `policy_field_renamed` ("plugin reads a renamed field as 0") is only true of our plugin for a *missing or empty* `floors:` section (KNOWN_GAPS G9). The router's fallback and per-process-budget faults are not true of our plugin (no fallback, no request budget). Details: interim/WORLD-PLAN.md.
+
+## 2026-12-08 — P1.3 result: Pi on Gemini 3.5 Flash Lite, one task; Pi stops on Google's free-tier 429
+Run: `runs/smoke/pi/` (command in the section above). Numbers printed by `scripts/summarize_trial.py runs/smoke/pi` and `scripts/session_calls.py runs/smoke/pi`; none typed by hand.
+- **Result:** reward 1.0, no exception. Harbor: environment 4.3 s, agent setup 141.5 s (installing Pi in the task container), agent run 120.8 s, verifier 1.4 s; trial 280.2 s; our wall clock 306 s. Image reused from P1.2 (no pull).
+- **Memory (closes P1.2's open item):** highest 1-second sample 309.9 MiB; cgroup peak 725.0 MiB.
+- **Calls and tokens:** 22 model calls in 2.1 min of agent time (10.3/min). Prompt per call: mean 9707, median 9398, max 17747 tokens. 151256 of 213563 prompt tokens (70.83%) were cache reads; 17 of 22 calls read from cache. Output per call: mean 313, median 91, max 1804. Call time: mean 2460 ms, median 1572, max 11133. Pi's cost at list prices: $0.0404 (Harbor: $0.0404, same totals).
+- **Provider name:** `-m google/gemini-3.5-flash-lite` with `--ae 'GEMINI_API_KEY=${GEMINI_API_KEY}'` worked. The P1.3 risk is closed.
+- **Rate limit (new finding, KNOWN_GAPS G10):** the 22nd call got Google's 429 RESOURCE_EXHAUSTED ("Quota exceeded for metric ... generate_content_free_tier_requests, limit: 15 ... Please retry in 44.5s"). Pi did not retry: `agent_end` has `willRetry: false` and there is no `auto_retry_start`. Pi's `isRetryableAssistantError` (pi-ai `dist/utils/retry.js`) checks a non-retryable list first, and it contains `quota exceeded` and `billing`; Google's per-minute message contains both. Running Pi's own function on the recorded error returns `false`. The fix had already been written, so the task still passed. On the free tier this can end a task early with an error, so benchmark runs have to count such ends separately.
+- **What this changed in the draft world:** the measured values replaced the placeholders in interim/world/world.yaml. One session at the measured pace makes 10 calls/min, so four sessions on one 15/min key would make 40/min and be rate-limited with no fault at all. The draft now has 1 session (Samuel to confirm). `scripts/world_day_cost.py` showed the old $20 daily budget would be passed on a normal simulated day (after 578 min); it is now $60 (normal day $49.86, no cache hits $110.54).
+
+## 2026-12-08 — Request pacer for Pi (Samuel's OK), tested on the same task
+- **What:** `harbor_ext/paced_pi.py`, a subclass of Harbor's Pi agent, run with
+  `harbor_ext.paced_pi:PacedPi` as the agent name (with `-a pi` Harbor ignores an import path:
+  `harbor/agents/factory.py` `get_agent_class_from_config`), plus `--ak pace_rpm=12`. It adds a
+  `before_provider_request` handler to the extension file Harbor already passes to Pi for
+  `max_turns`. Pi awaits that handler before each model request (pi-coding-agent 1.8.0
+  `dist/core/extensions/runner.js` `emitBeforeProviderRequest`), so the handler waits while 12
+  requests have started in the last 60 s. It does not touch the request. Offline test first
+  (limit 3 per 2 s): requests 1–3 at once, request 4 after 2.25 s, payload unchanged.
+- **Run:** `runs/smoke/pi-paced/`, same task, model and settings as P1.3 plus `pace_rpm=12`.
+  Reward 1.0, no exception, no 429; the session ended normally (`stop`). Numbers from
+  `scripts/summarize_trial.py` and `scripts/session_calls.py`:
+  - 35 calls (P1.3: 22) in 4.0 min of agent time; agent run 236.3 s (P1.3: 120.8 s); trial 472.0 s.
+  - The pacer held 6 calls for 37.0 s in all. Most of the extra time is the extra calls and larger
+    prompts (mean 13741 tokens vs 9707), not the pacer: the model took a different path this time.
+  - Busiest 60 s of request sends: 12 (P1.3 without pacer: 16, and Google's limit is 15).
+  - Cost at list prices $0.0690; memory peak 728.7 MiB; agent setup 217.6 s (P1.3: 141.5 s;
+    Pi is installed over this PC's slow connection each trial, G4).
+- **Measuring send times:** Pi's `message.timestamp` is when a turn starts, before the pacer's
+  wait, and `durationMs` includes the wait (the longest call, 22731 ms, is the one held 19693 ms).
+  `scripts/session_calls.py` now adds each `[pacer] waited` line in `agent/pi.txt` to the call
+  that follows it. Without that it counted 13 in the busiest window, which was the script's error.
+- **Limits of the fix:** it counts this one Pi process only; it does not help with daily limits
+  (Flash Lite 500 requests/day; this run and P1.3 used 57) or with Groq's 8K tokens/min, which is
+  below one average prompt. A, B and Best must all run with the same `pace_rpm` for a fair comparison.
+

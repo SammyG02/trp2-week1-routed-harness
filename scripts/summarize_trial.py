@@ -13,7 +13,9 @@ from datetime import datetime
 from pathlib import Path
 
 d = Path(sys.argv[1])
-candidates = [d / "trial" / "result.json", *sorted(d.glob("jobs/*/*/result.json"))]
+# trial/ is the copy committed to git (jobs/ is git-ignored); use it when present.
+candidates = [d / "trial" / "result.json"] if (d / "trial" / "result.json").exists() \
+    else sorted(d.glob("jobs/*/*/result.json"))
 trial_files = [p for p in candidates if p.exists() and "trial_name" in json.loads(p.read_text())]
 if len(trial_files) != 1:
     sys.exit(f"expected exactly one trial result.json under {d}, found {len(trial_files)}")

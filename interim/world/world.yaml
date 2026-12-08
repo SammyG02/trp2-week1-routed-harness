@@ -1,0 +1,160 @@
+# DRAFT 1 (2026-12-08). NOT sent to Sim Hours and NOT checked by Sim Hours yet.
+# Copperline's agent platform as the people who run it see it (Interim doc, "The world").
+# Format: world v2 as the Sim Hours tools describe it (world_validate / world_compose, read 8 Dec):
+#   {id, version, domain, title, components: [{id, use, props, title, layout}],
+#    connectors: [{id, from: a.port, to: b.port, kind}], context}
+# Not yet known (wait for the authoring skill the tutors said they will share on 8 Dec):
+#   the exact shape of `context`, whether units must be connected, and any lint we cannot see.
+# Every number below has its source in interim/WORLD-PLAN.md, section "Where each number comes from".
+# Measured values come from the Pi smoke run P1.3 (runs/smoke/pi/, 8 Dec), printed by
+#   scripts/session_calls.py runs/smoke/pi
+# Load and spend of this file are worked out by scripts/world_day_cost.py (offline, not Sim Hours).
+id: software/copperline-routing
+version: 1.0.0
+domain: software
+title: Copperline agent platform with routed Pi
+
+components:
+  # --- the work: engineers running Pi ---
+  - id: pi-sessions
+    use: software/task-runner@1.0.0
+    title: Pi sessions (engineers' coding agents)
+    props:
+      processes: 1            # one engineer's Pi session at a time on the team key (see WORLD-PLAN.md: 4 at the measured pace would be 40/min on a 15/min key)
+      tasks_per_min: 10       # measured: 22 calls in 2.1 min of agent time = 10.3/min (P1.3)
+      floor_share_bp: 3000    # share of calls on floor work ("review"/"plan" stand for auth/ and payments/ work)
+      input_tokens: 9707      # measured mean prompt per call, input + cacheRead (P1.3)
+      cached_share_bp: 7083   # measured: 151256 of 213563 prompt tokens were cache reads (P1.3)
+      output_tokens: 313      # measured mean output per call (P1.3)
+      retry_copies: 0         # Pi 1.8.0 does not retry Gemini's free-tier 429 at all: its text says "Quota exceeded" (observed P1.3; pi-ai dist/utils/retry.js)
+    layout: {row: 1, col: 1}
+
+  # --- our plugin: the router inside Pi (route() before every model call) ---
+  - id: copperline-router
+    use: software/model-router@1.0.0
+    title: Copperline routing plugin (route() in Pi)
+    props:
+      premium_model: gemini-4-hydrogen      # tier 3 in policy/copperline.policy.yaml
+      standard_model: gpt-oss-120b          # tier 2
+      economy_model: gemini-3.5-flash-lite  # tier 1
+      api_key: copperline-team-key
+      default_tier: 2          # start_tier: 2 in the policy file
+      floor_paths: [review, plan]
+      floor_tier: 3            # FLOOR-PAYMENTS-AUTH min_tier: 3
+      policy_field: floors     # the policy file's section name
+      plan_rpm: 100000         # our plugin counts no requests (plugin/src); only the provider limits. 100000 is the prop's maximum, i.e. no budget
+      processes: 4
+      budget_scope: shared
+      max_fallbacks: 0         # our plugin does not fall back on errors; Pi retries the same model
+      fallback_respects_floor: true
+    layout: {row: 1, col: 3}
+
+  # --- the model providers in the pool ---
+  - id: model-pool
+    use: software/llm-provider@1.0.0
+    title: Model providers in the pool (Gemini API, Groq)
+    props:
+      premium_model: gemini-4-hydrogen
+      standard_model: gpt-oss-120b
+      economy_model: gemini-3.5-flash-lite
+      premium_price: 150       # US cents per 1M input tokens ($1.50, policy/prices.yaml)
+      standard_price: 33       # $0.33
+      economy_price: 30        # $0.30
+      output_price_multiple: 5 # Hydrogen: $7.50 / $1.50
+      cached_price_bp: 1000    # Flash Lite cached read $0.03 = 10% of input
+      rpm_per_key: 15          # quotaValue "15" in Google's own 429 body for gemini-3.5-flash-lite free tier (P1.3); AI Studio console agrees
+      tpm_per_key: 250000      # Gemini free tier tokens/min
+      base_latency_ms: 2460    # measured mean call time, durationMs (P1.3)
+      ms_per_output_token: 0   # the mean above already includes output time
+      api_version: v1
+    layout: {row: 1, col: 5}
+
+  # --- cost: the meter behind the cost dashboard ---
+  - id: cost-meter
+    use: software/usage-meter@1.0.0
+    title: Cost dashboard and usage meter
+    props:
+      cached_field: cached_tokens
+      cached_price_bp: 1000
+      output_price_multiple: 5
+      daily_budget_minor: 6000 # $60/day: our choice, 20% over a normal simulated day ($49.86) and under a day with no cache hits ($110.54); scripts/world_day_cost.py
+    layout: {row: 3, col: 5}
+
+  # --- where alerts and complaints land; /route receipts are pasted here ---
+  - id: oncall-chat
+    use: builtin/chat@1
+    title: "#ai-platform channel"
+    props:
+      team: ai-platform
+      card:
+        purpose: "Where the cost alert lands, engineers paste /route receipts and ask why a call ran on a model"
+        owner: ai-platform
+      ports:
+        - {id: alerts_in, direction: in}
+    layout: {row: 3, col: 3}
+
+  # --- the policy file and its runbooks ---
+  - id: policy-file
+    use: builtin/knowledge_base@1
+    title: Routing policy and runbooks
+    props:
+      team: ai-platform
+      card:
+        purpose: "policy/copperline.policy.yaml (tiers, floors, step-up and step-down rules) and the runbooks for /route"
+        owner: ai-platform
+      docs:
+        - id: kb-routing-policy
+          kind: policy
+          title: Copperline routing policy (summary of policy/copperline.policy.yaml v0.1.0)
+          owner: ai-platform
+          lines:
+            - "Tiers: 1 gemini-3.5-flash-lite, 2 gpt-oss-120b, 3 gemini-4-hydrogen. A task starts on tier 2."
+            - "Floor FLOOR-PAYMENTS-AUTH: work on payments/ or auth/ runs on tier 3 or above. Floors are applied last."
+            - "Engines only advise; the rules decide. Every decision records the ids of the rules that fired."
+            - "Cost ceiling: once a task has spent $0.50 at list prices, the router stops stepping up."
+        - id: kb-route-command
+          kind: runbook
+          title: Reading /route and its receipt
+          owner: ai-platform
+          lines:
+            - "/route shows the current tier, the rule ids behind it and the money spent so far."
+            - "/route off pins the session to its current model until /route on."
+    layout: {row: 3, col: 1}
+
+  # --- decision records and traces ---
+  - id: decision-records
+    use: builtin/audit_log@1
+    title: Router decision records (traces/)
+    props:
+      team: ai-platform
+      card:
+        purpose: "One record per model call: chosen tier, rule ids that fired, estimated switch cost"
+        owner: ai-platform
+    layout: {row: 2, col: 3}
+
+  # --- CI ---
+  - id: plugin-ci
+    use: builtin/service@1
+    title: CI for the routing plugin (npm test)
+    props:
+      team: dev-tools
+      card:
+        purpose: "Runs the plugin's type check and unit tests on every push"
+        owner: dev-tools
+    layout: {row: 2, col: 1}
+
+connectors:
+  - {id: tasks, from: pi-sessions.tasks_out, to: copperline-router.tasks_in, kind: query}
+  - {id: requests, from: copperline-router.requests_out, to: model-pool.requests_in, kind: query}
+  - {id: responses, from: model-pool.responses_out, to: copperline-router.responses_in, kind: query}
+  - {id: results, from: copperline-router.results_out, to: pi-sessions.results_in, kind: query}
+  - {id: usage, from: model-pool.usage_out, to: cost-meter.usage_in, kind: stream}
+  - {id: cost-alerts, from: cost-meter.alerts_out, to: oncall-chat.alerts_in, kind: stream}
+
+context:
+  company: Copperline
+  summary: >-
+    Copperline's engineers run Pi coding agents on their repositories. A routing plugin inside Pi
+    picks the model tier for every call from a policy file, within floors for payments and login
+    code, and records why. Calls go to the Gemini API and Groq on shared team keys; a meter turns
+    the providers' usage records into the cost dashboard.
