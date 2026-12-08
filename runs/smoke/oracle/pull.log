@@ -1,0 +1,30 @@
+2026-12-07T23:07:22Z
+latest: Pulling from swerebench/sweb.eval.x86_64.spulec_1776_freezegun-582
+42228d019670: Pulling fs layer
+d6457669acfb: Pulling fs layer
+315909694129: Pulling fs layer
+da4cb36f60e7: Pulling fs layer
+c3740404d6d2: Pulling fs layer
+16619f6bba2e: Pulling fs layer
+301022da91a1: Pulling fs layer
+42228d019670: Already exists
+c3740404d6d2: Already exists
+d6457669acfb: Already exists
+315909694129: Already exists
+301022da91a1: Already exists
+d6457669acfb: Pull complete
+315909694129: Pull complete
+301022da91a1: Pull complete
+16619f6bba2e: Download complete
+da4cb36f60e7: Download complete
+da4cb36f60e7: Pull complete
+16619f6bba2e: Pull complete
+c3740404d6d2: Pull complete
+42228d019670: Pull complete
+Digest: sha256:377e66a5ab9604889024fc25dc7f372111b046924ff7d92318b0a2e591db0083
+Status: Downloaded newer image for swerebench/sweb.eval.x86_64.spulec_1776_freezegun-582:latest
+docker.io/swerebench/sweb.eval.x86_64.spulec_1776_freezegun-582:latest
+exit=0 pull_seconds=2123
+2026-12-07T23:42:45Z
+swerebench/sweb.eval.x86_64.spulec_1776_freezegun-582:latest 4.98GB
+hello-world:latest 25.9kB

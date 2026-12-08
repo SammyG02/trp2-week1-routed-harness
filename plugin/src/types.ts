@@ -1,0 +1,107 @@
+// Shared types for the Copperline router. No logic here.
+//
+// Vocabulary:
+// - tier:   a rung on the policy's ladder of models, 1 = cheapest. The policy file maps each tier to
+//           a model and a reasoning effort.
+// - engine: a component that looks at the session and ADVISES a tier, with a confidence.
+// - policy: the rules that DECIDE the tier, using the advice, the session signals and the prices.
+// - time:   every event carries the timestamp (ms) of the Pi message it came from. Comparing times,
+//           not positions or counts, keeps "what is new since X" correct after Pi compacts the
+//           conversation (compaction removes old messages, so positions and counts shift).
+
+/** Pi's reasoning effort levels ("thinking levels"). */
+export type Effort = "off" | "minimal" | "low" | "medium" | "high" | "xhigh";
+
+/** A model, written as "provider/id" (e.g. "google/gemini-4-hydrogen"), with an effort. */
+export interface ModelChoice {
+	model: string;
+	effort: Effort;
+}
+
+/** The session signals the policy's step-up rules can use. */
+export type SignalName = "failed_commands" | "failing_test_runs" | "same_file_edits" | "calls_without_progress";
+export const SIGNAL_NAMES: readonly SignalName[] = ["failed_commands", "failing_test_runs", "same_file_edits", "calls_without_progress"];
+
+/**
+ * Evidence for one signal: groups of event times. The signal's value is the size of the largest
+ * group, counting only events after a given time. Most signals have one group; same_file_edits has
+ * one group per file (its value is the most edits to any one file).
+ */
+export type Evidence = number[][];
+
+/** One model call that already happened, for cost accounting. */
+export interface CallUsage {
+	/** Timestamp (ms) of the assistant message. */
+	at: number;
+	/** "provider/id" of the physical model that answered. */
+	model: string;
+	/** Tokens as Pi reports them: `input` excludes cache reads and writes (pi-ai calculateCost). */
+	input: number;
+	output: number;
+	cacheRead: number;
+	cacheWrite: number;
+	/** Pi's own cost for the call (Pi's catalog prices); used if the model is not in prices.yaml. */
+	piCostUsd: number;
+}
+
+/** What the router knows about the session before a model call. */
+export interface SessionFeatures {
+	/** Number of model responses in the messages Pi is about to send. */
+	callIndex: number;
+	/** Evidence per signal, limited to the policy's recent window (calls_without_progress: the
+	 * calls since the last progress, over the whole task). */
+	evidence: Record<SignalName, Evidence>;
+	/** Files and folders the session has named (for the floors). */
+	touchedPaths: string[];
+	/** The user's task text (what an attacker could write into). */
+	taskText: string;
+	/** Tokens the provider can have cached from the previous call (the previous request's size). */
+	prefixTokens: number;
+	/** Tokens added since the previous call (new tool results etc.); not cached on this call. */
+	newTokens: number;
+	/** Average output tokens per call so far (used in the cost estimate). */
+	avgOutputTokens: number;
+	/** Seconds since the last model response, or null before the first call. */
+	secondsSinceLastCall: number | null;
+	/** True if Pi compacted the conversation since the last call (the cache is then cold). */
+	compactedSinceLastCall: boolean;
+	/** Latest message timestamp (ms) in the messages: "now" for the evidence. */
+	latestAt: number;
+	/** Usage of every model call still in the messages. */
+	calls: CallUsage[];
+}
+
+/** An engine's advice. Advice only: the policy decides. */
+export interface EngineAdvice {
+	tier: number;
+	/** 0..1 */
+	confidence: number;
+	reason: string;
+}
+
+/** Every engine implements this. Swapping engines needs no change to the policy. */
+export interface Engine {
+	name: string;
+	advise(features: SessionFeatures): Promise<EngineAdvice>;
+}
+
+/** Router state carried from one call to the next. Pi stores it as JSON on the session branch, so
+ * every field is a plain finite number or a list of strings (no Infinity, NaN or undefined). */
+export interface RouterState {
+	tier: number;
+	/** Calls in a row with no step-up and no switch. */
+	calmCalls: number;
+	/** Calls since the last switch (NEVER_SWITCHED in policy.ts = no switch yet). */
+	callsSinceSwitch: number;
+	/** Highest floor that has applied in this task, and the floor rules behind it. Kept so a floor
+	 * still applies after compaction removed the messages that named the path. */
+	floorTier: number;
+	floorIds: string[];
+	/** Money spent on this task at list prices, and the time of the last call already counted
+	 * (-1 = none yet). Adding only calls after that time counts every call exactly once, also
+	 * after compaction. */
+	costSoFarUsd: number;
+	costCountedThrough: number;
+	/** Time of the last step-up (-1 = never): only evidence after it can step up again. */
+	stepUpAt: number;
+}

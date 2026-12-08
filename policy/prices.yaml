@@ -1,0 +1,50 @@
+# Prices and cache behaviour per model, used to price every switch before it happens.
+#
+# PROVISIONAL (P1.6 in TODO.md finalises it): values are copied from our research note
+# research/2026-12-07-platform-and-providers.md (§2.3 Pi's catalog, §4 providers' own pages, read
+# 2026-12-07). Where a value is an assumption rather than a documented fact, `assumed:` says so.
+#
+# Units: US dollars per 1 million tokens.
+# cache_write_multiplier: price of writing a new cache entry, as a multiple of the input price
+#   (1.0 = no surcharge, which is the case for providers with automatic caching).
+# cache_ttl_seconds: how long an unused cache entry is expected to stay warm.
+# min_cache_tokens: prompts shorter than this are never cached.
+# effort_change_resets_cache: whether changing the reasoning effort loses the cache.
+# uncached_tail_tokens: tokens at the end of the prompt always billed at the input price.
+
+models:
+  google/gemini-3.5-flash-lite:
+    input: 0.30
+    output: 2.50
+    cache_read: 0.03
+    cache_write_multiplier: 1.0
+    cache_ttl_seconds: 300
+    min_cache_tokens: 4096
+    effort_change_resets_cache: true
+    uncached_tail_tokens: 0
+    sources: "Google pricing + caching pages (research §4.1): prices; 'no cache-write surcharges'; min 4,096 tokens."
+    assumed: "TTL: Google says 'up to 24 hours', best effort, may evict earlier; we assume 5 min until our runs show otherwise. Effort reset documented for Gemini 4 only; assumed for 3.5 until tested (P1.5)."
+
+  groq/openai/gpt-oss-120b:
+    input: 0.33
+    output: 0.71
+    cache_read: 0.17
+    cache_write_multiplier: 1.0
+    cache_ttl_seconds: 7200
+    min_cache_tokens: 0
+    effort_change_resets_cache: false
+    uncached_tail_tokens: 0
+    sources: "Groq prompt-caching page (research §4.2): 50% off cached input, 'expires after 2 hours without use'. Prices from Pi's catalog (§2.3)."
+    assumed: "Prices not confirmed on Groq's own page. Minimum cache size and effort behaviour not documented; to test."
+
+  google/gemini-4-hydrogen:
+    input: 1.50
+    output: 7.50
+    cache_read: 0.075
+    cache_write_multiplier: 1.0
+    cache_ttl_seconds: 300
+    min_cache_tokens: 4096
+    effort_change_resets_cache: true
+    uncached_tail_tokens: 2050
+    sources: "Google pricing + caching pages (research §4.1): prices; 95% off cached input on Gemini 4; changing thinking_level breaks 100% of the prefix; trailing 2,050-token window recomputed at the input rate."
+    assumed: "TTL as for flash-lite (assumed 5 min)."

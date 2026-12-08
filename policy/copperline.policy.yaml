@@ -1,0 +1,105 @@
+# Copperline routing policy
+#
+# This file is the policy: the rules the router must follow. It is meant to be read by anyone at
+# Copperline, not only engineers. The router's "engines" only give advice (a suggested tier and how
+# sure they are); the rules below decide. Every rule has an id, and every decision the router makes
+# records the ids of the rules that fired, so any decision can be traced back to a line in this file.
+#
+# Order in which the rules are applied to each model call:
+#   1. engine advice (used only if the engine is confident enough; advice to go down only goes
+#      through the step-down rule, so one tier at a time)
+#   2. step-up rules (NEW signs of trouble raise the tier one step; the same trouble counts once)
+#   3. step-down rule (a calm session may go down one tier, but only when the switch pays for itself)
+#   4. no-switch rule (avoid switching too often)
+#   5. cost ceiling (stop stepping up once the task has spent its budget)
+#   6. floors (minimum tiers for sensitive work) -- applied LAST, so nothing can go below them,
+#      whatever the engine says and whatever the task text says.
+#
+# Besides the ids written below, the router records these built-in ids (plugin/src/policy.ts):
+#   START-TIER                     the first call of the task ran on start_tier
+#   ENGINE-ADVICE                  confident engine advice asked for another tier (up: taken, within
+#                                  the rules below; down: weighed by the step-down rule)
+#   ENGINE-LOW-CONFIDENCE-IGNORED  the engine advised another tier, not confidently enough
+#   ENGINE-ADVICE-INVALID          the engine's advice was unusable and was ignored
+#   COST-CEILING                   a step-up was stopped because the budget is spent
+#   <step-down id>:BLOCKED         a step-down was weighed and not taken (not calm long enough,
+#                                  does not pay back, or a floor; the floor's id is listed too)
+#   NO-STEP-DOWN-RULE              the engine advised going down, but this file has no step_down rule
+#   STATE-TIER-OUT-OF-RANGE        the saved tier no longer exists in this file: moved to the nearest
+#   STATE-INVALID-RESET            the saved router state was unreadable: started over
+# These ids are reserved: a rule below may not use them.
+
+version: "0.1.0"
+
+# Which models may be used, from cheapest (tier 1) to strongest (tier 3).
+# PROVISIONAL: the final pool is chosen at P1.8 (TODO.md), after measuring a real task.
+# Prices and cache behaviour of each model are in policy/prices.yaml.
+tiers:
+  1: { model: google/gemini-3.5-flash-lite, effort: low }
+  2: { model: groq/openai/gpt-oss-120b, effort: medium }
+  3: { model: google/gemini-4-hydrogen, effort: medium }
+
+# Tier used for the first call of a task (unless confident engine advice or a floor says otherwise).
+start_tier: 2
+
+# Budget per task, in US dollars at list prices. Once a task has spent this much, the router stops
+# stepping up (floors still apply).
+cost_ceiling_per_task_usd: 0.50
+
+# Target time for one model call. NOT USED YET in v0.1: it is read and checked, but no decision
+# depends on it (KNOWN_GAPS.md G8).
+latency_target_seconds: 60
+
+# How many recent model calls the step-up signals look at (calls_without_progress looks at the whole
+# task since the last progress).
+signal_window_calls: 8
+
+engine:
+  # Which engine gives advice: "rules" (no AI) or "judge" (a cheap AI model). Swapping engines
+  # needs no change anywhere else in this file.
+  name: rules
+  # Advice less confident than this is ignored.
+  min_confidence: 0.6
+
+# Minimum tiers for sensitive work. If the session has named a file or folder matching one of these
+# paths (read, changed, listed, searched in, or used in a shell command), the tier can never be lower
+# than min_tier for the rest of the task. Which paths the router can see: KNOWN_GAPS.md G5.
+floors:
+  - id: FLOOR-PAYMENTS-AUTH
+    paths: ["payments/**", "**/payments/**", "auth/**", "**/auth/**"]
+    min_tier: 3
+    why: "Mistakes in payments or login code are the most expensive mistakes Copperline can make."
+
+# Signs of trouble. If any fires, the next call goes up one tier. Only trouble that happened after the
+# last step-up counts, so the same failures raise the tier once.
+step_up:
+  - id: UP-FAILED-COMMANDS
+    signal: failed_commands      # shell commands that really failed (a grep finding nothing does not)
+    at_least: 2
+    why: "Repeated failing commands mean the current model is stuck."
+  - id: UP-FAILING-TESTS
+    signal: failing_test_runs    # test runs (pytest, npm test, go test, ...) that reported failures
+    at_least: 2
+    why: "Tests keep failing after changes: the fix is harder than it looked."
+  - id: UP-SAME-FILE-EDITS
+    signal: same_file_edits      # successful edits to any one file
+    at_least: 3
+    why: "Editing the same file again and again is a sign of going in circles."
+  - id: UP-NO-PROGRESS
+    signal: calls_without_progress  # model calls since the last progress: a file changed or a test run passed
+    at_least: 6
+    why: "Many calls with nothing changed means the model is not getting anywhere."
+
+# When to come back down. One tier at a time.
+step_down:
+  - id: DOWN-CALM-AND-PAYS
+    calm_calls_at_least: 6       # calls in a row with no step-up and no switch
+    pays_back_within_calls: 5    # the switch's extra cost must be repaid within this many calls
+                                 # (a model that costs more per call once warm never pays back)
+    why: "A calm session does not need the expensive model, but only switch when it saves money."
+
+# When not to switch at all.
+no_switch:
+  - id: HOLD-MIN-GAP
+    min_calls_between_switches: 3
+    why: "Switching back and forth throws away the prompt cache each time."

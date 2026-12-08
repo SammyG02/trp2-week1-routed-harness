@@ -1,0 +1,13 @@
+task: swe-rebench/spulec__freezegun-582
+reward: 1.0  exception: None
+environment_setup: 119.8 s
+agent_setup: 0.0 s
+agent_execution: 0.6 s
+verifier: 2.0 s
+trial total (Harbor): 133.7 s
+our wall clock: exit=0 wall_seconds=168 end=2026-12-07T23:47:19Z
+image pull (before the run, separate): 2123 s
+disk after: swerebench/sweb.eval.x86_64.spulec_1776_freezegun-582 latest 377e66a5ab96 7 months ago 4.98GB 0B 4.983GB 0
+disk after: Build cache usage: 1.39GB
+memory samples of the trial's containers, inside the trial: 2
+memory, highest sample: 13.5 MiB
