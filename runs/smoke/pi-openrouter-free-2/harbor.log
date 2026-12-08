@@ -1,0 +1,26 @@
+  1/1 Running trials... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:05:36 0:00:00
+swe-rebench/swe-rebench-leaderboard • pi • 
+nvidia/nemotron-3-ultra-550b-a55b:free
+┏━━━━━━━━┳━━━━━━━━━━━━┓
+┃ Trials ┃ Exceptions ┃
+┡━━━━━━━━╇━━━━━━━━━━━━┩
+│      0 │          1 │
+└────────┴────────────┘
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┓
+┃ Exception                 ┃ Count ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━┩
+│ NonZeroAgentExitCodeError │     1 │
+└───────────────────────────┴───────┘
+
+Job Info
+Total runtime: 5m 36s
+Results written to 
+/workspaces/trp2-week1-routed-harness/runs/smoke/pi-openrouter-free-2/jobs/smoke
+/result.json
+Inspect results by running `harbor view 
+/workspaces/trp2-week1-routed-harness/runs/smoke/pi-openrouter-free-2/jobs`
+Share results by running `harbor upload 
+/workspaces/trp2-week1-routed-harness/runs/smoke/pi-openrouter-free-2/jobs/smoke
+`
+

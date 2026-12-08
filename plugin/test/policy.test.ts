@@ -6,6 +6,13 @@ import { listCostUsd } from "../src/cost.ts";
 import { advice, assertPlainJson, evidence, features, real, run, Sim, state, times } from "./helpers.ts";
 
 const { policy, prices } = real;
+// The pool of 7 Dec (gpt-oss-120b on Groq, Hydrogen on Google), kept as a fixed price setup for the
+// step-down tests below: there, tier 2 costs more per call than tier 3 once warm, so a step-down from
+// 3 to 2 can fail to pay back. Both models are still priced in policy/prices.yaml.
+const pool7Dec = {
+	policy: { ...policy, tiers: [policy.tiers[0], { model: "groq/openai/gpt-oss-120b", effort: "medium" as const }, { model: "google/gemini-4-hydrogen", effort: "medium" as const }] },
+	prices,
+};
 const failures = (n: number, from = 0) => features({ evidence: evidence({ failed_commands: [times(n, from)] }), latestAt: from + n });
 
 test("the real policy and prices files load and agree", () => {
@@ -83,7 +90,7 @@ test("step-down: calm session goes down ONE tier when the switch pays back", () 
 
 test("step-down: blocked when the switch does not pay back in time", () => {
 	// Warm hydrogen cache, short gap: dropping it costs a full re-read on the next model.
-	const d = decide({ policy, prices, state: state(3, { calmCalls: 6 }), features: features({ prefixTokens: 200_000, avgOutputTokens: 0 }), advice: advice(2, 0.4) });
+	const d = decide({ ...pool7Dec, state: state(3, { calmCalls: 6 }), features: features({ prefixTokens: 200_000, avgOutputTokens: 0 }), advice: advice(2, 0.4) });
 	const pb = d.considered!.estimate.paybackCalls;
 	assert.ok(pb === "never" || pb > 5, `payback ${pb}`);
 	assert.equal(d.tier, 3);
@@ -205,7 +212,7 @@ test("R2#4 invalid engine advice is ignored and recorded, never breaks the decis
 
 test("R2#5 after a step-down, the new tier must be calm for 6 calls before the next one", () => {
 	const idle = features({ secondsSinceLastCall: 3600 });
-	assert.deepEqual(run(Array(12).fill(idle), state(3, { calmCalls: 6 })).map((d) => d.tier), [2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1]);
+	assert.deepEqual(run(Array(12).fill(idle), state(3, { calmCalls: 6 }), undefined, pool7Dec).map((d) => d.tier), [2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1]);
 });
 
 test("R2#7 a second step_down or no_switch rule is rejected, not silently ignored", () => {
@@ -398,8 +405,17 @@ test("R4-5 no step-down to a model that is dearer per call once warm, even when 
 	// 100k-token prefix: gpt-oss (tier 2) reads cache at 0.17, Hydrogen (tier 3) at 0.075. Idle 400 s:
 	// Hydrogen's cache is cold, so the next call alone is cheaper on tier 2, but every call after it is dearer.
 	const f = features({ prefixTokens: 100_000, newTokens: 1_000, avgOutputTokens: 500, secondsSinceLastCall: 400 });
-	const d = decide({ policy, prices, state: state(3, { calmCalls: 10 }), features: f, advice: advice(2, 0.9) });
+	const d = decide({ ...pool7Dec, state: state(3, { calmCalls: 10 }), features: f, advice: advice(2, 0.9) });
 	assert.equal(d.considered!.estimate.paybackCalls, "never");
 	assert.equal(d.tier, 3);
 	assert.ok(d.rulesFired.includes("DOWN-CALM-AND-PAYS:BLOCKED"));
+});
+
+test("pool of 8 Dec: the same calm session steps down from Hydrogen to gpt-oss-120b, because it pays back", () => {
+	// On OpenRouter gpt-oss-120b costs 0.09 per 1M input tokens with no cache discount, below Hydrogen's
+	// 0.075 cached read plus its 2,050-token uncached tail at 1.50: cheaper per call even when warm.
+	const f = features({ prefixTokens: 100_000, newTokens: 1_000, avgOutputTokens: 500, secondsSinceLastCall: 400 });
+	const d = decide({ policy, prices, state: state(3, { calmCalls: 10 }), features: f, advice: advice(2, 0.9) });
+	assert.equal(d.tier, 2);
+	assert.ok(d.rulesFired.includes("DOWN-CALM-AND-PAYS"));
 });

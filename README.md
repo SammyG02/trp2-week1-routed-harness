@@ -20,7 +20,17 @@ A Pi plugin that decides, before each LLM call and for each sub-task, which mode
 *TBD* — one command: `scripts/run.sh <A|B|Best> <file-with-task-ids>`.
 
 ## Model pool
-*TBD* (decided after measuring a real task; ≥2 providers, priciest ≥3× the cheapest per token).
+Chosen 8 Dec (P1.8). Two providers. Tier 3 costs 5× tier 1 per input token. Set in
+`policy/copperline.policy.yaml`; prices in `policy/prices.yaml` (OpenRouter's and Google's own price lists, 8 Dec).
+
+| Tier | Model | Through | $ per 1M tokens (in / out / cached in) | Paid? |
+|---|---|---|---|---|
+| 1 | gemini-3.5-flash-lite | Google, free tier, paced to 12 requests a minute | 0.30 / 2.50 / 0.03 | free (500 requests a day) |
+| 2 | gpt-oss-120b | OpenRouter | 0.09 / 0.36 / none listed | paid |
+| 3 | gemini-4-hydrogen | OpenRouter | 1.50 / 7.50 / 0.075 | paid |
+
+The paid tiers draw on a $10 OpenRouter balance with a $5-a-day key limit. A, B and Best all use this same
+pool and the same pacing, so their results compare fairly.
 
 ## Development environment
 This repo opens in a dev container (`.devcontainer/`) — locally through VS Code Dev Containers, or as a GitHub Codespace. Pi has no permission prompts, so it only runs inside containers (the dev container, Harbor's task containers) or cloud sandboxes — never directly on a host machine. API keys are project-only keys, kept in a git-ignored `.env` locally or as Codespaces secrets.

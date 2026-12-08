@@ -140,3 +140,14 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
 - Samuel added $10. Free models now allow 1,000 requests a day. The key is capped at $5 a day.
 - Cost per call at P1.3's size, from OpenRouter's prices: Gemini 4 Hydrogen $0.007, Flash Lite $0.002,
   DeepSeek v4.1 flash $0.0001. The model choice is made in P1.8.
+
+## 2026-12-08 (evening): model pool chosen (P1.8); Pi over OpenRouter not yet tested
+- Pool: tier 1 Flash Lite on Google's free tier (paced), tiers 2 and 3 paid through OpenRouter (README
+  "Model pool"). The brief's configurations: A = the strongest model on every call, B = the cheapest.
+  So A is fully paid; with 10 held-out tasks, A on Hydrogen would cost about $1.60–2.70 at our measured
+  task sizes (one-off script from OpenRouter's prices), likely more on real tasks.
+- Three free test runs of Pi on an OpenRouter `:free` model all failed while installing Pi in the
+  task container, before any model call ($0 spent): once over Harbor's 6-minute setup limit, twice
+  when the download of the Node installer from GitHub broke off. Evidence:
+  `runs/smoke/pi-openrouter-free`, `-2`, `-3`. Every held-out run installs Pi the same way, so this is
+  a real risk (KNOWN_GAPS G4). Planned fix: install Node and Pi from a local copy (P4.5).

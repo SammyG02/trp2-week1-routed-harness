@@ -58,9 +58,13 @@ out). It goes into FAILURES.md under its own name.
 - The paced run went over 250,000 tokens in a minute and still got **no** 429. Maybe Google counts
   tokens differently than we do. For example, it may not count cached tokens, which were 77% of
   the prompt tokens. We do not know yet.
-- We have not decided yet whether to pay for a higher tier (budget decision P1.8). Paid tiers have
-  much higher limits, so this failure would become unlikely there. We chose 0.60 because we expect
-  at least some runs (at least the tuning runs) on the free tier.
+- Our pool (decided 8 Dec, P1.8; README "Model pool") keeps only tier 1, Flash Lite, on Google's
+  free tier. Tiers 2 and 3 go through OpenRouter, paid. OpenRouter's 429 says "Rate limit exceeded",
+  and Pi retries that (its wording is not on Pi's do-not-retry list; read in pi-ai `retry.js`, not
+  yet seen in a run). So only calls on tier 1 can end this way. We kept 0.60 because tier 1 still
+  runs many calls in Best and in the tuning runs, and Google's **daily** limit (500) gives the same
+  "quota exceeded" text, which the pacer does not prevent. A daily-limit stop is this scenario's
+  decoy and does not count, but it shows how often these runs meet Google's limits.
 
 ---
 
@@ -82,9 +86,10 @@ high and our cache rate would show 0. That is the same mistake the scenario's co
   provider renaming a field in the next four days is unlikely.
 
 **Why not lower:**
-- Our middle model, gpt-oss-120b on Groq, has **not been used in any run yet**. Pi reads this kind
-  of provider's cached tokens from one field (pi-ai `openai-completions.js`; interim/SOURCES.md).
-  We have not checked whether Groq reports cached tokens in that field, or at all.
+- Our tier 2 and tier 3 models now go through **OpenRouter**, which we have not used in a paid run
+  yet. OpenRouter passes usage on from whichever host serves the model. Pi reads cached tokens for
+  this kind of API from one field (pi-ai `openai-completions.js`; interim/SOURCES.md). We have not
+  checked yet that OpenRouter fills that field for Hydrogen or gpt-oss-120b.
 - Our plugin trusts Pi's token counts (plugin/src/cost.ts). Nothing checks them against the
   provider's bill.
 

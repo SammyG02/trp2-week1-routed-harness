@@ -48,3 +48,30 @@ models:
     uncached_tail_tokens: 2050
     sources: "Google pricing + caching pages (research §4.1): prices; 95% off cached input on Gemini 4; changing thinking_level breaks 100% of the prefix; trailing 2,050-token window recomputed at the input rate."
     assumed: "TTL as for flash-lite (assumed 5 min)."
+
+  # OpenRouter (tiers 2 and 3 since 8 Dec). Prices read from OpenRouter's /api/v1/models on
+  # 8 Dec 2026, 18:34 UTC. Pi's own catalog lists different prices for some of these (gpt-oss-120b
+  # 0.03 / 0.187), so Pi's reported cost can differ from OpenRouter's bill.
+  openrouter/openai/gpt-oss-120b:
+    input: 0.09
+    output: 0.36
+    cache_read: 0.09
+    cache_write_multiplier: 1.0
+    cache_ttl_seconds: 300
+    min_cache_tokens: 0
+    effort_change_resets_cache: false
+    uncached_tail_tokens: 0
+    sources: "OpenRouter /api/v1/models, 8 Dec 2026: 0.09 in, 0.36 out; no cached-input price listed."
+    assumed: "No cache discount (cache_read = input) because none is listed; OpenRouter picks the upstream host. Effort behaviour untested."
+
+  openrouter/google/gemini-4-hydrogen:
+    input: 1.50
+    output: 7.50
+    cache_read: 0.075
+    cache_write_multiplier: 1.0
+    cache_ttl_seconds: 300
+    min_cache_tokens: 4096
+    effort_change_resets_cache: true
+    uncached_tail_tokens: 2050
+    sources: "OpenRouter /api/v1/models, 8 Dec 2026: 1.50 in, 7.50 out, 0.075 cached read (same as Google's own prices). Cache rules as for google/gemini-4-hydrogen."
+    assumed: "That OpenRouter passes Google's implicit caching through; to confirm from cached tokens in our runs. TTL assumed 5 min."

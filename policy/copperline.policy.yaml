@@ -32,12 +32,13 @@
 version: "0.1.0"
 
 # Which models may be used, from cheapest (tier 1) to strongest (tier 3).
-# PROVISIONAL: the final pool is chosen at P1.8 (TODO.md), after measuring a real task.
+# Pool chosen 8 Dec (P1.8): tier 1 on Google's free tier (paced to 12 requests a minute), tiers 2 and 3
+# paid through OpenRouter. Two providers; tier 3 costs 5x tier 1 per input token.
 # Prices and cache behaviour of each model are in policy/prices.yaml.
 tiers:
   1: { model: google/gemini-3.5-flash-lite, effort: low }
-  2: { model: groq/openai/gpt-oss-120b, effort: medium }
-  3: { model: google/gemini-4-hydrogen, effort: medium }
+  2: { model: openrouter/openai/gpt-oss-120b, effort: medium }
+  3: { model: openrouter/google/gemini-4-hydrogen, effort: medium }
 
 # Tier used for the first call of a task (unless confident engine advice or a floor says otherwise).
 start_tier: 2

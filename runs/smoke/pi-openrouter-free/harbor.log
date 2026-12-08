@@ -1,0 +1,28 @@
+18:35:43 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.
+18:35:53 - LiteLLM:WARNING: fetch.rs:87 - LiteLLM: model cost map fetch attempt 2/3 failed (error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed); retrying in 6.7s
+18:36:05 - LiteLLM:WARNING: get_model_cost_map.py:398 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json after 3 attempts; keeping local backup
+  1/1 Running trials... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:06:14 0:00:00
+swe-rebench/swe-rebench-leaderboard • pi • 
+nvidia/nemotron-3-ultra-550b-a55b:free
+┏━━━━━━━━┳━━━━━━━━━━━━┓
+┃ Trials ┃ Exceptions ┃
+┡━━━━━━━━╇━━━━━━━━━━━━┩
+│      0 │          1 │
+└────────┴────────────┘
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┓
+┃ Exception              ┃ Count ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━┩
+│ AgentSetupTimeoutError │     1 │
+└────────────────────────┴───────┘
+
+Job Info
+Total runtime: 6m 15s
+Results written to 
+/workspaces/trp2-week1-routed-harness/runs/smoke/pi-openrouter-free/jobs/smoke/r
+esult.json
+Inspect results by running `harbor view 
+/workspaces/trp2-week1-routed-harness/runs/smoke/pi-openrouter-free/jobs`
+Share results by running `harbor upload 
+/workspaces/trp2-week1-routed-harness/runs/smoke/pi-openrouter-free/jobs/smoke`
+
