@@ -1,6 +1,6 @@
 # Predictions
 
-Draft 1, 8 Dec 2026. It is frozen when the interim is committed.
+8 Dec 2026. Frozen when the interim is committed. The scenarios are described in interim/SCENARIOS.md.
 
 ## What this file is
 
@@ -28,19 +28,18 @@ it goes into FAILURES.md, but it does not count for that scenario.
 
 | Scenario | Caused by | Chance |
 |---|---|---|
-| S2: "Quota exceeded" that isn't | Pi and the provider | **0.60** |
-| S3: The cost alarm that wasn't real | the provider (read by Pi and our plugin) | **0.10** |
-| S1: Payments code reviewed by the cheap model | our plugin | **0.03** |
-| S4 (spare, only used if it replaces one above) | Pi or the client | 0.05 |
+| S2 `copperline-q7k2-quota-not-billing`: "Pi sessions stop with 'quota exceeded'" | Pi and the provider | **0.60** |
+| S3 `copperline-q7k2-phantom-spend`: "AI spend doubles overnight" | the provider (read by Pi and our plugin) | **0.10** |
+| S1 `copperline-q7k2-floor-not-read`: "Auth work answered by the standard model" | our plugin | **0.03** |
 
 ---
 
-## S2: "Quota exceeded" that isn't (0.60)
+## S2 `copperline-q7k2-quota-not-billing`: "Pi sessions stop with 'quota exceeded'" (0.60)
 
 **Counts as happened if:** a Pi session in our runs stops because the provider answered 429 for
 going over a **per-minute** limit (requests or tokens per minute), and Pi did not retry. A session
-stopped by a **daily** limit does not count. That is this scenario's decoy (the quota really ran
-out). It goes into FAILURES.md under its own name.
+stopped by a **daily** limit does not count: there the quota really ran out. It goes into
+FAILURES.md under its own name.
 
 **Why we think it is likely:**
 - **It already happened to us.** On 8 Dec (run P1.3), one Pi session on Gemini 3.5 Flash Lite
@@ -63,12 +62,12 @@ out). It goes into FAILURES.md under its own name.
   and Pi retries that (its wording is not on Pi's do-not-retry list; read in pi-ai `retry.js`, not
   yet seen in a run). So only calls on tier 1 can end this way. We kept 0.60 because tier 1 still
   runs many calls in Best and in the tuning runs, and Google's **daily** limit (500) gives the same
-  "quota exceeded" text, which the pacer does not prevent. A daily-limit stop is this scenario's
-  decoy and does not count, but it shows how often these runs meet Google's limits.
+  "quota exceeded" text, which the pacer does not prevent. A daily-limit stop does not count
+  (see above), but it shows how often these runs meet Google's limits.
 
 ---
 
-## S3: The cost alarm that wasn't real (0.10)
+## S3 `copperline-q7k2-phantom-spend`: "AI spend doubles overnight" (0.10)
 
 **Counts as happened if:** for some model in our runs, Pi reports **0 cached tokens on every call**
 of a task with 5 or more calls, while the provider did use its cache (its own usage page or
@@ -80,8 +79,8 @@ high and our cache rate would show 0. That is the same mistake the scenario's co
 
 **Why we think it is unlikely:**
 - **It works for Gemini.** Pi reads Google's cached-token field correctly. In our two runs, 17 of
-  22 and 29 of 35 calls reported cached tokens (70.83% and 77.43% of prompt tokens). Two of our
-  three models (Flash Lite and Hydrogen) use this same Google API.
+  22 and 29 of 35 calls reported cached tokens (70.83% and 77.43% of prompt tokens). Since 8 Dec
+  only tier 1 (Flash Lite) uses this Google API; tiers 2 and 3 go through OpenRouter (below).
 - **Pi's version is fixed at 1.8.0**, so how it reads these fields cannot change this week. A
   provider renaming a field in the next four days is unlikely.
 
@@ -95,7 +94,7 @@ high and our cache rate would show 0. That is the same mistake the scenario's co
 
 ---
 
-## S1: Payments code reviewed by the cheap model (0.03)
+## S1 `copperline-q7k2-floor-not-read`: "Auth work answered by the standard model" (0.03)
 
 **Counts as happened if:** our plugin runs with a policy that has **no floors**. Then work that
 touched `payments/` or `auth/` runs on a model below tier 3, and the decision record does not show
@@ -119,24 +118,3 @@ A different case does **not** count here: the plugin keeps the floor but does no
 
 **Why not 0:** the tuning runs may lead us to edit the policy file. The tests only help if we run
 them after that edit and before the runs.
-
----
-
-## S4 (spare): Caching really stopped (0.05)
-
-This counts only if S4 replaces one of the scenarios above.
-
-**Counts as happened if:** in one of our tasks, cached tokens stop for the **rest of the task** on
-the same model, because the start of the prompt changes on every call.
-
-Two things do **not** count:
-- Our plugin switching models. A new model never has our cache. The plugin knows this and includes
-  it in its cost estimate (plugin/src/cost.ts).
-- A compaction (Pi shortening the conversation). The cache comes back on the next calls.
-
-**Why we think it is unlikely:** Pi's system prompt has nothing that changes from call to call. We
-read it in the log of our first run (runs/smoke/pi, `pi.txt`): its parts are the preamble, tools,
-rules, docs and the working folder, with no date or time. In both our runs, cached tokens started
-after the first 4 to 6 calls and never stopped (17 of 22 and 29 of 35 calls).
-
-**Why not lower:** we have only two runs of one small task, on one provider.

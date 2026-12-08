@@ -5,8 +5,9 @@ Usage: ~/.local/share/uv/tools/harbor/bin/python scripts/world_day_cost.py [worl
 (needs PyYAML; the container's system python3 lacks it, Harbor's own Python has it)
 Repeats the arithmetic of the published Sim Hours components (software/task-runner,
 model-router, llm-provider, usage-meter 1.0.0, read with component_get on 8 Dec) for a steady
-minute with no fault, then for a day, and for the cases where cached tokens stop counting
-(prompt_prefix_changed: the real bill rises; usage_fields_renamed: only the meter's figure rises).
+minute with no fault, then for a day, and for the case where the meter stops counting cached
+tokens (S3, usage_fields_renamed: only the meter's figure rises). It also prints, for comparison,
+the real bill if caching really stopped; none of our three scenarios uses that case.
 Floor work is taken at its expected share; the simulator draws it at random, so a real day varies.
 It does not run Sim Hours and checks nothing there.
 """
@@ -58,11 +59,11 @@ no_cache = day_minor(0, pv["cached_price_bp"], pv["output_price_multiple"])
 meter_v2 = day_minor(0, mt["cached_price_bp"], mt["output_price_multiple"])  # meter reads 0 cached
 print(f"cached tokens per call: {cached} of {inp}")
 print(f"spend per day, minor units (cents): normal {normal:.0f}; "
-      f"cache stops matching (real bill) {no_cache:.0f}; meter misreads cached as 0 (meter only) {meter_v2:.0f}")
+      f"if caching really stopped (real bill, no scenario) {no_cache:.0f}; meter misreads cached as 0 (S3, meter only) {meter_v2:.0f}")
 b = mt["daily_budget_minor"]
 print(f"meter daily_budget_minor {b}: normal day {'under' if normal < b else 'OVER'}; "
-      f"no-cache day {'OVER (alert fires)' if no_cache > b else 'under (no alert)'}")
-print(f"minutes until the budget is passed: normal {b / normal * 1440:.0f}; no-cache {b / no_cache * 1440:.0f}")
+      f"S3 (meter reads cached as 0) {'OVER (alert fires)' if meter_v2 > b else 'under (no alert)'}")
+print(f"minutes until the budget is passed: normal {b / normal * 1440:.0f}; S3 {b / meter_v2 * 1440:.0f}")
 # policy_field_renamed: floor read as 0, so review/plan run on max(default_tier, 0, 1)
 floor_lost = day_minor(cached, pv["cached_price_bp"], pv["output_price_multiple"], max(default_tier, 1))
 print(f"floor lost (review/plan on tier {max(default_tier, 1)} instead of {floor_tier}): "
@@ -85,7 +86,7 @@ def minute_on_key(n):
     return ok, n - ok
 
 
-# S2 (interim/SCENARIOS-DRAFT.md): task-runner traffic_spike, factor SPIKE_FACTOR.
+# S2 (interim/SCENARIOS.md): task-runner traffic_spike, factor SPIKE_FACTOR.
 # The fault sets tasks_per_min = min(tasks_per_min * factor, 30) for each process.
 # The router lets everything through (plan_rpm at its maximum) and, with max_fallbacks 0,
 # does not retry; the runners do not retry either (retry_copies 0).

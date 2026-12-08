@@ -29,7 +29,7 @@
 #   STATE-INVALID-RESET            the saved router state was unreadable: started over
 # These ids are reserved: a rule below may not use them.
 
-version: "0.1.0"
+version: "0.2.0"   # 0.2.0 (8 Dec): tiers 2 and 3 through OpenRouter; 0.1.0 had them on Groq and Google (commit f0e0c1c)
 
 # Which models may be used, from cheapest (tier 1) to strongest (tier 3).
 # Pool chosen 8 Dec (P1.8): tier 1 on Google's free tier (paced to 12 requests a minute), tiers 2 and 3
