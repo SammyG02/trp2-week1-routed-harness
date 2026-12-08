@@ -35,13 +35,19 @@ def call_micro(p, cached_tok, cached_bp, mult):
     return (inp - cached_tok) * p + cached_tok * p * cached_bp // 10000 + out * p * mult
 
 
-def day_minor(cached_tok, cached_bp, mult):
+def day_minor(cached_tok, cached_bp, mult, floor_work_tier=None):
+    # model-router: tier = max(default_tier, floor if the path is review/plan, 1)
+    ft = floor_tier if floor_work_tier is None else floor_work_tier
     per_call = (1 - floor_share) * call_micro(price[default_tier], cached_tok, cached_bp, mult) \
-        + floor_share * call_micro(price[floor_tier], cached_tok, cached_bp, mult)
+        + floor_share * call_micro(price[ft], cached_tok, cached_bp, mult)
     return per_call * per_min * 1440 / 1_000_000
 
 
 print(f"world: {path}")
+# model-router 1.0.0: on_init stores the floor under props.policy_field, but the plugin reads
+# state.plugin_field, whose init is the fixed string "floor". Any other name: floor 0 from the start.
+if rt["policy_field"] != "floor":
+    print(f"PROBLEM: router policy_field is {rt['policy_field']!r}; the plugin reads 'floor', so the floor is 0 with no fault")
 print(f"load: {per_min} calls/min; router plan_rpm {rt['plan_rpm']}; provider {pv['rpm_per_key']} rpm per key")
 print(f"tokens/min on the key: {per_min * (inp + out)} (provider tpm {pv['tpm_per_key']})")
 ok_rpm = per_min <= min(rt["plan_rpm"], pv["rpm_per_key"])
@@ -57,3 +63,9 @@ b = mt["daily_budget_minor"]
 print(f"meter daily_budget_minor {b}: normal day {'under' if normal < b else 'OVER'}; "
       f"no-cache day {'OVER (alert fires)' if no_cache > b else 'under (no alert)'}")
 print(f"minutes until the budget is passed: normal {b / normal * 1440:.0f}; no-cache {b / no_cache * 1440:.0f}")
+# policy_field_renamed: floor read as 0, so review/plan run on max(default_tier, 0, 1)
+floor_lost = day_minor(cached, pv["cached_price_bp"], pv["output_price_multiple"], max(default_tier, 1))
+print(f"floor lost (review/plan on tier {max(default_tier, 1)} instead of {floor_tier}): "
+      f"spend per day {floor_lost:.0f}, {100 * (normal - floor_lost) / normal:.1f}% below normal; "
+      f"per 5 min {normal / 288:.1f} -> {floor_lost / 288:.1f}")
+print(f"floor-path tasks per 5 min (expected): {per_min * 5 * floor_share:.0f} of {per_min * 5}")

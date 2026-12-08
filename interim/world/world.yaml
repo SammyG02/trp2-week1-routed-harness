@@ -41,7 +41,7 @@ components:
       default_tier: 2          # start_tier: 2 in the policy file
       floor_paths: [review, plan]
       floor_tier: 3            # FLOOR-PAYMENTS-AUTH min_tier: 3
-      policy_field: floors     # the policy file's section name
+      policy_field: floor      # must be "floor": the component's plugin starts reading state.plugin_field, whose init is the fixed string "floor" (model-router 1.0.0, read 8 Dec); any other name gives floor 0 with no fault. Our real file's section is `floors:`
       plan_rpm: 100000         # our plugin counts no requests (plugin/src); only the provider limits. 100000 is the prop's maximum, i.e. no budget
       processes: 4
       budget_scope: shared

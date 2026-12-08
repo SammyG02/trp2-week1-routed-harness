@@ -98,7 +98,7 @@ OpenRouter `:free`: 20 requests/min; 50/day (1,000/day after buying at least 10 
 
 ## 2026-12-08 — Sim Hours: how the interim is built
 - The world and scenarios are authored by connecting Claude Code to Sim Hours **over MCP** ("Connect for this assignment" on the project page, then choose this assignment on the consent page). Sim Hours supplies the authoring prompts and resources; there is no format file.
-- **One shot:** "your first world draft becomes this project's world". Nothing is created in Sim Hours until Samuel has reviewed the repo draft and says "send" (HANDOFF.md §3).
+- **One shot:** "your first world draft becomes this project's world". Nothing is created in Sim Hours until Samuel has reviewed the repo draft and says "send" (our working rule).
 - Admission checklist on the page: the world compiles · in the target domain (software) · observability (dashboards, traces, logs, metrics, alerts or CI) · enough components · ≥3 admitted scenarios (max 10) · each admitted scenario's sealed half complete.
 - Deadline: the page shows 12/12 22:00, but Samuel confirmed the interim is due **Wed 9 Dec, 23:00 EAT**. We work to Wednesday.
 - To find out in P0.4: what "compiles" means, how many components are enough, and whether the world can be read back to save in `interim/world/`.
@@ -191,3 +191,23 @@ Run: `runs/smoke/pi/` (command in the section above). Numbers printed by `script
   (Flash Lite 500 requests/day; this run and P1.3 used 57) or with Groq's 8K tokens/min, which is
   below one average prompt. A, B and Best must all run with the same `pace_rpm` for a fair comparison.
 
+## 2026-12-08 — Other free providers suggested in the meeting: NVIDIA, OpenRouter, OpenCode
+- **Pi 1.8.0 has all three built in** (`docs/providers.md` lines 39, 46, 50): NVIDIA NIM (`NVIDIA_API_KEY`),
+  OpenRouter (`OPENROUTER_API_KEY`), OpenCode Zen and Go (`OPENCODE_API_KEY`). Pi's model table
+  (pi-ai `models.generated.js`) lists 11 NVIDIA models, all at price 0; 20 OpenRouter `:free` models; 10 OpenCode
+  Zen models at price 0.
+- **OpenRouter (verified, first-hand):** openrouter.ai/docs/api/reference/limits, read 8 Dec: `:free` models
+  20 requests/min; 50 requests/day with less than 10 credits bought (all time), 1000/day with at least 10.
+  "Making additional accounts or API keys will not affect your rate limits". Over the limit: 429 "Rate limit
+  exceeded"; a negative balance gives 402 also for free models. Pi would retry that 429 (its text matches
+  `rate.?limit`, not the non-retryable list).
+- **OpenCode Zen (first-hand, opencode.ai/docs/zen, read 8 Dec):** "Free-tier chat models require OpenCode;
+  use paid models or Go from other clients." So the free models are not usable from Pi. No numeric limits
+  published. Several free models keep data to improve the model (Big Pickle, Tidepool, Seaglass, Iceman,
+  Flint 40B). Pi also treats OpenCode's `FreeUsageLimitError` as not retryable (pi-ai `retry.js`).
+- **NVIDIA build.nvidia.com: NOT verified.** NVIDIA's own pages read (docs.api.nvidia.com, the API
+  quickstart, build.nvidia.com/explore/discover) give no number; they describe the endpoints as for
+  "prototype applications". The "40 requests/min" figure comes only from third-party blogs (e.g.
+  mvalentsev.github.io/awesome-free-ai-coding, klymentiev.com). One says the limit is shown on the
+  account page at build.nvidia.com: Samuel can read it there. NVIDIA's 429 wording (and so whether Pi
+  retries it) is unknown until a call is made.
