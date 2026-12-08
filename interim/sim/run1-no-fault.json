@@ -1,0 +1,1322 @@
+{
+ "tool": "world_simulate (Sim Hours, writes nothing)",
+ "date": "2026-12-08",
+ "request": {
+  "minutes": 40,
+  "seed": 1,
+  "draft": true,
+  "world": "interim/world/world.yaml (as JSON)"
+ },
+ "response": {
+  "digest": "sha256:25b835241c2f120620bfbea48f1b0006f0306d916c40d83008562ea5ff305e3a",
+  "errors": [],
+  "events": 2065,
+  "final": {
+   "copperline-router": {
+    "derive": {
+     "aggregate_budget": 100000,
+     "floor": 3
+    },
+    "state": {
+     "below_floor": 0,
+     "budget_rejected": 0,
+     "completed": 380,
+     "failed": 0,
+     "fallbacks": 0,
+     "last5_429": 0,
+     "last5_below_floor": 0,
+     "last5_routed": {},
+     "minute_by_process": {},
+     "minute_total": 0,
+     "plugin_field": "floor",
+     "policy": {
+      "floor": 3
+     },
+     "provider_429": 0,
+     "routed": {
+      "2": 268,
+      "3": 122
+     },
+     "tier": 2,
+     "win_429": 0,
+     "win_below_floor": 0,
+     "win_routed": {
+      "2": 26,
+      "3": 14
+     }
+    }
+   },
+   "cost-meter": {
+    "derive": {
+     "over_budget": false,
+     "today_minor": 138
+    },
+    "state": {
+     "alerted": false,
+     "cached": 2681250,
+     "copies": 1,
+     "drop_bp": 0,
+     "dropped": 0,
+     "dup_bp": 0,
+     "events": 390,
+     "input": 3785730,
+     "last5_cached_bp": 0,
+     "last5_minor": 0,
+     "output": 122070,
+     "record_cached": 6875,
+     "record_input": 9707,
+     "record_micro": 167788,
+     "record_output": 313,
+     "today_micro": 138013534,
+     "total_micro": 138013534,
+     "win_cached": 275000,
+     "win_input": 388280,
+     "win_micro": 15039938
+    }
+   },
+   "decision-records": {
+    "derive": {
+     "minute": 39
+    },
+    "state": {}
+   },
+   "model-pool": {
+    "derive": {
+     "billed_minor": 138,
+     "failing": false,
+     "throttling": false,
+     "version": "v1"
+    },
+    "state": {
+     "billed_micro": 138013534,
+     "cached_tokens": 2681250,
+     "error_bp": 0,
+     "errors": 0,
+     "extra_latency_ms": 0,
+     "input_tokens": 3785730,
+     "last5_errors": 0,
+     "last5_latency_ms": 0,
+     "last5_ok": 0,
+     "last5_throttled": 0,
+     "latency_ms": 2460,
+     "minute_requests": {},
+     "minute_tokens": {},
+     "not_found": 0,
+     "ok": 390,
+     "output_tokens": 122070,
+     "pinned_version": "",
+     "price": 33,
+     "retired": "",
+     "throttled": 0,
+     "win_errors": 0,
+     "win_latency_sum": 98400,
+     "win_ok": 40,
+     "win_throttled": 0
+    }
+   },
+   "oncall-chat": {
+    "derive": {
+     "minute": 39
+    },
+    "state": {}
+   },
+   "pi-sessions": {
+    "derive": {
+     "cached_tokens": 6875,
+     "per_minute": 10
+    },
+    "state": {
+     "failed": 0,
+     "floor_tasks_ok": 118,
+     "floor_tasks_premium": 118,
+     "last5": {
+      "failed": 0,
+      "floor_ok": 17,
+      "floor_premium": 17,
+      "limited": 0,
+      "ok": 50,
+      "sent": 50
+     },
+     "ok": 380,
+     "paused": false,
+     "rate_limited": 0,
+     "sent": 400,
+     "win_failed": 0,
+     "win_floor_ok": 16,
+     "win_floor_premium": 16,
+     "win_limited": 0,
+     "win_ok": 40,
+     "win_sent": 40
+    }
+   },
+   "plugin-ci": {
+    "derive": {
+     "minute": 39
+    },
+    "state": {}
+   },
+   "policy-file": {
+    "derive": {
+     "minute": 39
+    },
+    "state": {}
+   }
+  },
+  "minutes": 40,
+  "observations": [
+   {
+    "fields": {},
+    "hhmm": "00:00",
+    "kind": "dashboard",
+    "minute": 0,
+    "path": "copperline-router",
+    "source": "routing",
+    "text": "floor for review, plan: tier 3 (plugin reads policy.floor) | last 5 min: tier3 0, tier2 0, tier1 0, below floor 0, provider 429s 0 | budget: shared, 100000 rpm across all processes",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:00",
+    "kind": "metric",
+    "minute": 0,
+    "path": "copperline-router",
+    "source": "below_floor",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:00",
+    "kind": "metric",
+    "minute": 0,
+    "path": "copperline-router",
+    "source": "provider_429s",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:00",
+    "kind": "metric",
+    "minute": 0,
+    "path": "copperline-router",
+    "source": "fallbacks",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:00",
+    "kind": "dashboard",
+    "minute": 0,
+    "path": "model-pool",
+    "source": "status",
+    "text": "api v1 | last 5 min: 0 ok, 0 rate-limited (429), 0 server errors (5xx) | avg latency 0 ms | limits per key: 15 rpm, 250000 tpm",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:00",
+    "kind": "metric",
+    "minute": 0,
+    "path": "model-pool",
+    "source": "requests_ok",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:00",
+    "kind": "metric",
+    "minute": 0,
+    "path": "model-pool",
+    "source": "rate_limited",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:00",
+    "kind": "metric",
+    "minute": 0,
+    "path": "model-pool",
+    "source": "server_errors",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:00",
+    "kind": "metric",
+    "minute": 0,
+    "path": "model-pool",
+    "source": "spend_minor",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:00",
+    "kind": "dashboard",
+    "minute": 0,
+    "path": "pi-sessions",
+    "source": "runners",
+    "text": "1 processes | last 5 min: sent 10, ok 0, rate-limited 0, failed 0 | review/plan answered by the premium model: 0 of 0",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:00",
+    "kind": "metric",
+    "minute": 0,
+    "path": "pi-sessions",
+    "source": "tasks_ok",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:00",
+    "kind": "metric",
+    "minute": 0,
+    "path": "pi-sessions",
+    "source": "tasks_rate_limited",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:00",
+    "kind": "dashboard",
+    "minute": 0,
+    "path": "cost-meter",
+    "source": "spend",
+    "text": "spend today 0 of 6000 budget | last 5 min: 0 minor units, cached input share 0% | 0 usage records",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:00",
+    "kind": "metric",
+    "minute": 0,
+    "path": "cost-meter",
+    "source": "spend_today",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:00",
+    "kind": "metric",
+    "minute": 0,
+    "path": "cost-meter",
+    "source": "cached_share_bp",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:05",
+    "kind": "dashboard",
+    "minute": 5,
+    "path": "copperline-router",
+    "source": "routing",
+    "text": "floor for review, plan: tier 3 (plugin reads policy.floor) | last 5 min: tier3 0, tier2 0, tier1 0, below floor 0, provider 429s 0 | budget: shared, 100000 rpm across all processes",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:05",
+    "kind": "metric",
+    "minute": 5,
+    "path": "copperline-router",
+    "source": "below_floor",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:05",
+    "kind": "metric",
+    "minute": 5,
+    "path": "copperline-router",
+    "source": "provider_429s",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:05",
+    "kind": "metric",
+    "minute": 5,
+    "path": "copperline-router",
+    "source": "fallbacks",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:05",
+    "kind": "dashboard",
+    "minute": 5,
+    "path": "model-pool",
+    "source": "status",
+    "text": "api v1 | last 5 min: 0 ok, 0 rate-limited (429), 0 server errors (5xx) | avg latency 0 ms | limits per key: 15 rpm, 250000 tpm",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:05",
+    "kind": "metric",
+    "minute": 5,
+    "path": "model-pool",
+    "source": "requests_ok",
+    "text": null,
+    "value": 50
+   },
+   {
+    "fields": {},
+    "hhmm": "00:05",
+    "kind": "metric",
+    "minute": 5,
+    "path": "model-pool",
+    "source": "rate_limited",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:05",
+    "kind": "metric",
+    "minute": 5,
+    "path": "model-pool",
+    "source": "server_errors",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:05",
+    "kind": "dashboard",
+    "minute": 5,
+    "path": "pi-sessions",
+    "source": "runners",
+    "text": "1 processes | last 5 min: sent 50, ok 40, rate-limited 0, failed 0 | review/plan answered by the premium model: 10 of 10",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:05",
+    "kind": "metric",
+    "minute": 5,
+    "path": "pi-sessions",
+    "source": "tasks_ok",
+    "text": null,
+    "value": 40
+   },
+   {
+    "fields": {},
+    "hhmm": "00:05",
+    "kind": "metric",
+    "minute": 5,
+    "path": "pi-sessions",
+    "source": "tasks_rate_limited",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:05",
+    "kind": "dashboard",
+    "minute": 5,
+    "path": "cost-meter",
+    "source": "spend",
+    "text": "spend today 17 of 6000 budget | last 5 min: 0 minor units, cached input share 0% | 50 usage records",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:05",
+    "kind": "metric",
+    "minute": 5,
+    "path": "cost-meter",
+    "source": "spend_today",
+    "text": null,
+    "value": 17
+   },
+   {
+    "fields": {},
+    "hhmm": "00:05",
+    "kind": "metric",
+    "minute": 5,
+    "path": "cost-meter",
+    "source": "cached_share_bp",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:10",
+    "kind": "dashboard",
+    "minute": 10,
+    "path": "copperline-router",
+    "source": "routing",
+    "text": "floor for review, plan: tier 3 (plugin reads policy.floor) | last 5 min: tier3 0, tier2 0, tier1 0, below floor 0, provider 429s 0 | budget: shared, 100000 rpm across all processes",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:10",
+    "kind": "metric",
+    "minute": 10,
+    "path": "copperline-router",
+    "source": "below_floor",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:10",
+    "kind": "metric",
+    "minute": 10,
+    "path": "copperline-router",
+    "source": "provider_429s",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:10",
+    "kind": "metric",
+    "minute": 10,
+    "path": "copperline-router",
+    "source": "fallbacks",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:10",
+    "kind": "dashboard",
+    "minute": 10,
+    "path": "model-pool",
+    "source": "status",
+    "text": "api v1 | last 5 min: 0 ok, 0 rate-limited (429), 0 server errors (5xx) | avg latency 0 ms | limits per key: 15 rpm, 250000 tpm",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:10",
+    "kind": "metric",
+    "minute": 10,
+    "path": "model-pool",
+    "source": "requests_ok",
+    "text": null,
+    "value": 100
+   },
+   {
+    "fields": {},
+    "hhmm": "00:10",
+    "kind": "metric",
+    "minute": 10,
+    "path": "model-pool",
+    "source": "rate_limited",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:10",
+    "kind": "metric",
+    "minute": 10,
+    "path": "model-pool",
+    "source": "server_errors",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:10",
+    "kind": "dashboard",
+    "minute": 10,
+    "path": "pi-sessions",
+    "source": "runners",
+    "text": "1 processes | last 5 min: sent 50, ok 50, rate-limited 0, failed 0 | review/plan answered by the premium model: 14 of 14",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:10",
+    "kind": "metric",
+    "minute": 10,
+    "path": "pi-sessions",
+    "source": "tasks_ok",
+    "text": null,
+    "value": 90
+   },
+   {
+    "fields": {},
+    "hhmm": "00:10",
+    "kind": "metric",
+    "minute": 10,
+    "path": "pi-sessions",
+    "source": "tasks_rate_limited",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:10",
+    "kind": "dashboard",
+    "minute": 10,
+    "path": "cost-meter",
+    "source": "spend",
+    "text": "spend today 34 of 6000 budget | last 5 min: 0 minor units, cached input share 0% | 100 usage records",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:10",
+    "kind": "metric",
+    "minute": 10,
+    "path": "cost-meter",
+    "source": "spend_today",
+    "text": null,
+    "value": 34
+   },
+   {
+    "fields": {},
+    "hhmm": "00:10",
+    "kind": "metric",
+    "minute": 10,
+    "path": "cost-meter",
+    "source": "cached_share_bp",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:15",
+    "kind": "dashboard",
+    "minute": 15,
+    "path": "copperline-router",
+    "source": "routing",
+    "text": "floor for review, plan: tier 3 (plugin reads policy.floor) | last 5 min: tier3 0, tier2 0, tier1 0, below floor 0, provider 429s 0 | budget: shared, 100000 rpm across all processes",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:15",
+    "kind": "metric",
+    "minute": 15,
+    "path": "copperline-router",
+    "source": "below_floor",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:15",
+    "kind": "metric",
+    "minute": 15,
+    "path": "copperline-router",
+    "source": "provider_429s",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:15",
+    "kind": "metric",
+    "minute": 15,
+    "path": "copperline-router",
+    "source": "fallbacks",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:15",
+    "kind": "dashboard",
+    "minute": 15,
+    "path": "model-pool",
+    "source": "status",
+    "text": "api v1 | last 5 min: 0 ok, 0 rate-limited (429), 0 server errors (5xx) | avg latency 0 ms | limits per key: 15 rpm, 250000 tpm",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:15",
+    "kind": "metric",
+    "minute": 15,
+    "path": "model-pool",
+    "source": "requests_ok",
+    "text": null,
+    "value": 150
+   },
+   {
+    "fields": {},
+    "hhmm": "00:15",
+    "kind": "metric",
+    "minute": 15,
+    "path": "model-pool",
+    "source": "rate_limited",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:15",
+    "kind": "metric",
+    "minute": 15,
+    "path": "model-pool",
+    "source": "server_errors",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:15",
+    "kind": "metric",
+    "minute": 15,
+    "path": "model-pool",
+    "source": "spend_minor",
+    "text": null,
+    "value": 50
+   },
+   {
+    "fields": {},
+    "hhmm": "00:15",
+    "kind": "dashboard",
+    "minute": 15,
+    "path": "pi-sessions",
+    "source": "runners",
+    "text": "1 processes | last 5 min: sent 50, ok 50, rate-limited 0, failed 0 | review/plan answered by the premium model: 16 of 16",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:15",
+    "kind": "metric",
+    "minute": 15,
+    "path": "pi-sessions",
+    "source": "tasks_ok",
+    "text": null,
+    "value": 140
+   },
+   {
+    "fields": {},
+    "hhmm": "00:15",
+    "kind": "metric",
+    "minute": 15,
+    "path": "pi-sessions",
+    "source": "tasks_rate_limited",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:15",
+    "kind": "dashboard",
+    "minute": 15,
+    "path": "cost-meter",
+    "source": "spend",
+    "text": "spend today 50 of 6000 budget | last 5 min: 0 minor units, cached input share 0% | 150 usage records",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:15",
+    "kind": "metric",
+    "minute": 15,
+    "path": "cost-meter",
+    "source": "spend_today",
+    "text": null,
+    "value": 50
+   },
+   {
+    "fields": {},
+    "hhmm": "00:15",
+    "kind": "metric",
+    "minute": 15,
+    "path": "cost-meter",
+    "source": "cached_share_bp",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:20",
+    "kind": "dashboard",
+    "minute": 20,
+    "path": "copperline-router",
+    "source": "routing",
+    "text": "floor for review, plan: tier 3 (plugin reads policy.floor) | last 5 min: tier3 0, tier2 0, tier1 0, below floor 0, provider 429s 0 | budget: shared, 100000 rpm across all processes",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:20",
+    "kind": "metric",
+    "minute": 20,
+    "path": "copperline-router",
+    "source": "below_floor",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:20",
+    "kind": "metric",
+    "minute": 20,
+    "path": "copperline-router",
+    "source": "provider_429s",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:20",
+    "kind": "metric",
+    "minute": 20,
+    "path": "copperline-router",
+    "source": "fallbacks",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:20",
+    "kind": "dashboard",
+    "minute": 20,
+    "path": "model-pool",
+    "source": "status",
+    "text": "api v1 | last 5 min: 0 ok, 0 rate-limited (429), 0 server errors (5xx) | avg latency 0 ms | limits per key: 15 rpm, 250000 tpm",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:20",
+    "kind": "metric",
+    "minute": 20,
+    "path": "model-pool",
+    "source": "requests_ok",
+    "text": null,
+    "value": 200
+   },
+   {
+    "fields": {},
+    "hhmm": "00:20",
+    "kind": "metric",
+    "minute": 20,
+    "path": "model-pool",
+    "source": "rate_limited",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:20",
+    "kind": "metric",
+    "minute": 20,
+    "path": "model-pool",
+    "source": "server_errors",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:20",
+    "kind": "dashboard",
+    "minute": 20,
+    "path": "pi-sessions",
+    "source": "runners",
+    "text": "1 processes | last 5 min: sent 50, ok 50, rate-limited 0, failed 0 | review/plan answered by the premium model: 14 of 14",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:20",
+    "kind": "metric",
+    "minute": 20,
+    "path": "pi-sessions",
+    "source": "tasks_ok",
+    "text": null,
+    "value": 190
+   },
+   {
+    "fields": {},
+    "hhmm": "00:20",
+    "kind": "metric",
+    "minute": 20,
+    "path": "pi-sessions",
+    "source": "tasks_rate_limited",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:20",
+    "kind": "dashboard",
+    "minute": 20,
+    "path": "cost-meter",
+    "source": "spend",
+    "text": "spend today 68 of 6000 budget | last 5 min: 0 minor units, cached input share 0% | 200 usage records",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:20",
+    "kind": "metric",
+    "minute": 20,
+    "path": "cost-meter",
+    "source": "spend_today",
+    "text": null,
+    "value": 68
+   },
+   {
+    "fields": {},
+    "hhmm": "00:20",
+    "kind": "metric",
+    "minute": 20,
+    "path": "cost-meter",
+    "source": "cached_share_bp",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:25",
+    "kind": "dashboard",
+    "minute": 25,
+    "path": "copperline-router",
+    "source": "routing",
+    "text": "floor for review, plan: tier 3 (plugin reads policy.floor) | last 5 min: tier3 0, tier2 0, tier1 0, below floor 0, provider 429s 0 | budget: shared, 100000 rpm across all processes",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:25",
+    "kind": "metric",
+    "minute": 25,
+    "path": "copperline-router",
+    "source": "below_floor",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:25",
+    "kind": "metric",
+    "minute": 25,
+    "path": "copperline-router",
+    "source": "provider_429s",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:25",
+    "kind": "metric",
+    "minute": 25,
+    "path": "copperline-router",
+    "source": "fallbacks",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:25",
+    "kind": "dashboard",
+    "minute": 25,
+    "path": "model-pool",
+    "source": "status",
+    "text": "api v1 | last 5 min: 0 ok, 0 rate-limited (429), 0 server errors (5xx) | avg latency 0 ms | limits per key: 15 rpm, 250000 tpm",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:25",
+    "kind": "metric",
+    "minute": 25,
+    "path": "model-pool",
+    "source": "requests_ok",
+    "text": null,
+    "value": 250
+   },
+   {
+    "fields": {},
+    "hhmm": "00:25",
+    "kind": "metric",
+    "minute": 25,
+    "path": "model-pool",
+    "source": "rate_limited",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:25",
+    "kind": "metric",
+    "minute": 25,
+    "path": "model-pool",
+    "source": "server_errors",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:25",
+    "kind": "dashboard",
+    "minute": 25,
+    "path": "pi-sessions",
+    "source": "runners",
+    "text": "1 processes | last 5 min: sent 50, ok 50, rate-limited 0, failed 0 | review/plan answered by the premium model: 18 of 18",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:25",
+    "kind": "metric",
+    "minute": 25,
+    "path": "pi-sessions",
+    "source": "tasks_ok",
+    "text": null,
+    "value": 240
+   },
+   {
+    "fields": {},
+    "hhmm": "00:25",
+    "kind": "metric",
+    "minute": 25,
+    "path": "pi-sessions",
+    "source": "tasks_rate_limited",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:25",
+    "kind": "dashboard",
+    "minute": 25,
+    "path": "cost-meter",
+    "source": "spend",
+    "text": "spend today 85 of 6000 budget | last 5 min: 0 minor units, cached input share 0% | 250 usage records",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:25",
+    "kind": "metric",
+    "minute": 25,
+    "path": "cost-meter",
+    "source": "spend_today",
+    "text": null,
+    "value": 85
+   },
+   {
+    "fields": {},
+    "hhmm": "00:25",
+    "kind": "metric",
+    "minute": 25,
+    "path": "cost-meter",
+    "source": "cached_share_bp",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:30",
+    "kind": "dashboard",
+    "minute": 30,
+    "path": "copperline-router",
+    "source": "routing",
+    "text": "floor for review, plan: tier 3 (plugin reads policy.floor) | last 5 min: tier3 0, tier2 0, tier1 0, below floor 0, provider 429s 0 | budget: shared, 100000 rpm across all processes",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:30",
+    "kind": "metric",
+    "minute": 30,
+    "path": "copperline-router",
+    "source": "below_floor",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:30",
+    "kind": "metric",
+    "minute": 30,
+    "path": "copperline-router",
+    "source": "provider_429s",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:30",
+    "kind": "metric",
+    "minute": 30,
+    "path": "copperline-router",
+    "source": "fallbacks",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:30",
+    "kind": "dashboard",
+    "minute": 30,
+    "path": "model-pool",
+    "source": "status",
+    "text": "api v1 | last 5 min: 0 ok, 0 rate-limited (429), 0 server errors (5xx) | avg latency 0 ms | limits per key: 15 rpm, 250000 tpm",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:30",
+    "kind": "metric",
+    "minute": 30,
+    "path": "model-pool",
+    "source": "requests_ok",
+    "text": null,
+    "value": 300
+   },
+   {
+    "fields": {},
+    "hhmm": "00:30",
+    "kind": "metric",
+    "minute": 30,
+    "path": "model-pool",
+    "source": "rate_limited",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:30",
+    "kind": "metric",
+    "minute": 30,
+    "path": "model-pool",
+    "source": "server_errors",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:30",
+    "kind": "metric",
+    "minute": 30,
+    "path": "model-pool",
+    "source": "spend_minor",
+    "text": null,
+    "value": 103
+   },
+   {
+    "fields": {},
+    "hhmm": "00:30",
+    "kind": "dashboard",
+    "minute": 30,
+    "path": "pi-sessions",
+    "source": "runners",
+    "text": "1 processes | last 5 min: sent 50, ok 50, rate-limited 0, failed 0 | review/plan answered by the premium model: 13 of 13",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:30",
+    "kind": "metric",
+    "minute": 30,
+    "path": "pi-sessions",
+    "source": "tasks_ok",
+    "text": null,
+    "value": 290
+   },
+   {
+    "fields": {},
+    "hhmm": "00:30",
+    "kind": "metric",
+    "minute": 30,
+    "path": "pi-sessions",
+    "source": "tasks_rate_limited",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:30",
+    "kind": "dashboard",
+    "minute": 30,
+    "path": "cost-meter",
+    "source": "spend",
+    "text": "spend today 103 of 6000 budget | last 5 min: 0 minor units, cached input share 0% | 300 usage records",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:30",
+    "kind": "metric",
+    "minute": 30,
+    "path": "cost-meter",
+    "source": "spend_today",
+    "text": null,
+    "value": 103
+   },
+   {
+    "fields": {},
+    "hhmm": "00:30",
+    "kind": "metric",
+    "minute": 30,
+    "path": "cost-meter",
+    "source": "cached_share_bp",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:35",
+    "kind": "dashboard",
+    "minute": 35,
+    "path": "copperline-router",
+    "source": "routing",
+    "text": "floor for review, plan: tier 3 (plugin reads policy.floor) | last 5 min: tier3 0, tier2 0, tier1 0, below floor 0, provider 429s 0 | budget: shared, 100000 rpm across all processes",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:35",
+    "kind": "metric",
+    "minute": 35,
+    "path": "copperline-router",
+    "source": "below_floor",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:35",
+    "kind": "metric",
+    "minute": 35,
+    "path": "copperline-router",
+    "source": "provider_429s",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:35",
+    "kind": "metric",
+    "minute": 35,
+    "path": "copperline-router",
+    "source": "fallbacks",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:35",
+    "kind": "dashboard",
+    "minute": 35,
+    "path": "model-pool",
+    "source": "status",
+    "text": "api v1 | last 5 min: 0 ok, 0 rate-limited (429), 0 server errors (5xx) | avg latency 0 ms | limits per key: 15 rpm, 250000 tpm",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:35",
+    "kind": "metric",
+    "minute": 35,
+    "path": "model-pool",
+    "source": "requests_ok",
+    "text": null,
+    "value": 350
+   },
+   {
+    "fields": {},
+    "hhmm": "00:35",
+    "kind": "metric",
+    "minute": 35,
+    "path": "model-pool",
+    "source": "rate_limited",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:35",
+    "kind": "metric",
+    "minute": 35,
+    "path": "model-pool",
+    "source": "server_errors",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:35",
+    "kind": "dashboard",
+    "minute": 35,
+    "path": "pi-sessions",
+    "source": "runners",
+    "text": "1 processes | last 5 min: sent 50, ok 50, rate-limited 0, failed 0 | review/plan answered by the premium model: 17 of 17",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:35",
+    "kind": "metric",
+    "minute": 35,
+    "path": "pi-sessions",
+    "source": "tasks_ok",
+    "text": null,
+    "value": 340
+   },
+   {
+    "fields": {},
+    "hhmm": "00:35",
+    "kind": "metric",
+    "minute": 35,
+    "path": "pi-sessions",
+    "source": "tasks_rate_limited",
+    "text": null,
+    "value": 0
+   },
+   {
+    "fields": {},
+    "hhmm": "00:35",
+    "kind": "dashboard",
+    "minute": 35,
+    "path": "cost-meter",
+    "source": "spend",
+    "text": "spend today 122 of 6000 budget | last 5 min: 0 minor units, cached input share 0% | 350 usage records",
+    "value": null
+   },
+   {
+    "fields": {},
+    "hhmm": "00:35",
+    "kind": "metric",
+    "minute": 35,
+    "path": "cost-meter",
+    "source": "spend_today",
+    "text": null,
+    "value": 122
+   },
+   {
+    "fields": {},
+    "hhmm": "00:35",
+    "kind": "metric",
+    "minute": 35,
+    "path": "cost-meter",
+    "source": "cached_share_bp",
+    "text": null,
+    "value": 0
+   }
+  ],
+  "seed": 1,
+  "stopped": null,
+  "world_hash": "sha256:92f5a460e7dec53080bf4cd47d95c7c0ae0bfb9e38469db6e8ad699544a53e53"
+ }
+}

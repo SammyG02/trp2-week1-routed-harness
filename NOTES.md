@@ -2,6 +2,15 @@
 
 Dated, append-only. Facts here are either **verified** (with how) or marked **unverified**. Nothing unverified goes into graded documents.
 
+**In short (as of 8 Dec, evening):**
+- Our runs happen on a PC in a local Docker setup. One test task passed with Harbor's oracle
+  (P1.2), with Pi on Gemini (P1.3), and with Pi plus our request pacer.
+- Google's free tier allows 15 requests a minute. Pi stops a session on that 429 instead of
+  waiting (KNOWN_GAPS G10). Our pacer keeps Pi at 12 requests a minute, and that run had no 429.
+- The Interim world and scenarios are drafted in `interim/`, and the predictions in
+  PREDICTIONS.md. Nothing has been sent to Sim Hours yet.
+- Old entries below are kept as they were written. Newer entries correct older ones.
+
 ## 2026-12-07 (Mon)
 
 ### Verified
@@ -211,3 +220,74 @@ Run: `runs/smoke/pi/` (command in the section above). Numbers printed by `script
   mvalentsev.github.io/awesome-free-ai-coding, klymentiev.com). One says the limit is shown on the
   account page at build.nvidia.com: Samuel can read it there. NVIDIA's 429 wording (and so whether Pi
   retries it) is unknown until a call is made.
+
+## 2026-12-08 (evening): the Sim Hours parts checked line by line; token load; predictions
+- **We read the source of the four Sim Hours parts we use** (`component_get`, 8 Dec: task-runner,
+  model-router, llm-provider, usage-meter, all 1.0.0), to check every clue in our scenario drafts.
+- **A mistake in our world draft, now fixed.** The simulated router always starts out reading a
+  field named `floor`. Our world stored the floor under `floors`, so the router would have found
+  no floor even with no fault. That would likely have failed the admission check that a world
+  with no fault runs normally, and the first world we send is final. world.yaml now uses `floor`,
+  and `scripts/world_day_cost.py` prints a warning if it is anything else.
+- **S2's story changed.** The fault we use (`traffic_spike`) doubles the work of each running
+  session. It does not add a session, so the dashboard would still say "1 processes". The story
+  is now one session working through a backlog, not a second engineer joining. A wrong clue was
+  also removed: the router's dashboard shows one total of 429s, not a count per model.
+- **S1's number, from the script:** with the floor lost, spend falls by 51.5% (about 17 → 8 cents
+  every 5 minutes on the dashboard).
+- **Token load per minute (new, from `scripts/session_calls.py`).** Google's free tier also limits
+  tokens: 250,000 a minute for Flash Lite (AI Studio console). In the paced run, the busiest
+  minute carried 265,871 tokens (prompt + output), yet there was **no** 429. We do not know why.
+  Google may not count cached tokens (77% of the prompt tokens in that run). Prompts grew from
+  1,882 to 25,703 tokens over that 35-call task, so longer tasks could reach this limit. The pacer
+  counts requests only.
+- **PREDICTIONS.md drafted.** The Interim asks for the chance that each scenario *happens in our
+  own runs this week* (not the chance it passes admission). It is scored against FAILURES.md.
+  Drafted: S2 0.60, S3 0.10, S1 0.03, spare S4 0.05. We count only runs after the interim commit.
+  S2 already happened once, on 8 Dec (P1.3), and the file says so.
+
+## 2026-12-08 (late): first simulation of our world; S1 and S2 seen; a dashboard problem found
+- **What we ran.** Samuel said "go" for three runs of `world_simulate` (Sim Hours runs the world
+  for 40 minutes and returns every dashboard, metric and log; the tool says "Writes nothing").
+  We sent the world in interim/world/world.yaml, unchanged. Nothing was saved in Sim Hours; this
+  is not the one-shot world draft. Raw results, exactly as returned: `interim/sim/run1-no-fault.json`,
+  `run2-s2-traffic-spike.json`, `run3-s1-policy-field-renamed.json` (fault at minute 15, seed 1).
+- **Run 1, no fault: the world runs normally.** No errors, 0 rate-limited, 0 below the floor,
+  review/plan always on the premium model. Spend today 122 cents after 35 minutes.
+- **Run 2, S2: seen as planned.** The `pi-sessions.runners` dashboard says "sent 100, ok 75,
+  rate-limited 25" every 5 minutes, and `runner_log` says "task rejected with 429 (25 in the last
+  5 min)". These match `scripts/world_day_cost.py`.
+- **Run 3, S1: seen as planned.** The router dashboard says "floor for review, plan: tier 0
+  (plugin reads policy.floor)", the runners dashboard says "review/plan answered by the premium
+  model: 0 of 17", and the `below_floor` count climbs. Spend today rises by 25 cents in 15
+  minutes, against 54 in the same minutes of run 1 (the script's 51.5% drop).
+- **Problem found: three parts never fill their "last 5 minutes" numbers in our world.** In all
+  three runs, every "last 5 min" figure on these dashboards stays 0:
+  - `model-pool.status`: "0 ok, 0 rate-limited (429)", even while 25 calls every
+    5 minutes are rejected;
+  - `copperline-router.routing`: "tier3 0, tier2 0, tier1 0, below floor 0, provider 429s 0";
+  - `cost-meter.spend`: "last 5 min: 0 minor units, cached input share 0%", even on a normal day.
+  The logs built on those numbers (`provider_log`, `router_log`, `router_429_log`) never appear.
+  What does work: the runners dashboard, `runner_log`, the router's "tier N (plugin reads ...)"
+  text, the providers' "limits per key: 15 rpm" text, "spend today", and the running-total
+  metrics (`model-pool.rate_limited`, `copperline-router.provider_429s`, `below_floor`).
+  The parts' own tests in Sim Hours pass (llm-provider's test expects `last5_throttled` 1), so
+  this may be a problem of the simulator, not of our world. We do not know yet.
+- **What this changes.** Clues that point at the broken numbers must change: S2 clues 2 and 3
+  (provider status/log, router "provider 429s"), S1 clue 2 (`router_log`). **S3 is hit hardest:**
+  its main symptom is the cached share falling from about 70% to 0, but the dashboard shows 0% on
+  a normal day too. S3 has not been simulated yet.
+- **After reconnecting to Sim Hours (Samuel reconnected the MCP connection; the tutors said they
+  had changed something).** llm-provider is still 1.0.0 with the same hash (`e9b233d6…`), no new
+  version. S2 run again with the same inputs: the result's digest is identical
+  (`sha256:9cc03cd9…`), so nothing changed; the "last 5 min" numbers are still 0.
+- **S3 simulated (run 5, Samuel's "do all three").** `interim/sim/run5-s3-usage-fields-renamed.json`.
+  S3 still shows, but not through the cached share: "spend today" climbs about 40 cents every 5
+  minutes after the change instead of about 17; the provider's own bill (`spend_minor`) stays the
+  same as on a normal day (103 cents at minute 30 in both runs); at the end the meter says 248 and
+  the provider 138. The log line "changelog: API v2 is now the default version for this account"
+  appears at the minute of the change, and the status dashboard switches from "api v1" to "api v2".
+- **Scenario draft updated to match what the simulations show.** interim/SCENARIOS-DRAFT.md: S2,
+  S1 and S3 clues now use only what appeared in the runs (and say "not simulated" for actions);
+  S3's symptom is now "spend today grows twice as fast", not "the cached share fell to 0". A
+  script checked every number in those clues against the files in `interim/sim/`.

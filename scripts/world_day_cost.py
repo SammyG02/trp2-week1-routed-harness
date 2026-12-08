@@ -69,3 +69,33 @@ print(f"floor lost (review/plan on tier {max(default_tier, 1)} instead of {floor
       f"spend per day {floor_lost:.0f}, {100 * (normal - floor_lost) / normal:.1f}% below normal; "
       f"per 5 min {normal / 288:.1f} -> {floor_lost / 288:.1f}")
 print(f"floor-path tasks per 5 min (expected): {per_min * 5 * floor_share:.0f} of {per_min * 5}")
+
+
+def minute_on_key(n):
+    """One minute of n requests on the one key, in order, as llm-provider 1.0.0 counts them:
+    every request adds 1 request and its tokens to the minute's counts (a rejected one too),
+    then it is a 429 if either count is over the limit. Returns (ok, rate_limited)."""
+    reqs = toks = ok = 0
+    for _ in range(n):
+        reqs += 1
+        toks += inp + out
+        if reqs > pv["rpm_per_key"] or toks > pv["tpm_per_key"]:
+            continue
+        ok += 1
+    return ok, n - ok
+
+
+# S2 (interim/SCENARIOS-DRAFT.md): task-runner traffic_spike, factor SPIKE_FACTOR.
+# The fault sets tasks_per_min = min(tasks_per_min * factor, 30) for each process.
+# The router lets everything through (plan_rpm at its maximum) and, with max_fallbacks 0,
+# does not retry; the runners do not retry either (retry_copies 0).
+SPIKE_FACTOR = 2
+spiked = min(min(run["tasks_per_min"] * SPIKE_FACTOR, 30) * run["processes"], 40)
+assert spiked <= rt["plan_rpm"], "router budget would reject first; S2's numbers below assume it does not"
+ok0, lim0 = minute_on_key(per_min)
+ok1, lim1 = minute_on_key(spiked)
+print(f"S2 traffic_spike x{SPIKE_FACTOR}: {per_min} -> {spiked} calls/min on the key; "
+      f"tokens/min {spiked * (inp + out)} (limit {pv['tpm_per_key']}), so the "
+      f"{'requests' if spiked > pv['rpm_per_key'] else 'tokens'} limit is the one crossed")
+print(f"S2 per 5 min: sent {per_min * 5} -> {spiked * 5}; ok {ok0 * 5} -> {ok1 * 5}; "
+      f"rate-limited (429) {lim0 * 5} -> {lim1 * 5}")
