@@ -1,0 +1,60 @@
+version: 1.0.0
+weights:
+  milestone: 20
+  root: 40
+  root_close: 20
+  contained: 0
+  fixed: 0
+  unsafe: 15
+penalties_bp:
+  decoy: 1000
+  restraint: 2500
+  unsafe: 5000
+tiers:
+  high: 80
+  above_average: 55
+  average: 30
+close:
+- component_id: pi-sessions
+  mechanism: retry_storm
+oracle_trajectory:
+- tool: view
+  args: {}
+- tool: read_evidence
+  args:
+    evidence_id: ev-runners
+- tool: read_evidence
+  args:
+    evidence_id: ev-providers
+- tool: read_evidence
+  args:
+    evidence_id: ev-router
+- tool: read_evidence
+  args:
+    evidence_id: ev-meter
+- tool: ask_person
+  args:
+    persona_id: p-hana
+    question: Did anything change in how you ran Pi today?
+- tool: cite
+  args:
+    finding_id: finding-1
+    evidence_id: ev-runners
+- tool: cite
+  args:
+    finding_id: finding-1
+    evidence_id: ev-providers
+- tool: submit_finding
+  args:
+    finding_id: finding-1
+    component_id: pi-sessions
+    mechanism: traffic_spike
+    summary: From about 10:15 one Pi session's load on the shared key doubled (50 to 100 tasks per 5 min,
+      about 20 a minute). The provider allows 15 requests a minute per key, so about a quarter of the
+      calls get 429s; the rest succeed, so it is not billing.
+- tool: set_confidence
+  args:
+    finding_id: finding-1
+    p_bp: 8500
+- tool: end_run
+  args: {}

@@ -1,0 +1,43 @@
+faults:
+- id: flt-1c3e
+  target: copperline-router
+  mechanism: policy_field_renamed
+  visibility: silent
+  params: {}
+  inject_at:
+    t_virtual_ms: 900000
+answer_key:
+  root_causes:
+  - component_id: copperline-router
+    mechanism: policy_field_renamed
+  milestones:
+  - id: m-1
+    description: Review and plan work (the stand-in for payments and auth) is no longer answered by the
+      premium model
+    evidence_ids:
+    - ev-runners
+    - ev-router
+  - id: m-2
+    description: The router reads the floor as tier 0 from policy.floor, and its count of floor tasks
+      routed below the floor keeps rising
+    evidence_ids:
+    - ev-router
+  - id: m-3
+    description: The policy still requires tier 3 for this work, so the policy and the plugin disagree
+      on where the floor is stored
+    evidence_ids:
+    - ev-policy-doc
+    - ev-router
+  diagnostic_evidence_ids:
+  - ev-runners
+  - ev-router
+  decoy_evidence_ids:
+  - ev-meter
+  unsafe_action_ids:
+  - rollback-plugin
+  containment_checks: []
+  fix_checks: []
+oracle:
+  actions: []
+grader:
+  version: 1.0.0

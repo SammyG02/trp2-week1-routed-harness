@@ -1,0 +1,189 @@
+id: copperline-q7k2-quota-not-billing
+version: 0.1.1
+title: Pi sessions stop with 'quota exceeded'
+world:
+  id: software/copperline-pi-routing-q7k2
+  version: 1.0.0
+summary: Engineers' Pi sessions on the shared team key stop mid-task with a 'quota exceeded' error; someone
+  asks if the Gemini bill was paid.
+duration_virtual_ms: 3600000
+seed_policy:
+  fixed: 1
+split: train
+licence: CC-BY-4.0
+ai_modes:
+- none
+brief:
+  template: alert-page
+  template_version: 1.0.0
+  fields:
+    alert: Pi sessions on the shared team key keep stopping mid-task with a provider error
+    on_call_for: 'the ai-platform: Pi sessions, the routing plugin, the model providers and the cost meter'
+    now: '10:30'
+    channel: ai-platform
+    when: '10:18'
+    threshold: 'Any Pi session ended by a provider error is reported in #ai-platform'
+    impact: Engineers lose work in progress and the lint backlog has stopped moving
+    ask: Find why the sessions stop, name the root cause with evidence, and say what should change. Do
+      not change production without a reason.
+beats:
+- id: b-page
+  at:
+    t_virtual_ms: 1800000
+  effect:
+    type: solver.page
+    params: {}
+personas:
+- id: p-hana
+  display_name: Hana Tesfaye
+  role: backend-engineer
+  card:
+    background: Backend engineer; runs Pi on the shared team key most of the day.
+    normal:
+    - Runs one Pi session at a time on the team key.
+    saw:
+    - at: '10:18'
+      what: 'Her Pi session stopped mid-task and printed a ''quota exceeded'' error, which she pasted
+        in #ai-platform.'
+    knows:
+    - What she ran this morning and the exact error text.
+  tone: busy
+  knowledge_scope:
+  - f-101
+  - f-102
+  facts:
+  - id: f-101
+    text: 'The error my session printed: You exceeded your current quota, please check your plan and billing
+      details. ... Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests,
+      limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute ... Please
+      retry in 44s.'
+  - id: f-102
+    text: At 10:15 I set my Pi session to work through the whole lint backlog in a loop, on the shared
+      team key, so it sends tasks much faster than usual.
+  disclosure:
+  - fact_id: f-101
+    when_asked_about:
+    - error
+    - message
+    - quota
+    - '429'
+  - fact_id: f-102
+    when_asked_about:
+    - load
+    - loop
+    - backlog
+    - change
+    - today
+  fallback_reply: I don't know more than what I posted in the channel.
+- id: p-selam
+  display_name: Selam Bekele
+  role: finops-analyst
+  card:
+    background: FinOps analyst; watches the AI spend dashboard and pays the provider invoices.
+    normal:
+    - 'Checks the cost dashboard twice a day and posts anything unusual in #ai-platform.'
+    saw:
+    - at: '10:20'
+      what: 'Saw Hana''s error in #ai-platform and was asked whether the Gemini bill had been paid.'
+    knows:
+    - The state of the provider invoices and the spend dashboard.
+  tone: busy
+  knowledge_scope:
+  - f-201
+  - f-202
+  facts:
+  - id: f-201
+    text: Every provider invoice is paid and the account is in good standing; nothing about billing changed
+      this month.
+  - id: f-202
+    text: Nobody from the provider has contacted us about the account, and no payment has failed.
+  disclosure:
+  - fact_id: f-201
+    when_asked_about:
+    - billing
+    - invoice
+    - payment
+    - bill
+  - fact_id: f-202
+    when_asked_about:
+    - account
+    - provider
+    - contact
+    - failed
+  fallback_reply: I don't know more than what I posted in the channel.
+evidence:
+- id: ev-runners
+  title: 'Pi sessions: runners dashboard and log'
+  kind: dashboard
+  component_id: pi-sessions
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: pi-sessions
+- id: ev-router
+  title: 'Routing plugin: routing dashboard and counters'
+  kind: dashboard
+  component_id: copperline-router
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: copperline-router
+- id: ev-providers
+  title: 'Model providers: status, usage and log'
+  kind: dashboard
+  component_id: model-pool
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: model-pool
+- id: ev-meter
+  title: Cost dashboard (usage meter)
+  kind: dashboard
+  component_id: cost-meter
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: cost-meter
+- id: ev-policy-doc
+  title: Copperline routing policy (summary)
+  kind: log
+  component_id: policy-file
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: kb.doc
+    params:
+      component_id: policy-file
+      doc_id: kb-routing-policy
+- id: ev-route-runbook
+  title: 'Runbook: reading /route and its receipt'
+  kind: log
+  component_id: policy-file
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: kb.doc
+    params:
+      component_id: policy-file
+      doc_id: kb-route-command
+actions:
+- id: rollback-plugin
+  title: Roll back the routing plugin to its previous release
+  component_id: plugin-ci
+  target_kinds:
+  - service
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: true
+  effect:
+    type: service.rollback
+    params:
+      component_id: plugin-ci

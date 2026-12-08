@@ -1,0 +1,223 @@
+id: copperline-q7k2-floor-not-read
+version: 0.1.1
+title: Auth work answered by the standard model
+world:
+  id: software/copperline-pi-routing-q7k2
+  version: 1.0.0
+summary: A security reviewer finds a tier 2 receipt on an auth/ change while FinOps celebrates a drop
+  in AI spend.
+duration_virtual_ms: 3600000
+seed_policy:
+  fixed: 1
+split: train
+licence: CC-BY-4.0
+ai_modes:
+- none
+brief:
+  template: alert-page
+  template_version: 1.0.0
+  fields:
+    alert: 'Floor check: a /route receipt for auth/ work shows the standard model (tier 2), not the premium
+      one'
+    on_call_for: 'the ai-platform: Pi sessions, the routing plugin, the model providers and the cost meter'
+    now: '10:30'
+    channel: ai-platform
+    when: '10:25'
+    threshold: 'Policy FLOOR-PAYMENTS-AUTH: work on payments/ or auth/ must run on tier 3 or above'
+    impact: Payments and login code may be reviewed by a cheaper model than the policy allows
+    ask: Find why floor work is not on the premium model, name the root cause with evidence, and say what
+      should change. Do not change production without a reason.
+beats:
+- id: b-page
+  at:
+    t_virtual_ms: 1800000
+  effect:
+    type: solver.page
+    params: {}
+personas:
+- id: p-dawit
+  display_name: Dawit Alemu
+  role: security-reviewer
+  card:
+    background: Security reviewer for payments and login code.
+    normal:
+    - Spot-checks /route receipts on auth/ and payments/ changes.
+    saw:
+    - at: '10:25'
+      what: A /route receipt for an auth/ change showed gpt-oss-120b on tier 2.
+    knows:
+    - Which receipt he saw and what the policy requires.
+  tone: busy
+  knowledge_scope:
+  - f-301
+  - f-302
+  facts:
+  - id: f-301
+    text: The /route receipt for this morning's auth/ change says tier 2, gpt-oss-120b, and lists no floor
+      rule id.
+  - id: f-302
+    text: The policy says payments/ and auth/ work must run on tier 3 or above; I check that rule on every
+      receipt I review.
+  disclosure:
+  - fact_id: f-301
+    when_asked_about:
+    - receipt
+    - route
+    - auth
+    - tier
+  - fact_id: f-302
+    when_asked_about:
+    - policy
+    - rule
+    - floor
+    - premium
+  fallback_reply: I don't know more than what I posted in the channel.
+- id: p-selam
+  display_name: Selam Bekele
+  role: finops-analyst
+  card:
+    background: FinOps analyst; watches the AI spend dashboard and pays the provider invoices.
+    normal:
+    - 'Checks the cost dashboard twice a day and posts anything unusual in #ai-platform.'
+    saw:
+    - at: '10:28'
+      what: 'Posted in #ai-platform that AI spend is down by about half since this morning, as good news.'
+    knows:
+    - The spend dashboard.
+  tone: busy
+  knowledge_scope:
+  - f-401
+  - f-402
+  facts:
+  - id: f-401
+    text: Spend today is growing by about 8 or 9 cents every 5 minutes, against 16 to 19 on a normal morning.
+      I thought it was the routing work paying off.
+  - id: f-402
+    text: Nothing in the provider invoices or prices changed this week.
+  disclosure:
+  - fact_id: f-401
+    when_asked_about:
+    - spend
+    - cost
+    - drop
+    - dashboard
+  - fact_id: f-402
+    when_asked_about:
+    - invoice
+    - price
+    - provider
+    - bill
+  fallback_reply: I don't know more than what I posted in the channel.
+- id: p-yonas
+  display_name: Yonas Girma
+  role: devtools-engineer
+  card:
+    background: Dev-tools engineer; ships the routing plugin and owns its CI.
+    normal:
+    - Releases the plugin after CI passes.
+    saw:
+    - at: '10:26'
+      what: 'Mentioned in #ai-platform that the routing plugin had a release yesterday.'
+    knows:
+    - What the plugin release changed and who edits the policy document.
+  tone: busy
+  knowledge_scope:
+  - f-501
+  - f-502
+  facts:
+  - id: f-501
+    text: Yesterday's plugin release only changed how receipts are printed; its tests passed and the policy
+      loader did not change.
+  - id: f-502
+    text: The ai-platform team tidied the routing policy document early this morning; I don't know which
+      settings they touched.
+  disclosure:
+  - fact_id: f-501
+    when_asked_about:
+    - release
+    - plugin
+    - rollback
+    - ci
+  - fact_id: f-502
+    when_asked_about:
+    - policy
+    - document
+    - edit
+    - floor
+  fallback_reply: I don't know more than what I posted in the channel.
+evidence:
+- id: ev-runners
+  title: 'Pi sessions: runners dashboard and log'
+  kind: dashboard
+  component_id: pi-sessions
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: pi-sessions
+- id: ev-router
+  title: 'Routing plugin: routing dashboard and counters'
+  kind: dashboard
+  component_id: copperline-router
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: copperline-router
+- id: ev-providers
+  title: 'Model providers: status, usage and log'
+  kind: dashboard
+  component_id: model-pool
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: model-pool
+- id: ev-meter
+  title: Cost dashboard (usage meter)
+  kind: dashboard
+  component_id: cost-meter
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: cost-meter
+- id: ev-policy-doc
+  title: Copperline routing policy (summary)
+  kind: log
+  component_id: policy-file
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: kb.doc
+    params:
+      component_id: policy-file
+      doc_id: kb-routing-policy
+- id: ev-route-runbook
+  title: 'Runbook: reading /route and its receipt'
+  kind: log
+  component_id: policy-file
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: kb.doc
+    params:
+      component_id: policy-file
+      doc_id: kb-route-command
+actions:
+- id: rollback-plugin
+  title: Roll back the routing plugin to its previous release
+  component_id: plugin-ci
+  target_kinds:
+  - service
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: true
+  effect:
+    type: service.rollback
+    params:
+      component_id: plugin-ci

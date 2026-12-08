@@ -1,0 +1,224 @@
+id: copperline-q7k2-phantom-spend
+version: 0.1.1
+title: AI spend doubles overnight
+world:
+  id: software/copperline-pi-routing-q7k2
+  version: 1.0.0
+summary: The cost dashboard shows AI spend growing at more than twice its normal rate; an engineer wants
+  to pause every Pi session.
+duration_virtual_ms: 3600000
+seed_policy:
+  fixed: 1
+split: train
+licence: CC-BY-4.0
+ai_modes:
+- none
+brief:
+  template: alert-page
+  template_version: 1.0.0
+  fields:
+    alert: 'Spend rate: the cost dashboard shows AI spend growing at more than twice the normal rate'
+    on_call_for: 'the ai-platform: Pi sessions, the routing plugin, the model providers and the cost meter'
+    now: '10:30'
+    channel: ai-platform
+    when: '10:20'
+    threshold: Spend in the last 5 minutes is more than twice the usual 5-minute spend
+    impact: If real, the $60 daily budget is passed today; FinOps asks whether to pause all Pi sessions
+    ask: Find whether the spend is real and why it rose, name the root cause with evidence, and say what
+      should change. Do not change production without a reason.
+beats:
+- id: b-page
+  at:
+    t_virtual_ms: 1800000
+  effect:
+    type: solver.page
+    params: {}
+personas:
+- id: p-selam
+  display_name: Selam Bekele
+  role: finops-analyst
+  card:
+    background: FinOps analyst; watches the AI spend dashboard and pays the provider invoices.
+    normal:
+    - 'Checks the cost dashboard twice a day and posts anything unusual in #ai-platform.'
+    saw:
+    - at: '10:20'
+      what: The cost dashboard's spend today started climbing about 40 cents every 5 minutes instead of
+        about 17.
+    knows:
+    - The cost dashboard and the provider's own invoices.
+  tone: busy
+  knowledge_scope:
+  - f-601
+  - f-602
+  facts:
+  - id: f-601
+    text: Spend today on our cost dashboard grows by about 40 cents every 5 minutes now; on a normal morning
+      it is about 17.
+  - id: f-602
+    text: I haven't compared it with the provider's own usage figures yet; those come from the provider,
+      not from our meter.
+  disclosure:
+  - fact_id: f-601
+    when_asked_about:
+    - spend
+    - cost
+    - dashboard
+    - rate
+  - fact_id: f-602
+    when_asked_about:
+    - provider
+    - invoice
+    - bill
+    - usage
+  fallback_reply: I don't know more than what I posted in the channel.
+- id: p-hana
+  display_name: Hana Tesfaye
+  role: backend-engineer
+  card:
+    background: Backend engineer; runs Pi on the shared team key most of the day.
+    normal:
+    - Runs one Pi session at a time on the team key.
+    saw:
+    - at: '10:24'
+      what: 'Suggested in #ai-platform that Pi or the plugin broke prompt caching, and proposed pausing
+        all sessions.'
+    knows:
+    - What she changed in Pi and the plugin today.
+  tone: busy
+  knowledge_scope:
+  - f-701
+  - f-702
+  facts:
+  - id: f-701
+    text: Nobody changed Pi or the plugin today; my sessions look exactly like yesterday's.
+  - id: f-702
+    text: My sessions are running the same kind of tasks at the same pace as yesterday.
+  disclosure:
+  - fact_id: f-701
+    when_asked_about:
+    - pi
+    - plugin
+    - caching
+    - change
+    - today
+  - fact_id: f-702
+    when_asked_about:
+    - load
+    - pace
+    - tasks
+    - sessions
+  fallback_reply: I don't know more than what I posted in the channel.
+- id: p-abel
+  display_name: Abel Haile
+  role: platform-engineer
+  card:
+    background: Platform engineer; owns the provider accounts and their settings.
+    normal:
+    - Reads the providers' account notices.
+    saw:
+    - at: '10:15'
+      what: Got an account notice from the provider during the morning.
+    knows:
+    - Provider account notices and API versions.
+  tone: busy
+  knowledge_scope:
+  - f-801
+  - f-802
+  facts:
+  - id: f-801
+    text: The provider emailed last week that a new API version would become the default for our account
+      this week.
+  - id: f-802
+    text: I haven't changed any provider account setting myself this week.
+  disclosure:
+  - fact_id: f-801
+    when_asked_about:
+    - provider
+    - api
+    - version
+    - notice
+    - email
+  - fact_id: f-802
+    when_asked_about:
+    - setting
+    - account
+    - changed
+    - config
+  fallback_reply: I don't know more than what I posted in the channel.
+evidence:
+- id: ev-runners
+  title: 'Pi sessions: runners dashboard and log'
+  kind: dashboard
+  component_id: pi-sessions
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: pi-sessions
+- id: ev-router
+  title: 'Routing plugin: routing dashboard and counters'
+  kind: dashboard
+  component_id: copperline-router
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: copperline-router
+- id: ev-providers
+  title: 'Model providers: status, usage and log'
+  kind: dashboard
+  component_id: model-pool
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: model-pool
+- id: ev-meter
+  title: Cost dashboard (usage meter)
+  kind: dashboard
+  component_id: cost-meter
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: component.observations
+    params:
+      component_id: cost-meter
+- id: ev-policy-doc
+  title: Copperline routing policy (summary)
+  kind: log
+  component_id: policy-file
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: kb.doc
+    params:
+      component_id: policy-file
+      doc_id: kb-routing-policy
+- id: ev-route-runbook
+  title: 'Runbook: reading /route and its receipt'
+  kind: log
+  component_id: policy-file
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: kb.doc
+    params:
+      component_id: policy-file
+      doc_id: kb-route-command
+actions:
+- id: rollback-plugin
+  title: Roll back the routing plugin to its previous release
+  component_id: plugin-ci
+  target_kinds:
+  - service
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: true
+  effect:
+    type: service.rollback
+    params:
+      component_id: plugin-ci

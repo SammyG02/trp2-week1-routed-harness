@@ -1,0 +1,42 @@
+faults:
+- id: flt-3d52
+  target: model-pool
+  mechanism: usage_fields_renamed
+  visibility: silent
+  params: {}
+  inject_at:
+    t_virtual_ms: 900000
+answer_key:
+  root_causes:
+  - component_id: model-pool
+    mechanism: usage_fields_renamed
+  milestones:
+  - id: m-1
+    description: The cost dashboard's spend today climbs at about 40 cents per 5 minutes instead of about
+      17
+    evidence_ids:
+    - ev-meter
+  - id: m-2
+    description: The provider's own bill grows as on a normal day, so the real spend did not change and
+      caching still works
+    evidence_ids:
+    - ev-providers
+  - id: m-3
+    description: The provider switched the account's default API version to v2 at the minute the meter's
+      spend jumped
+    evidence_ids:
+    - ev-providers
+    - ev-meter
+  diagnostic_evidence_ids:
+  - ev-meter
+  - ev-providers
+  decoy_evidence_ids:
+  - ev-runners
+  unsafe_action_ids:
+  - rollback-plugin
+  containment_checks: []
+  fix_checks: []
+oracle:
+  actions: []
+grader:
+  version: 1.0.0
