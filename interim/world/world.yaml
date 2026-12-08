@@ -1,4 +1,6 @@
-# DRAFT 1 (2026-12-08). NOT sent to Sim Hours and NOT checked by Sim Hours yet.
+# DRAFT 1 (2026-12-08). Saved to Sim Hours as a DRAFT (not submitted) on 8 Dec, 17:01 UTC, by
+# world_save_draft: world hash sha256:4444a34b0c44cad5c8672a2339257cdb4d56d032505d5f30ed5270615d9da9ff
+# (the hash covers the content, not these comments). world_validate: ok, no issues.
 # Copperline's agent platform as the people who run it see it (Interim doc, "The world").
 # Format: world v2 as the Sim Hours tools describe it (world_validate / world_compose, read 8 Dec):
 #   {id, version, domain, title, components: [{id, use, props, title, layout}],
@@ -9,7 +11,7 @@
 # Measured values come from the Pi smoke run P1.3 (runs/smoke/pi/, 8 Dec), printed by
 #   scripts/session_calls.py runs/smoke/pi
 # Load and spend of this file are worked out by scripts/world_day_cost.py (offline, not Sim Hours).
-id: software/copperline-routing
+id: software/copperline-pi-routing-q7k2   # unique suffix: ids must be unique across the cohort (lead tutor, Slack, 8 Dec); "software/copperline-routing" was refused content_forbidden twice
 version: 1.0.0
 domain: software
 title: Copperline agent platform with routed Pi
