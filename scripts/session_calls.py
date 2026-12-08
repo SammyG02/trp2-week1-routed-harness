@@ -65,5 +65,11 @@ sends = sorted(c["timestamp"] + w for c, w in zip(calls, waits))
 busiest = max(sum(1 for t in sends if s0 <= t < s0 + 60000) for s0 in sends)
 print(f"pacer waits: {sum(1 for w in waits if w)} calls held, {sum(waits) / 1000:.1f} s in all")
 print(f"busiest 60 s window of request sends: {busiest} requests")
+# Token load per minute (Gemini's free tier also limits tokens per minute; the pacer counts only requests).
+sent = sorted(zip((c["timestamp"] + w for c, w in zip(calls, waits)), (p + o for p, o in zip(prompt, out))))
+busiest_tok = max(sum(n for t, n in sent if s0 <= t < s0 + 60000) for s0, _ in sent)
+print(f"busiest 60 s window of tokens sent (prompt + output): {busiest_tok}")
+answered = [p for p in prompt if p > 0]  # a call that ended in an error reports 0 tokens
+print(f"prompt tokens, first vs last answered call: {answered[0]} -> {answered[-1]} (prompts grow as the task goes on)")
 print(f"cost reported by Pi (list prices): ${sum(x['cost']['total'] for x in u):.4f}")
 print(f"stop reasons: {sorted({c.get('stopReason') for c in calls})}")
