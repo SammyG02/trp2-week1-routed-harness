@@ -1,0 +1,28 @@
+Images space usage:
+
+REPOSITORY                                              TAG       IMAGE ID       CREATED        SIZE      SHARED SIZE   UNIQUE SIZE   CONTAINERS
+swerebench/sweb.eval.x86_64.spulec_1776_freezegun-582   latest    377e66a5ab96   7 months ago   4.98GB    0B            4.983GB       0
+hello-world                                             latest    1e4c05b897a7   8 months ago   25.9kB    0B            25.87kB       0
+
+Containers space usage:
+
+CONTAINER ID   IMAGE     COMMAND   LOCAL VOLUMES   SIZE      CREATED   STATUS    NAMES
+
+Local Volumes space usage:
+
+VOLUME NAME   LINKS     SIZE
+
+Build cache usage: 1.39GB
+
+CACHE ID       CACHE TYPE     SIZE      CREATED        LAST USED            USAGE     SHARED
+zr41usxelc19   regular        30.2MB    38 hours ago   38 hours ago         1         true
+l26t0uq49426   regular        64.5MB    38 hours ago   38 hours ago         1         true
+v2hvda53f3fh   regular        160MB     38 hours ago   38 hours ago         1         true
+kx85c5cdcw8c   regular        592MB     38 hours ago   38 hours ago         1         true
+su5yjamemhrx   regular        384MB     38 hours ago   38 hours ago         1         true
+pe98hnjvatk3   regular        97.7MB    38 hours ago   38 hours ago         1         true
+4oh7x0cjrydd   regular        62.3MB    38 hours ago   38 hours ago         1         false
+e5z7vwntxt5t   regular        117B      38 hours ago   38 hours ago         1         true
+vzeeviynmt4q   source.local   8.19kB    38 hours ago   About a minute ago   28        false
+lv2zi6eozhf6   regular        8.29kB    38 hours ago   About a minute ago   28        false
+y5f9v5sad51r   source.local   4.1kB     38 hours ago   About a minute ago   28        false

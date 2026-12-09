@@ -65,6 +65,18 @@ models:
     sources: "OpenRouter /api/v1/models, 8 Dec 2026: 0.09 in, 0.36 out; no cached-input price listed."
     assumed: "No cache discount (cache_read = input) because none is listed; OpenRouter picks the upstream host. Effort behaviour untested."
 
+  openrouter/google/gemini-3.5-flash-lite:
+    input: 0.30
+    output: 2.50
+    cache_read: 0.03
+    cache_write_multiplier: 1.0
+    cache_ttl_seconds: 300
+    min_cache_tokens: 4096
+    effort_change_resets_cache: true
+    uncached_tail_tokens: 0
+    sources: "OpenRouter /api/v1/models, 9 Dec 2026 13:18 UTC: 0.30 in, 2.50 out, 0.03 cached read (same as Google's own prices). Cache rules as for google/gemini-3.5-flash-lite."
+    assumed: "That OpenRouter passes Google's implicit caching through (seen for Hydrogen, runs/smoke/routed-2/). TTL assumed 5 min."
+
   openrouter/google/gemini-4-hydrogen:
     input: 1.50
     output: 7.50

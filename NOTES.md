@@ -233,3 +233,11 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
   run on a fixed copy of v0.2.0 (`plugin/test/fixtures/`); a new test checks the live file (every tier
   priced, floors reachable, >= 3x price gap in and out, >= 2 providers).
 - Open: Flash Lite's free tier allows 500 requests a day; B and Best together on 10 tasks may need more.
+
+## 2026-12-09: A step down to Google's own API breaks the session (context integrity)
+- v0.3.0 Best on freezegun-582 (`runs/tuning/p0.3.0/Best/`): reward 0. Calls 0-5 Flash Lite (Google API),
+  6-12 Hydrogen (OpenRouter, UP-NO-PROGRESS), then DOWN-CALM-AND-PAYS: Google answered 400 "Function call
+  is missing a thought_signature" and Pi stopped. Pi drops another model's signatures on replay
+  (pi-ai `google-shared.js`); Google requires them. Stepping UP worked (OpenRouter does not need them).
+- With both tiers through OpenRouter the same step down works: `experiments/midrun/route-2-step-down/`
+  (5 calls, solved, $0.0054). OpenRouter's Flash Lite price = Google's (0.30 / 2.50 / 0.03, 13:18 UTC).
