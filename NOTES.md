@@ -151,3 +151,9 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
   when the download of the Node installer from GitHub broke off. Evidence:
   `runs/smoke/pi-openrouter-free`, `-2`, `-3`. Every held-out run installs Pi the same way, so this is
   a real risk (KNOWN_GAPS G4). Planned fix: install Node and Pi from a local copy (P4.5).
+
+## 2026-12-08 (late): world 1.1.0 saved as a draft (not submitted)
+- Brought up to date with policy v0.2.0 and the OpenRouter pool; tasks start on tier 1 so that S2's
+  tier 1 error can happen (tier 1 got 0 calls in 1.0.0). Validated with no issues, sha256:f6dfb591….
+- Same faults, same counts in four new runs (`interim/sim/run6`–`run9`); spend 3–5% lower. Details:
+  interim/WORLD-PLAN.md §5. The scenarios still pin 1.0.0 until they are re-saved.

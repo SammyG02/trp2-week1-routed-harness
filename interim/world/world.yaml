@@ -1,18 +1,16 @@
-# DRAFT 1 (2026-12-08). Saved to Sim Hours as a DRAFT (not submitted) on 8 Dec, 17:01 UTC, by
-# world_save_draft: world hash sha256:4444a34b0c44cad5c8672a2339257cdb4d56d032505d5f30ed5270615d9da9ff
-# (the hash covers the content, not these comments). world_validate: ok, no issues.
+# Version 1.1.0, saved in Sim Hours as a draft on 8 Dec 2026 (hash sha256:f6dfb591…).
+# Version 1.0.0 (saved 8 Dec 17:01 UTC, hash sha256:4444a34b…) is in git history (commit 8724138).
+# What changed from 1.0.0 and why: interim/WORLD-PLAN.md, "Version 1.1.0".
 # Copperline's agent platform as the people who run it see it (Interim doc, "The world").
-# Format: world v2 as the Sim Hours tools describe it (world_validate / world_compose, read 8 Dec):
-#   {id, version, domain, title, components: [{id, use, props, title, layout}],
-#    connectors: [{id, from: a.port, to: b.port, kind}], context}
-# Not yet known (wait for the authoring skill the tutors said they will share on 8 Dec):
-#   the exact shape of `context`, whether units must be connected, and any lint we cannot see.
+# Format: world v2 (world_validate / world_compose). Units need not be connected: world_validate
+#   accepted an unconnected gateway unit with no issues (8 Dec).
 # Every number below has its source in interim/WORLD-PLAN.md, section "Where each number comes from".
 # Measured values come from the Pi smoke run P1.3 (runs/smoke/pi/, 8 Dec), printed by
 #   scripts/session_calls.py runs/smoke/pi
+# Prices and cache behaviour: policy/prices.yaml and README "Model pool" (policy v0.2.0, 8 Dec).
 # Load and spend of this file are worked out by scripts/world_day_cost.py (offline, not Sim Hours).
-id: software/copperline-pi-routing-q7k2   # unique suffix: ids must be unique across the cohort (lead tutor, Slack, 8 Dec); "software/copperline-routing" was refused content_forbidden twice
-version: 1.0.0
+id: software/copperline-pi-routing-q7k2   # unique suffix: ids must be unique across the cohort (lead tutor, Slack, 8 Dec)
+version: 1.1.0
 domain: software
 title: Copperline agent platform with routed Pi
 
@@ -22,13 +20,13 @@ components:
     use: software/task-runner@1.0.0
     title: Pi sessions (engineers' coding agents)
     props:
-      processes: 1            # one engineer's Pi session at a time on the team key (see WORLD-PLAN.md: 4 at the measured pace would be 40/min on a 15/min key)
+      processes: 1            # one engineer's Pi session at a time on the team key (WORLD-PLAN.md §2)
       tasks_per_min: 10       # measured: 22 calls in 2.1 min of agent time = 10.3/min (P1.3)
-      floor_share_bp: 3000    # share of calls on floor work ("review"/"plan" stand for auth/ and payments/ work)
+      floor_share_bp: 3000    # share of calls on floor work ("review"/"plan" stand for auth/ and payments/ work); a guess
       input_tokens: 9707      # measured mean prompt per call, input + cacheRead (P1.3)
       cached_share_bp: 7083   # measured: 151256 of 213563 prompt tokens were cache reads (P1.3)
       output_tokens: 313      # measured mean output per call (P1.3)
-      retry_copies: 0         # Pi 1.8.0 does not retry Gemini's free-tier 429 at all: its text says "Quota exceeded" (observed P1.3; pi-ai dist/utils/retry.js)
+      retry_copies: 0         # Pi 1.8.0 does not retry Gemini's free-tier 429: its text says "Quota exceeded" (P1.3; KNOWN_GAPS G10)
     layout: {row: 1, col: 1}
 
   # --- our plugin: the router inside Pi (route() before every model call) ---
@@ -36,40 +34,54 @@ components:
     use: software/model-router@1.0.0
     title: Copperline routing plugin (route() in Pi)
     props:
-      premium_model: gemini-4-hydrogen      # tier 3 in policy/copperline.policy.yaml
-      standard_model: gpt-oss-120b          # tier 2
-      economy_model: gemini-3.5-flash-lite  # tier 1
+      premium_model: openrouter/google/gemini-4-hydrogen  # tier 3, policy/copperline.policy.yaml v0.2.0
+      standard_model: openrouter/openai/gpt-oss-120b       # tier 2
+      economy_model: google/gemini-3.5-flash-lite          # tier 1
       api_key: copperline-team-key
-      default_tier: 2          # start_tier: 2 in the policy file
+      default_tier: 1          # DEPARTS from the policy (start_tier: 2): the simulated router sends all non-floor work to one tier and cannot step down; tier 1 is the tier whose limit, cache price, latency and 429 we measured (P1.3). WORLD-PLAN.md §2
       floor_paths: [review, plan]
       floor_tier: 3            # FLOOR-PAYMENTS-AUTH min_tier: 3
-      policy_field: floor      # must be "floor": the component's plugin starts reading state.plugin_field, whose init is the fixed string "floor" (model-router 1.0.0, read 8 Dec); any other name gives floor 0 with no fault. Our real file's section is `floors:`
-      plan_rpm: 100000         # our plugin counts no requests (plugin/src); only the provider limits. 100000 is the prop's maximum, i.e. no budget
-      processes: 4
+      policy_field: floor      # must be "floor": the component's plugin starts reading state.plugin_field, whose init is "floor" (model-router 1.0.0); our real file's section is `floors:`
+      plan_rpm: 100000         # our plugin counts no requests; only the provider limits. 100000 is the prop's maximum, i.e. no budget
+      processes: 1             # same as pi-sessions (was 4 in 1.0.0; only shown with a per-process budget)
       budget_scope: shared
-      max_fallbacks: 0         # our plugin does not fall back on errors; Pi retries the same model
+      max_fallbacks: 0         # our plugin does not fall back on errors
       fallback_respects_floor: true
     layout: {row: 1, col: 3}
 
-  # --- the model providers in the pool ---
+  # --- the model providers in the pool (one simulated provider stands for Google and OpenRouter) ---
   - id: model-pool
     use: software/llm-provider@1.0.0
-    title: Model providers in the pool (Gemini API, Groq)
+    title: "Model providers: Google (tier 1, free tier) and OpenRouter (tiers 2 and 3)"
     props:
-      premium_model: gemini-4-hydrogen
-      standard_model: gpt-oss-120b
-      economy_model: gemini-3.5-flash-lite
-      premium_price: 150       # US cents per 1M input tokens ($1.50, policy/prices.yaml)
-      standard_price: 33       # $0.33
-      economy_price: 30        # $0.30
-      output_price_multiple: 5 # Hydrogen: $7.50 / $1.50
-      cached_price_bp: 1000    # Flash Lite cached read $0.03 = 10% of input
+      premium_model: openrouter/google/gemini-4-hydrogen
+      standard_model: openrouter/openai/gpt-oss-120b
+      economy_model: google/gemini-3.5-flash-lite
+      premium_price: 150       # US cents per 1M input tokens: Hydrogen $1.50 (policy/prices.yaml, OpenRouter)
+      standard_price: 9        # gpt-oss-120b $0.09 on OpenRouter (was $0.33 on Groq in 1.0.0)
+      economy_price: 30        # Flash Lite $0.30 list price (the free tier pays $0; the world prices at list, as receipts do)
+      output_price_multiple: 5 # Hydrogen: $7.50 / $1.50. Flash Lite's is 8.3, gpt-oss-120b's 4; one value for all (WORLD-PLAN.md §2)
+      cached_price_bp: 1000    # Flash Lite cached read $0.03 = 10% of input (tier 1 carries most calls); Hydrogen's is 5%
       rpm_per_key: 15          # quotaValue "15" in Google's own 429 body for gemini-3.5-flash-lite free tier (P1.3); AI Studio console agrees
-      tpm_per_key: 250000      # Gemini free tier tokens/min
-      base_latency_ms: 2460    # measured mean call time, durationMs (P1.3)
+      tpm_per_key: 250000      # Gemini free tier tokens/min (AI Studio console, 8 Dec)
+      base_latency_ms: 2460    # measured mean call time on Flash Lite, durationMs (P1.3)
       ms_per_output_token: 0   # the mean above already includes output time
       api_version: v1
     layout: {row: 1, col: 5}
+
+  # --- OpenRouter: the gateway for tiers 2 and 3 (shown; the simulated provider above carries its calls) ---
+  - id: openrouter
+    use: builtin/gateway@1
+    title: OpenRouter (gateway for tiers 2 and 3)
+    props:
+      team: vendor
+      card:
+        purpose: "The gateway the routing plugin calls for tier 2 and tier 3 models; one OpenRouter key serves both"
+        owner: vendor
+        quirks:
+          - "the team key is capped at $5 a day"
+          - "a negative balance answers 402, even on free models"
+    layout: {row: 2, col: 5}
 
   # --- cost: the meter behind the cost dashboard ---
   - id: cost-meter
@@ -77,9 +89,9 @@ components:
     title: Cost dashboard and usage meter
     props:
       cached_field: cached_tokens
-      cached_price_bp: 1000
-      output_price_multiple: 5
-      daily_budget_minor: 6000 # $60/day: our choice, 20% over a normal simulated day ($49.86) and under a day with no cache hits ($110.54); scripts/world_day_cost.py
+      cached_price_bp: 1000    # same as model-pool, so a healthy meter matches the bill
+      output_price_multiple: 5 # same as model-pool
+      daily_budget_minor: 6000 # $60/day: our choice, above a normal simulated day ($48.32) and under a day with no cache hits ($107.13); scripts/world_day_cost.py
     layout: {row: 3, col: 5}
 
   # --- where alerts and complaints land; /route receipts are pasted here ---
@@ -93,44 +105,82 @@ components:
         owner: ai-platform
       ports:
         - {id: alerts_in, direction: in}
+      threads:
+        - id: th-owners
+          title: "Pinned: who owns what"
+          messages:
+            - at_min: 0
+              sender: ai-platform
+              text: "Who to ask: the routing plugin, its policy file and the team keys: ai-platform. Provider invoices and the cost dashboard: finops. CI for the plugin: dev-tools. The model providers themselves: Google (tier 1) and OpenRouter (tiers 2 and 3)."
+        - id: th-route-help
+          title: "Pinned: asking about a routing decision"
+          messages:
+            - at_min: 0
+              sender: ai-platform
+              text: "If a call ran on a model you did not expect, paste the task's /route receipt here. It lists the model mix, the rule ids behind each switch, the cost so far and the cache hit rate."
     layout: {row: 3, col: 3}
 
-  # --- the policy file and its runbooks ---
+  # --- the policy file, the model pool sheet and the runbooks ---
   - id: policy-file
     use: builtin/knowledge_base@1
-    title: Routing policy and runbooks
+    title: Routing policy, model pool and runbooks
     props:
       team: ai-platform
       card:
-        purpose: "policy/copperline.policy.yaml (tiers, floors, step-up and step-down rules) and the runbooks for /route"
+        purpose: "policy/copperline.policy.yaml (tiers, floors, step-up and step-down rules), the model pool's prices and limits, and the runbooks for /route and the decision records"
         owner: ai-platform
       docs:
         - id: kb-routing-policy
           kind: policy
-          title: Copperline routing policy (summary of policy/copperline.policy.yaml v0.1.0)
+          title: Copperline routing policy (summary of policy/copperline.policy.yaml v0.2.0)
           owner: ai-platform
+          updated: "2026-12-08"
           lines:
-            - "Tiers: 1 gemini-3.5-flash-lite, 2 gpt-oss-120b, 3 gemini-4-hydrogen. A task starts on tier 2."
+            - "Tiers: 1 google/gemini-3.5-flash-lite (Google free tier), 2 openrouter/openai/gpt-oss-120b, 3 openrouter/google/gemini-4-hydrogen. A task starts on tier 2."
             - "Floor FLOOR-PAYMENTS-AUTH: work on payments/ or auth/ runs on tier 3 or above. Floors are applied last."
+            - "Signs of trouble (failing commands or tests, the same file edited again and again, no progress) raise the tier one step. A calm session may go down one tier, only when the switch pays for itself."
             - "Engines only advise; the rules decide. Every decision records the ids of the rules that fired."
             - "Cost ceiling: once a task has spent $0.50 at list prices, the router stops stepping up."
+        - id: kb-model-pool
+          kind: note
+          title: "Model pool: prices, limits and prompt caches"
+          owner: ai-platform
+          updated: "2026-12-08"
+          lines:
+            - "Prices are US dollars per 1M tokens: input / output / cached input."
+            - "Tier 1 google/gemini-3.5-flash-lite on Google's free tier: list price 0.30 / 2.50 / 0.03. The key allows 15 requests and 250,000 tokens a minute, and 500 requests a day."
+            - "Tier 2 openrouter/openai/gpt-oss-120b: 0.09 / 0.36; OpenRouter lists no cached-input price."
+            - "Tier 3 openrouter/google/gemini-4-hydrogen: 1.50 / 7.50 / 0.075."
+            - "Google caches a repeated prompt prefix of 4,096 tokens or more and charges nothing to write it. We assume an entry stays warm for 5 minutes. A switch to another model starts with a cold cache."
+            - "Tiers 2 and 3 share one OpenRouter key, capped at $5 a day."
+            - "The cost dashboard and /route receipts count spend at list prices."
         - id: kb-route-command
           kind: runbook
           title: Reading /route and its receipt
           owner: ai-platform
+          updated: "2026-12-08"
           lines:
-            - "/route shows the current tier, the rule ids behind it and the money spent so far."
+            - "/route explains the latest routing decisions in plain words: the tier, the rule ids behind it and the money spent so far."
+            - "At the end of a task the receipt lists the model mix, the cost, the cache hit rate, and an estimate of what staying on tier 3 would have cost."
             - "/route off pins the session to its current model until /route on."
+        - id: kb-decision-records
+          kind: runbook
+          title: "Decision records (traces/)"
+          owner: ai-platform
+          updated: "2026-12-08"
+          lines:
+            - "The plugin writes one JSONL record per decision: the engine's input and advice, the rule ids that fired, the estimated cost of staying and of switching, the usage the provider reported, and the task's outcome."
+            - "/route and the receipt are built from these records."
     layout: {row: 3, col: 1}
 
-  # --- decision records and traces ---
-  - id: decision-records
+  # --- audit trail of actions people take (not the plugin's decision records) ---
+  - id: audit-trail
     use: builtin/audit_log@1
-    title: Router decision records (traces/)
+    title: Audit trail (actions taken on the platform)
     props:
       team: ai-platform
       card:
-        purpose: "One record per model call: chosen tier, rule ids that fired, estimated switch cost"
+        purpose: "Records the actions people take during an incident: rollbacks, pins and pauses"
         owner: ai-platform
     layout: {row: 2, col: 3}
 
@@ -158,5 +208,5 @@ context:
   summary: >-
     Copperline's engineers run Pi coding agents on their repositories. A routing plugin inside Pi
     picks the model tier for every call from a policy file, within floors for payments and login
-    code, and records why. Calls go to the Gemini API and Groq on shared team keys; a meter turns
-    the providers' usage records into the cost dashboard.
+    code, and records why. Tier 1 runs on Google's free tier; tiers 2 and 3 go through OpenRouter.
+    A meter turns the providers' usage records into the cost dashboard.
