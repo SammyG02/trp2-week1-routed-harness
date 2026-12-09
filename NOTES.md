@@ -215,3 +215,14 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
 | Flash Lite only, 9 Dec (`runs/smoke/pi-bundled-2/`) | 1 | 36 | $0 (free tier) | | 221 s |
 - gpt-oss ended both of its sessions the same way: it wrote the next tool call as text inside its
   thinking and stopped (`stopReason: stop`), so Pi ended the task. 2 of 2 runs. One task only.
+
+## 2026-12-09: Receipts, plain-words /route, install and run scripts (P4.6)
+- End of each task (Pi's `agent_settled`): a receipt in the trace and on screen: model mix, cost, cache hit
+  rate, switches, and an ESTIMATE of staying pinned to A's model (same tokens per call, previous prompt
+  cached within the cache lifetime). Every decision now also records the previous call's reported usage.
+- `/route` explains the latest 3 decisions in plain words (each policy rule's `why`) plus the receipt so far.
+- `scripts/install.sh` (checked on a scratch Pi config) and `scripts/run.sh <A|B|Best> <ids-file>`; A and B
+  take their models from the policy's top and bottom tiers.
+- run.sh test, Best on freezegun-582 (`runs/tuning/Best/`): reward 0, 4 calls all on gpt-oss, $0.0061; the
+  receipt estimates $0.0560 pinned to Hydrogen. gpt-oss said the code was missing and answered with a patch
+  for the user instead of editing. gpt-oss has now failed this task in 3 of 3 sessions, 2 different ways.

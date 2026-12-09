@@ -9,18 +9,24 @@ import { join } from "node:path";
 import { test } from "node:test";
 import copperline, { receipt, splitModel, type PiLike } from "../src/index.ts";
 import { buildFeatures } from "../src/features.ts";
+import { explainDecision, pinnedEstimateUsd, taskReceipt, receiptText } from "../src/receipt.ts";
+import { priceOf } from "../src/cost.ts";
 import { assertPlainJson, real } from "./helpers.ts";
 
 type Route = Parameters<PiLike["registerVirtualModel"]>[0]["route"];
 
-function fakePi(opts: { off?: boolean } = {}) {
+function fakePi(opts: { off?: boolean; entries?: unknown[] } = {}) {
 	const dir = mkdtempSync(join(tmpdir(), "copperline-trace-"));
 	process.env.COPPERLINE_TRACE_DIR = dir;
 	if (opts.off) process.env.COPPERLINE_OFF = "1";
 	else delete process.env.COPPERLINE_OFF;
 	let route: Route | null = null;
 	let handler: ((args: string, ctx: { ui: { notify(t: string, l: string): void } }) => unknown) | null = null;
+	const events: Record<string, (e: unknown, ctx: never) => unknown> = {};
 	const pi: PiLike = {
+		on(name, h) {
+			events[name] = h as (e: unknown, ctx: never) => unknown;
+		},
 		registerVirtualModel(def) {
 			route = def.route;
 		},
@@ -32,13 +38,14 @@ function fakePi(opts: { off?: boolean } = {}) {
 	const ctx = {
 		cwd: "/testbed",
 		modelRegistry: { find: (provider: string, id: string) => ({ provider, id }) },
-		sessionManager: { getSessionId: () => "s1" },
+		sessionManager: { getSessionId: () => "s1", getEntries: () => opts.entries ?? [] },
 	};
 	const notes: string[] = [];
 	return {
 		route: (req: Parameters<Route>[0]) => route!(req, ctx),
 		command: (args: string) => handler!(args, { ui: { notify: (t: string) => void notes.push(t) } }),
 		notes,
+		emit: (name: string) => events[name]?.({}, { ...ctx, ui: { notify: (t: string) => void notes.push(t) } } as never),
 		trace: () => {
 			const f = join(dir, "s1.jsonl");
 			return existsSync(f) ? readFileSync(f, "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
@@ -90,7 +97,10 @@ test("X4 /route off keeps the model in use; /route on routes again; /route print
 	const p = fakePi();
 	await p.route({ reason: "user", messages: [user("x")] });
 	await p.command("");
-	assert.match(p.notes.at(-1)!, /^copperline\/auto → /);
+	assert.match(p.notes.at(-1)!, /^Latest routing decisions/);
+	assert.match(p.notes.at(-1)!, /Call 0: started on tier \d/);
+	assert.match(p.notes.at(-1)!, /START-TIER: first call of the task/);
+	assert.match(p.notes.at(-1)!, /Copperline receipt: /);
 	await p.command("off");
 	const prev = { model: { provider: "google", id: "gemini-3.5-flash-lite" }, thinkingLevel: "low" };
 	const r = await p.route({ reason: "user", previous: prev, messages: [user("Fix the login bug in auth/views.py")] });
@@ -138,4 +148,69 @@ test("F1 features: cache prefix from the last answer's usage, new tokens after i
 	assert.equal(first.prefixTokens, 0);
 	assert.equal(first.secondsSinceLastCall, null);
 	assert.equal(first.newTokens, 10);
+});
+
+// ---- receipts and plain words ----
+const hydrogen = "openrouter/google/gemini-4-hydrogen";
+const oss = "openrouter/openai/gpt-oss-120b";
+const calls = [
+	{ at: 0, model: oss, input: 10_000, output: 100, cacheRead: 0, cacheWrite: 0, piCostUsd: 0 },
+	{ at: 10_000, model: hydrogen, input: 1_000, output: 100, cacheRead: 10_000, cacheWrite: 0, piCostUsd: 0 },
+];
+
+test("R1 pinned-to-A estimate by hand: cold first call, then the previous prompt read from cache", () => {
+	const p = priceOf(real.prices, hydrogen);
+	// call 1: 10,000 x 1.50 + 100 x 7.50 = 15,750 micro-$
+	// call 2: 11,000 tokens, 10,000 cached, 2,050 of them in the uncached tail:
+	//         7,950 x 0.075 + 2,050 x 1.50 + 1,000 x 1.50 + 100 x 7.50 = 5,921.25 micro-$
+	assert.ok(Math.abs(pinnedEstimateUsd(calls, p) - 0.02167125) < 1e-12);
+	// a gap longer than the cache lifetime makes call 2 cold: 11,000 x 1.50 + 750 = 17,250
+	const late = [calls[0], { ...calls[1], at: (p.cacheTtlSeconds + 1) * 1000 }];
+	assert.ok(Math.abs(pinnedEstimateUsd(late, p) - (0.01575 + 0.01725)) < 1e-12);
+});
+
+test("R2 task receipt: model mix, switches, cache hit rate, labelled estimate", () => {
+	const r = taskReceipt(calls, real.prices, real.policy);
+	assert.equal(r.calls, 2);
+	assert.equal(r.switches, 1);
+	assert.deepEqual(Object.keys(r.models).sort(), [hydrogen, oss].sort());
+	assert.ok(Math.abs(r.cacheHitRate! - 10_000 / 21_000) < 1e-12);
+	assert.equal(r.pinnedModel, real.policy.tiers.at(-1)!.model);
+	const text = receiptText(r);
+	assert.match(text, /2 model calls, 1 model switches/);
+	assert.match(text, /cache hit rate 48%/);
+	assert.match(text, /ESTIMATE, staying pinned to/);
+});
+
+test("R3 plain words use the policy's why for its own rules and say when a switch was priced", () => {
+	const est = { cacheWarm: true, coldReason: null, stayUsd: 0.001, switchUsd: 0.03, stayWarmPerCallUsd: 0.001, switchWarmPerCallUsd: 0.004, paybackCalls: "never" as const };
+	const text = explainDecision(
+		{
+			policyVersion: "0.2.0", engine: "rules", advice: null, fromTier: 2, tier: 3, choice: real.policy.tiers[2], switched: true,
+			rulesFired: ["FLOOR-PAYMENTS-AUTH"], considered: { tier: 3, choice: real.policy.tiers[2], estimate: est }, costSoFarUsd: 0.002, floorTier: 3,
+			nextState: { tier: 3, calmCalls: 0, callsSinceSwitch: 0, floorTier: 3, floorIds: ["FLOOR-PAYMENTS-AUTH"], costSoFarUsd: 0.002, costCountedThrough: 1, stepUpAt: -1 },
+		},
+		3,
+		real.policy,
+	);
+	assert.match(text, /Call 3: stepped UP from tier 2 to 3/);
+	assert.match(text, /FLOOR-PAYMENTS-AUTH: Mistakes in payments or login code/);
+	assert.match(text, /\$0\.0010 if it stays, \$0\.0300 on tier 3 \(cache warm\); never pays back/);
+});
+
+test("R4 the trace records the previous call's reported usage, and agent_settled writes the receipt", async () => {
+	const answer = { role: "assistant", provider: "openrouter", model: "openai/gpt-oss-120b", content: [{ type: "text", text: "ok" }], usage: { input: 1_000, output: 50, cacheRead: 4_000, cacheWrite: 0 }, timestamp: 5_000 };
+	const msgs = [user("Fix the date parsing bug."), answer, user("go on")];
+	const p = fakePi({ entries: msgs.map((m) => ({ type: "message", message: m })) });
+	await p.route({ reason: "user", messages: msgs });
+	const d = p.trace().at(-1);
+	assert.equal(d.previousCallUsage.model, oss);
+	assert.equal(d.previousCallUsage.cacheRead, 4_000);
+	assert.ok(d.previousCallUsage.listCostUsd > 0);
+	await p.emit("agent_settled");
+	const r = p.trace().at(-1);
+	assert.equal(r.type, "receipt");
+	assert.equal(r.calls, 1);
+	assert.ok(typeof r.pinnedEstimateUsd === "number");
+	assert.match(p.notes.at(-1)!, /^Copperline receipt: 1 model calls/);
 });

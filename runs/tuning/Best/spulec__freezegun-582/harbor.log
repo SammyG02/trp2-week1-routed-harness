@@ -1,0 +1,31 @@
+13:05:23 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.
+LiteLLM could not resolve model 'copperline/auto'; passing it unchanged to the agent. For an OpenAI-compatible endpoint, use openai/<model-id> with OPENAI_API_KEY and OPENAI_BASE_URL. Use --api-format if supported, or --api-key-name and --base-url to override the connection.
+LiteLLM could not resolve model 'copperline/auto'; passing it unchanged to the agent. For an OpenAI-compatible endpoint, use openai/<model-id> with OPENAI_API_KEY and OPENAI_BASE_URL. Use --api-format if supported, or --api-key-name and --base-url to override the connection.
+13:05:34 - LiteLLM:WARNING: fetch.rs:87 - LiteLLM: model cost map fetch attempt 2/3 failed (error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed); retrying in 5.0s
+13:05:44 - LiteLLM:WARNING: get_model_cost_map.py:398 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json after 3 attempts; keeping local backup
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:01:00 0:00:00
+swe-rebench/swe-rebench-leaderboard • pi • copperline/auto
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 1m 0s
+Results written to 
+/workspaces/trp2-week1-routed-harness/runs/tuning/Best/spulec__freezegun-582/job
+s/smoke/result.json
+Inspect results by running `harbor view 
+/workspaces/trp2-week1-routed-harness/runs/tuning/Best/spulec__freezegun-582/job
+s`
+Share results by running `harbor upload 
+/workspaces/trp2-week1-routed-harness/runs/tuning/Best/spulec__freezegun-582/job
+s/smoke`
+

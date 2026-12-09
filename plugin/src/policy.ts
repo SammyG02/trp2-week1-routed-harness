@@ -46,6 +46,8 @@ export interface Policy {
 	stepUp: { id: string; signal: SignalName; atLeast: number }[];
 	stepDown: { id: string; calmCallsAtLeast: number; paysBackWithinCalls: number } | null;
 	minGap: { id: string; minCallsBetweenSwitches: number } | null;
+	/** The `why` text of each rule that has one, by rule id (for /route's plain-words explanations). */
+	why?: Record<string, string>;
 }
 
 export interface Decision {
@@ -141,8 +143,13 @@ export function parsePolicy(text: string): Policy {
 		ids.add(v);
 		return v;
 	};
+	const whyById: Record<string, string> = Object.create(null);
 	const why = (v: unknown, where: string) => {
 		if (v !== undefined && typeof v !== "string") fail(`${where}: 'why' must be text`);
+	};
+	const keepWhy = <T extends { id: string }>(rule: T, v: unknown): T => {
+		if (typeof v === "string" && v.trim()) whyById[rule.id] = v.trim();
+		return rule;
 	};
 
 	if (!isObj(raw.engine)) fail("'engine' must be {name: ..., min_confidence: ...}");
@@ -160,7 +167,7 @@ export function parsePolicy(text: string): Policy {
 		// Paths are compared without a leading "./" (signals.ts normalizePath), so patterns are too.
 		const patterns = (paths as string[]).map((p) => p.trim().replace(/^(\.\/)+/, ""));
 		if (patterns.some((p) => p === "")) fail(`${where}: a path pattern is empty after removing "./"`);
-		return { id: id(f.id, where), paths: patterns, minTier: tierNum(f.min_tier, `${where}.min_tier`) };
+		return keepWhy({ id: id(f.id, where), paths: patterns, minTier: tierNum(f.min_tier, `${where}.min_tier`) }, f.why);
 	});
 
 	const stepUp = list(raw.step_up, "step_up").map((r, i) => {
@@ -169,7 +176,7 @@ export function parsePolicy(text: string): Policy {
 		checkKeys(r, ["id", "signal", "at_least", "why"], where);
 		why(r.why, where);
 		if (typeof r.signal !== "string" || !(SIGNAL_NAMES as readonly string[]).includes(r.signal)) fail(`${where}: unknown signal "${String(r.signal)}" (known: ${SIGNAL_NAMES.join(", ")})`);
-		return { id: id(r.id, where), signal: r.signal as SignalName, atLeast: num(r.at_least, `${where}.at_least`, { integer: true, min: 1 }) };
+		return keepWhy({ id: id(r.id, where), signal: r.signal as SignalName, atLeast: num(r.at_least, `${where}.at_least`, { integer: true, min: 1 }) }, r.why);
 	});
 
 	const sdList = list(raw.step_down, "step_down");
@@ -180,11 +187,14 @@ export function parsePolicy(text: string): Policy {
 				if (!isObj(r)) fail("step_down entry must be {id, calm_calls_at_least, pays_back_within_calls}");
 				checkKeys(r, ["id", "calm_calls_at_least", "pays_back_within_calls", "why"], "step_down");
 				why(r.why, "step_down");
-				return {
-					id: id(r.id, "step_down"),
-					calmCallsAtLeast: num(r.calm_calls_at_least, "step_down.calm_calls_at_least", { integer: true, min: 0 }),
-					paysBackWithinCalls: num(r.pays_back_within_calls, "step_down.pays_back_within_calls", { integer: true, min: 0 }),
-				};
+				return keepWhy(
+					{
+						id: id(r.id, "step_down"),
+						calmCallsAtLeast: num(r.calm_calls_at_least, "step_down.calm_calls_at_least", { integer: true, min: 0 }),
+						paysBackWithinCalls: num(r.pays_back_within_calls, "step_down.pays_back_within_calls", { integer: true, min: 0 }),
+					},
+					r.why,
+				);
 			})()
 		: null;
 
@@ -196,7 +206,7 @@ export function parsePolicy(text: string): Policy {
 				if (!isObj(r)) fail("no_switch entry must be {id, min_calls_between_switches}");
 				checkKeys(r, ["id", "min_calls_between_switches", "why"], "no_switch");
 				why(r.why, "no_switch");
-				return { id: id(r.id, "no_switch"), minCallsBetweenSwitches: num(r.min_calls_between_switches, "no_switch.min_calls_between_switches", { integer: true, min: 0 }) };
+				return keepWhy({ id: id(r.id, "no_switch"), minCallsBetweenSwitches: num(r.min_calls_between_switches, "no_switch.min_calls_between_switches", { integer: true, min: 0 }) }, r.why);
 			})()
 		: null;
 
@@ -216,6 +226,7 @@ export function parsePolicy(text: string): Policy {
 		stepUp,
 		stepDown,
 		minGap,
+		why: whyById,
 	};
 }
 

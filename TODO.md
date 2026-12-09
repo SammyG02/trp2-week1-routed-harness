@@ -55,7 +55,7 @@ Owner: **U** = Samuel, **C** = Claude, **U+C** = together. Requirement/deliverab
 - [ ] **P4.3 (C)** Context integrity: no request rewriting outside sub-tasks (tested); switch losses in traces; compaction handled. (R5)
 - [ ] **P4.4 (C)** `/route`, receipt, `/route off`. (R7)
 - [x] **P4.5 (C)** *Done 9 Dec: `harbor_ext/routed_pi.py`; `plugin_loaded` + 12 decisions in `runs/smoke/routed-2/` (NOTES.md 9 Dec).* RoutedPi Harbor adapter; `plugin_loaded` in a Harbor trace. (R9)
-- [ ] **P4.6 (C)** `scripts/install.sh` + `scripts/run.sh <A|B|Best> <ids-file>`. (F1)
+- [x] **P4.6 (C)** *Done 9 Dec: both scripts; run.sh tested on one task (`runs/tuning/Best/`, NOTES.md 9 Dec).* `scripts/install.sh` + `scripts/run.sh <A|B|Best> <ids-file>`. (F1)
 - [ ] **P4.7 (C)** Engine 1 vs engine 2 on tuning tasks → name Best (evidence in NOTES.md, not RESULTS.md).
 - [ ] **P4.8 (C)** `make_results.py` + `attach_outcomes.py`; dry run 2 tasks × A/B/Best. Must: add plugin-side usage Harbor does not count (judge calls, sub-tasks — research note §3.3); take the physical model per call from Pi's session files; count rate-limit re-runs as infrastructure, never as task results; report "$ paid" and a labelled list-price estimate.
 - [ ] **P4.9 (U+C)** Walkthrough: engine 2, sub-tasks, /route, receipt, off switch.

@@ -1,0 +1,26 @@
+epoch,container,mem_usage,cpu,cgroup_memory_peak_bytes
+1796821544.518704845,spulec__freezegun-582__ufpetxs__env-main-1,1.301MiB / 8GiB,13.27%,4890624
+1796821546.740356460,spulec__freezegun-582__ufpetxs__env-main-1,5.23MiB / 8GiB,93.42%,37429248
+1796821549.023078169,spulec__freezegun-582__ufpetxs__env-main-1,26.43MiB / 8GiB,97.00%,140574720
+1796821551.322160594,spulec__freezegun-582__ufpetxs__env-main-1,45.9MiB / 8GiB,96.57%,221245440
+1796821553.549226637,spulec__freezegun-582__ufpetxs__env-main-1,50.69MiB / 8GiB,92.95%,413814784
+1796821555.767592041,spulec__freezegun-582__ufpetxs__env-main-1,166.4MiB / 8GiB,100.21%,473509888
+1796821558.102232431,spulec__freezegun-582__ufpetxs__env-main-1,178.1MiB / 8GiB,1.33%,485142528
+1796821560.388123758,spulec__freezegun-582__ufpetxs__env-main-1,215.6MiB / 8GiB,63.77%,527749120
+1796821562.602592521,spulec__freezegun-582__ufpetxs__env-main-1,216MiB / 8GiB,0.05%,528195584
+1796821564.832652273,spulec__freezegun-582__ufpetxs__env-main-1,216.3MiB / 8GiB,0.04%,531079168
+1796821567.034849917,spulec__freezegun-582__ufpetxs__env-main-1,205.7MiB / 8GiB,4.73%,531079168
+1796821569.231852973,spulec__freezegun-582__ufpetxs__env-main-1,206.3MiB / 8GiB,62.97%,644517888
+1796821571.493873853,spulec__freezegun-582__ufpetxs__env-main-1,207.6MiB / 8GiB,32.51%,983724032
+1796821573.692297587,spulec__freezegun-582__ufpetxs__env-main-1,207.8MiB / 8GiB,2.99%,983904256
+1796821575.885318743,spulec__freezegun-582__ufpetxs__env-main-1,208.5MiB / 8GiB,3.40%,984621056
+1796821578.083218896,spulec__freezegun-582__ufpetxs__env-main-1,208.6MiB / 8GiB,3.53%,985526272
+1796821580.276745774,spulec__freezegun-582__ufpetxs__env-main-1,160.9MiB / 8GiB,22.21%,985526272
+1796821582.475365983,spulec__freezegun-582__ufpetxs__env-main-1,162.2MiB / 8GiB,5.63%,985526272
+1796821584.676047047,spulec__freezegun-582__ufpetxs__env-main-1,162.6MiB / 8GiB,3.05%,985526272
+1796821586.881192013,spulec__freezegun-582__ufpetxs__env-main-1,126.2MiB / 8GiB,29.92%,985526272
+1796821589.122201136,spulec__freezegun-582__ufpetxs__env-main-1,122MiB / 8GiB,45.01%,985526272
+1796821591.323341863,spulec__freezegun-582__ufpetxs__env-main-1,121.7MiB / 8GiB,0.00%,985526272
+1796821593.529069231,spulec__freezegun-582__ufpetxs__env-main-1,121.7MiB / 8GiB,0.00%,985526272
+1796821595.733470673,spulec__freezegun-582__ufpetxs__env-main-1,121.6MiB / 8GiB,0.00%,985526272
+1796821597.931826077,spulec__freezegun-582__ufpetxs__env-main-1,121.7MiB / 8GiB,0.00%,985526272

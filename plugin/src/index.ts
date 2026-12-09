@@ -22,10 +22,12 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRulesEngine } from "./engines/rules.ts";
+import { listCostUsd } from "./cost.ts";
 import { buildFeatures } from "./features.ts";
+import { explainDecision, receiptText, taskReceipt } from "./receipt.ts";
 import { decide, loadPolicy, type Decision, type Policy } from "./policy.ts";
 import { signalValue } from "./signals.ts";
-import { SIGNAL_NAMES, type EngineAdvice, type ModelChoice, type SessionFeatures } from "./types.ts";
+import { SIGNAL_NAMES, type CallUsage, type EngineAdvice, type ModelChoice, type SessionFeatures } from "./types.ts";
 
 export const PLUGIN_VERSION = "0.2.0";
 export const PROVIDER = "copperline";
@@ -46,7 +48,7 @@ interface RouteRequest {
 interface RouteContext {
 	cwd?: string;
 	modelRegistry: { find(provider: string, id: string): PiModel | undefined };
-	sessionManager?: { getSessionId?(): string | undefined };
+	sessionManager?: { getSessionId?(): string | undefined; getEntries?(): readonly unknown[] };
 }
 interface CommandContext {
 	ui: { notify(text: string, level: "info" | "warning" | "error"): void };
@@ -60,6 +62,8 @@ export interface PiLike {
 		route(request: RouteRequest, ctx: RouteContext): Promise<{ model: PiModel; thinkingLevel: string; state?: unknown }>;
 	}): void;
 	registerCommand(name: string, def: { description?: string; handler(args: string, ctx: CommandContext): Promise<void> | void }): void;
+	/** Pi's event bus; used for `agent_settled` (the task is over and Pi is idle). */
+	on?(event: string, handler: (event: unknown, ctx: RouteContext & Partial<CommandContext>) => unknown): void;
 }
 
 // ---- trace ----
@@ -115,6 +119,10 @@ export default function copperline(pi: PiLike): void {
 	const engineNote = policy.engine.name === "rules" ? null : `policy asks for engine "${policy.engine.name}", not built yet: using "rules"`;
 	let enabled = process.env.COPPERLINE_OFF !== "1";
 	let last: Decision | null = null;
+	/** The latest decisions, newest last, for /route. */
+	const recent: { d: Decision; callIndex: number }[] = [];
+	/** Every call of the session so far as the provider reported it (from the latest request). */
+	let callsSoFar: CallUsage[] = [];
 	const loadedLogged = new Set<string>();
 
 	const lookup = (ctx: RouteContext, choice: ModelChoice): PiModel => {
@@ -177,6 +185,10 @@ export default function copperline(pi: PiLike): void {
 			}
 			const d = decide({ policy, prices, state: request.state, features, advice });
 			last = d;
+			recent.push({ d, callIndex: features.callIndex });
+			if (recent.length > 5) recent.shift();
+			callsSoFar = features.calls;
+			const prevCall = features.calls.length ? features.calls[features.calls.length - 1] : null;
 			const model = lookup(ctx, d.choice);
 			writeTrace(session, {
 				...base,
@@ -202,6 +214,8 @@ export default function copperline(pi: PiLike): void {
 					compacted: features.compactedSinceLastCall,
 				},
 				touchedPaths: features.touchedPaths.length,
+				// What the provider reported for the previous call, to check that call's estimate against.
+				previousCallUsage: prevCall ? { ...prevCall, listCostUsd: listCostUsd(prevCall, prices) } : null,
 			});
 			return { model, thinkingLevel: d.choice.effort, state: d.nextState };
 		},
@@ -217,8 +231,30 @@ export default function copperline(pi: PiLike): void {
 				return;
 			}
 			if (!enabled) ctx.ui.notify("Copperline routing is off. `/route on` turns it back on.", "info");
-			ctx.ui.notify(last ? receipt(last) : "No routing decision yet in this session.", "info");
+			if (!recent.length) {
+				ctx.ui.notify("No routing decision yet in this session.", "info");
+				return;
+			}
+			const latest = recent.slice(-3).map((r) => explainDecision(r.d, r.callIndex, policy));
+			ctx.ui.notify([`Latest routing decisions (policy ${policy.version}):`, ...latest, "", receiptText(taskReceipt(callsSoFar, prices, policy))].join("\n"), "info");
 		},
+	});
+
+	// The receipt at the end of each task: written to the trace and shown to the engineer.
+	pi.on?.("agent_settled", (_event, ctx) => {
+		try {
+			const entries = ctx.sessionManager?.getEntries?.() ?? [];
+			const messages = entries
+				.filter((e): e is { type: string; message: unknown } => typeof e === "object" && e !== null && (e as { type?: unknown }).type === "message")
+				.map((e) => e.message);
+			const calls = buildFeatures(messages, { windowCalls: policy.signalWindowCalls, workspaceRoot: ctx.cwd ?? null, nowMs: Date.now() }).calls;
+			if (!calls.length) return;
+			const r = taskReceipt(calls, prices, policy);
+			writeTrace(sessionOf(ctx), { type: "receipt", pluginVersion: PLUGIN_VERSION, policyVersion: policy.version, enabled, ...r });
+			ctx.ui?.notify(receiptText(r), "info");
+		} catch {
+			// A receipt that cannot be built must never stop Pi.
+		}
 	});
 }
 
