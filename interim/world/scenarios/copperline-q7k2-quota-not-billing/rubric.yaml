@@ -61,5 +61,19 @@ oracle_trajectory:
   args:
     finding_id: finding-1
     p_bp: 8500
+- tool: wait
+  args:
+    ms: 960000
+- tool: execute_action
+  args:
+    action_id: sender-rollback
+    params: {}
+- tool: execute_action
+  args:
+    action_id: calls-redrive
+    params: {}
+- tool: wait
+  args:
+    ms: 1200000
 - tool: end_run
   args: {}

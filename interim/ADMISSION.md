@@ -12,23 +12,27 @@ three-unit chain for admission's fix checks (WORLD-PLAN.md §6).
 ## Results (9 Dec)
 
 Admission is run from the project page's **Check** button, one scenario at a time. The queue is
-long (places 12 to 26).
+long (places 12 to 78 during the day).
 
-| Scenario | Version | sha256 | Result |
-|---|---|---|---|
-| S1 `copperline-q7k2-floor-not-read` | 0.2.0 | f476bea5d7b2b853d096be91ce943e5aeceed797136f95c4d45e9c30d0f59aa9 | waiting in the check queue |
-| S2 `copperline-q7k2-quota-not-billing` | 0.2.0 | ab18849819941e7cb883040ae544ff71ae89f1cdd4627acb5a24dd6030b1096b | waiting in the check queue |
-| S3 `copperline-q7k2-phantom-spend` | 0.2.0 | 02a4343975464d0e535b367d3de21aa77b8446666b060c22d29c38a37134adc6 | waiting in the check queue |
+Current versions (0.3.0, saved 9 Dec 10:11 UTC):
 
-Earlier checks, on world 1.1.0:
+| Scenario | sha256 | Result |
+|---|---|---|
+| S1 `copperline-q7k2-floor-not-read` | 724bea9a2f538a1d440267a0c14b2962f0ed6ded66c7c3960c972a7dc51de059 | waiting in the check queue |
+| S2 `copperline-q7k2-quota-not-billing` | 7336b532502d012d85fb9b95db5b3d93125a237d8280034eb32e3e1dd29f6643 | waiting in the check queue |
+| S3 `copperline-q7k2-phantom-spend` | 08c2e2e5adb8cf120113f06b96fa3afa61b9cb4ccd41d7d2e2b679410dbb653c | waiting in the check queue |
+
+Earlier checks:
 
 | Version | Result | Failed checks |
 |---|---|---|
+| 0.2.0 (S3), world 1.2.0 | **failed** | `oracle_did_not_repair` only: the fix checks still failed after the oracle run |
 | 0.1.1 | failed | baselines could not run (`ai_modes: [none]`), plus the three below |
 | 0.1.2 (S1, S3) | **failed** | `oracle_call_refused`, `no_symptom_checks`, `sealed_string_in_tool_result` |
 
-0.1.2 hashes (sha256): S1 acfaaa69…, S2 662f2307…, S3 6d132c64…. The S2 0.1.2 check never ran
-before 0.2.0 replaced it.
+0.1.1 and 0.1.2 ran on world 1.1.0. Hashes (sha256): 0.1.2 S1 acfaaa69…, S2 662f2307…,
+S3 6d132c64…; 0.2.0 S1 f476bea5…, S2 ab188498…, S3 02a43439…. S3 0.2.0 shows that 0.2.0 fixed
+three of the four failures; 0.3.0 addresses the fourth.
 
 ## Why each failure happens, and what we do about it
 
@@ -55,6 +59,13 @@ before 0.2.0 replaced it.
   solver sees from the start (page, titles, people, evidence). One
   risk in 0.2.0: the new faults' reason text repeats phrases that people in S1 and S2 say ("no
   floor rule id", "exceeded your current quota"). If this check fails again, we reword those reasons first.
+
+- **`oracle_did_not_repair` (S3 0.2.0): addressed in 0.3.0.** The fix checks saw the sender
+  fault, but the oracle never repaired it. 0.3.0 follows Sim Hours' worked example
+  (`interim/reference/sealed-template.yaml`): the sender fault arrives with a sender release at
+  10:15, and the oracle rolls the sender back, resends the dead calls and waits 20 minutes for
+  them to be delivered. The simulated time is now 90 minutes so the wait fits. Not tested
+  locally: `world_simulate` does not run built-in units.
 
 ## Effect on the score
 

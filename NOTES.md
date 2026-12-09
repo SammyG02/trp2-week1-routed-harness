@@ -8,7 +8,7 @@ stay out of graded documents. Numbers come from scripts and run files, not typed
   with Pi on Gemini (P1.3), and with Pi plus our request pacer.
 - Google's free tier allows 15 requests a minute. Pi ends a session on that 429 instead of waiting
   (KNOWN_GAPS G10). Our pacer keeps Pi at 12 a minute, and that run had no 429.
-- The Interim world (1.2.0) and three scenarios (0.2.0) are saved in Sim Hours as drafts (not
+- The Interim world (1.2.0) and three scenarios (0.3.0) are saved in Sim Hours as drafts (not
   submitted). Admission results are pending (interim/ADMISSION.md). Predictions are in PREDICTIONS.md.
 
 ## 2026-12-07 (Mon): setup decisions
@@ -164,3 +164,8 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
   Details: interim/WORLD-PLAN.md §6.
 - All three scenarios saved as 0.2.0 with no warnings; admission results are pending
   (interim/ADMISSION.md).
+
+## 2026-12-09 (10:11 UTC): scenarios 0.3.0 (for `oracle_did_not_repair`)
+- S3 0.2.0 failed only `oracle_did_not_repair`: 0.2.0 fixed the other three failures.
+- 0.3.0: the sender fault comes with a sender release; the oracle rolls the sender back, resends
+  the dead calls and waits. Pattern from Sim Hours' worked example. All three saved, no warnings.

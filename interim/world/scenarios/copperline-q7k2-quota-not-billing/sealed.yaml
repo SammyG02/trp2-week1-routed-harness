@@ -15,7 +15,7 @@ faults:
     every: 4
     reason: '429: You exceeded your current quota, please check your plan and billing details.'
   inject_at:
-    t_virtual_ms: 900000
+    after_beat: b-sender-release
 answer_key:
   root_causes:
   - component_id: pi-sessions
@@ -61,6 +61,10 @@ answer_key:
       source_id: call-queue
       max_age_min: 10
 oracle:
-  actions: []
+  actions:
+  - action_id: sender-rollback
+    params: {}
+  - action_id: calls-redrive
+    params: {}
 grader:
   version: 1.0.0

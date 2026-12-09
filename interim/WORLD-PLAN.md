@@ -2,7 +2,7 @@
 
 The world file is `interim/world/world.yaml`. It is saved in Sim Hours as a draft:
 `software/copperline-pi-routing-q7k2`, version 1.2.0 (9 Dec 2026, sha256:a6162f9a…). The three
-scenarios (0.2.0) are built on it. Versions 1.0.0 and 1.1.0 are still saved; what each version
+scenarios (0.3.0) are built on it. Versions 1.0.0 and 1.1.0 are still saved; what each version
 changed is in §5 and §6. The scenarios are described in [SCENARIOS.md](SCENARIOS.md).
 
 **Sources.** For the Sim Hours side: the published components' own source, read on 8 Dec with

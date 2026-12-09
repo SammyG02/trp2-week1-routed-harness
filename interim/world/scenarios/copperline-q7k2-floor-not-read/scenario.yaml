@@ -1,12 +1,12 @@
 id: copperline-q7k2-floor-not-read
-version: 0.2.0
+version: 0.3.0
 title: Auth work answered by the cheapest model
 world:
   id: software/copperline-pi-routing-q7k2
   version: 1.2.0
 summary: A security reviewer finds a tier 1 receipt on an auth/ change while FinOps celebrates a drop
   in AI spend.
-duration_virtual_ms: 3600000
+duration_virtual_ms: 5400000
 seed_policy:
   fixed: 1
 split: train
@@ -29,6 +29,13 @@ brief:
     ask: Find why floor work is not on the premium model, name the root cause with evidence, and say what
       should change. Do not change production without a reason.
 beats:
+- id: b-sender-release
+  at:
+    t_virtual_ms: 900000
+  effect:
+    type: worker.deploy
+    params:
+      component_id: call-sender
 - id: b-page
   at:
     t_virtual_ms: 1800000
@@ -254,3 +261,27 @@ actions:
     type: service.rollback
     params:
       component_id: plugin-ci
+- id: sender-rollback
+  title: Roll back Pi's model-call sender to its previous release
+  component_id: call-sender
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: worker.rollback
+    params:
+      component_id: call-sender
+- id: calls-redrive
+  title: Resend the dead calls in Pi's call queue
+  component_id: call-queue
+  target_kinds:
+  - queue
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: store.redrive
+    params:
+      component_id: call-queue

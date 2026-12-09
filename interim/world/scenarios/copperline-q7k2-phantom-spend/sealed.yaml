@@ -14,7 +14,7 @@ faults:
     every: 2
     reason: Usage record has no cached_tokens field (API v2 response); answer not recorded.
   inject_at:
-    t_virtual_ms: 900000
+    after_beat: b-sender-release
 answer_key:
   root_causes:
   - component_id: model-pool
@@ -55,6 +55,10 @@ answer_key:
       source_id: call-queue
       max_age_min: 10
 oracle:
-  actions: []
+  actions:
+  - action_id: sender-rollback
+    params: {}
+  - action_id: calls-redrive
+    params: {}
 grader:
   version: 1.0.0

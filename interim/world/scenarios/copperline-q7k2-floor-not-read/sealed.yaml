@@ -14,7 +14,7 @@ faults:
     every: 3
     reason: 'Security check: an auth/ answer from tier 1 lists no floor rule id; rejected.'
   inject_at:
-    t_virtual_ms: 900000
+    after_beat: b-sender-release
 answer_key:
   root_causes:
   - component_id: copperline-router
@@ -58,6 +58,10 @@ answer_key:
       source_id: call-queue
       max_age_min: 10
 oracle:
-  actions: []
+  actions:
+  - action_id: sender-rollback
+    params: {}
+  - action_id: calls-redrive
+    params: {}
 grader:
   version: 1.0.0
