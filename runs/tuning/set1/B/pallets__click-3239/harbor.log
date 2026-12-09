@@ -1,0 +1,109 @@
+Failed to download logs to /workspaces/trp2-week1-routed-harness/runs/tuning/set1/B/pallets__click-3239/jobs/smoke/pallets__click-3239__sHdQKGe/agent: Could not resolve container for compose service 'main' in project 'pallets__click-3239__shdqkge__env'.
+Traceback (most recent call last):
+  File "/usr/local/python/current/lib/python3.12/asyncio/tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/home/vscode/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker.py", line 1108, in start
+    await self._run_docker_compose_command(["build"])
+  File "/home/vscode/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker.py", line 801, in _run_docker_compose_command
+    result = await self._collect_buffered_output(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vscode/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker.py", line 831, in _collect_buffered_output
+    stdout_bytes, stderr_bytes = await process.communicate(input=stdin_data)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python/current/lib/python3.12/asyncio/subprocess.py", line 201, in communicate
+    stdin, stdout, stderr = await tasks.gather(stdin, stdout, stderr)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python/current/lib/python3.12/asyncio/subprocess.py", line 181, in _read_stream
+    output = await stream.read()
+             ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python/current/lib/python3.12/asyncio/streams.py", line 706, in read
+    block = await self.read(self._limit)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python/current/lib/python3.12/asyncio/streams.py", line 713, in read
+    await self._wait_for_data('read')
+  File "/usr/local/python/current/lib/python3.12/asyncio/streams.py", line 545, in _wait_for_data
+    await self._waiter
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/vscode/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 1901, in _start_agent_environment
+    await asyncio.wait_for(
+  File "/usr/local/python/current/lib/python3.12/asyncio/tasks.py", line 519, in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python/current/lib/python3.12/asyncio/timeouts.py", line 115, in __aexit__
+    raise TimeoutError from exc_val
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/vscode/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 614, in run
+    await self._prepare()
+  File "/home/vscode/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 657, in _prepare
+    await self._setup_agent_environment()
+  File "/home/vscode/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 1895, in _setup_agent_environment
+    await self._start_agent_environment()
+  File "/home/vscode/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 1908, in _start_agent_environment
+    raise EnvironmentStartTimeoutError(
+harbor.trial.errors.EnvironmentStartTimeoutError: Environment start timed out after 1800.0 seconds
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/vscode/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py", line 855, in _download_role_logs
+    await self.agent_environment.download_dir(
+  File "/home/vscode/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker.py", line 1352, in download_dir
+    await self._platform.download_dir(source_dir, target_dir)
+  File "/home/vscode/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker_unix.py", line 304, in download_dir
+    await self._download_via_engine_cp(f"{source_dir}/.", target_dir, service)
+  File "/home/vscode/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker_unix.py", line 251, in _download_via_engine_cp
+    container = await self._resolve_service_container(service)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vscode/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker_unix.py", line 230, in _resolve_service_container
+    raise RuntimeError(
+RuntimeError: Could not resolve container for compose service 'main' in project 'pallets__click-3239__shdqkge__env'.
+  1/1 Running trials... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:30:01 0:00:00
+swe-rebench/swe-rebench-leaderboard • pi • deepseek/deepseek-v4.1-flash
+┏━━━━━━━━┳━━━━━━━━━━━━┓
+┃ Trials ┃ Exceptions ┃
+┡━━━━━━━━╇━━━━━━━━━━━━┩
+│      0 │          1 │
+└────────┴────────────┘
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┓
+┃ Exception                    ┃ Count ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━┩
+│ EnvironmentStartTimeoutError │     1 │
+└──────────────────────────────┴───────┘
+
+Job Info
+Total runtime: 30m 1s
+Results written to 
+/workspaces/trp2-week1-routed-harness/runs/tuning/set1/B/pallets__click-3239/job
+s/smoke/result.json
+Inspect results by running `harbor view 
+/workspaces/trp2-week1-routed-harness/runs/tuning/set1/B/pallets__click-3239/job
+s`
+Share results by running `harbor upload 
+/workspaces/trp2-week1-routed-harness/runs/tuning/set1/B/pallets__click-3239/job
+s/smoke`
+
+Exception ignored in: <function BaseSubprocessTransport.__del__ at 0x7c22cc6ea520>
+Traceback (most recent call last):
+  File "/usr/local/python/current/lib/python3.12/asyncio/base_subprocess.py", line 126, in __del__
+    self.close()
+  File "/usr/local/python/current/lib/python3.12/asyncio/base_subprocess.py", line 104, in close
+    proto.pipe.close()
+  File "/usr/local/python/current/lib/python3.12/asyncio/unix_events.py", line 568, in close
+    self._close(None)
+  File "/usr/local/python/current/lib/python3.12/asyncio/unix_events.py", line 592, in _close
+    self._loop.call_soon(self._call_connection_lost, exc)
+  File "/usr/local/python/current/lib/python3.12/asyncio/base_events.py", line 799, in call_soon
+    self._check_closed()
+  File "/usr/local/python/current/lib/python3.12/asyncio/base_events.py", line 545, in _check_closed
+    raise RuntimeError('Event loop is closed')
+RuntimeError: Event loop is closed

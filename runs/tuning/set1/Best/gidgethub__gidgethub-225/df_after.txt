@@ -1,0 +1,46 @@
+Images space usage:
+
+REPOSITORY                                                 TAG       IMAGE ID       CREATED        SIZE      SHARED SIZE   UNIQUE SIZE   CONTAINERS
+swerebench/sweb.eval.x86_64.pallets_1776_click-3239        latest    e63b10ca62e0   6 months ago   4.46GB    3.007GB       1.452GB       0
+swerebench/sweb.eval.x86_64.gidgethub_1776_gidgethub-225   latest    d6457cf1ac31   7 months ago   4.68GB    3.007GB       1.677GB       0
+swerebench/sweb.eval.x86_64.spulec_1776_freezegun-582      latest    377e66a5ab96   7 months ago   4.98GB    3.007GB       1.976GB       0
+swerebench/sweb.eval.x86_64.macbre_1776_sql-metadata-553   latest    8cbbf233c089   7 months ago   4.53GB    3.007GB       1.526GB       0
+hello-world                                                latest    1e4c05b897a7   8 months ago   25.9kB    0B            25.87kB       0
+
+Containers space usage:
+
+CONTAINER ID   IMAGE     COMMAND   LOCAL VOLUMES   SIZE      CREATED   STATUS    NAMES
+
+Local Volumes space usage:
+
+VOLUME NAME   LINKS     SIZE
+
+Build cache usage: 2.703GB
+
+CACHE ID       CACHE TYPE     SIZE      CREATED             LAST USED           USAGE     SHARED
+zr41usxelc19   regular        30.2MB    41 hours ago        41 hours ago        1         true
+l26t0uq49426   regular        64.5MB    41 hours ago        41 hours ago        1         true
+v2hvda53f3fh   regular        160MB     41 hours ago        41 hours ago        1         true
+kx85c5cdcw8c   regular        592MB     41 hours ago        41 hours ago        1         true
+su5yjamemhrx   regular        384MB     41 hours ago        41 hours ago        1         true
+pe98hnjvatk3   regular        97.7MB    41 hours ago        41 hours ago        1         true
+4oh7x0cjrydd   regular        62.3MB    41 hours ago        41 hours ago        1         false
+e5z7vwntxt5t   regular        117B      41 hours ago        41 hours ago        1         true
+lv2zi6eozhf6   regular        8.29kB    41 hours ago        2 hours ago         36        false
+v2f7u52mgj4y   regular        343MB     About an hour ago   About an hour ago   1         true
+y80z6ynxhxwz   regular        62.3MB    About an hour ago   About an hour ago   1         false
+wdzhl5g017fd   regular        144B      About an hour ago   About an hour ago   1         true
+pgyslhakcjub   regular        203MB     About an hour ago   About an hour ago   1         true
+v15s6ozl2t6d   regular        522B      About an hour ago   About an hour ago   1         true
+6iks9jvyhrj9   regular        390MB     45 minutes ago      45 minutes ago      1         true
+dr56n3zlvlbq   regular        62.3MB    38 minutes ago      38 minutes ago      1         false
+led5j5j8ge7b   regular        144B      45 minutes ago      38 minutes ago      1         true
+z9yzzkrk82z9   regular        8.29kB    About an hour ago   35 minutes ago      4         false
+vzeeviynmt4q   source.local   8.19kB    41 hours ago        34 minutes ago      39        false
+y5f9v5sad51r   source.local   4.1kB     41 hours ago        34 minutes ago      39        false
+i5isj9myf48j   regular        191MB     About an hour ago   9 minutes ago       2         true
+j0q78p0ukkno   regular        62.3MB    9 minutes ago       9 minutes ago       1         false
+p96cgzxn1qv8   regular        8.29kB    9 minutes ago       9 minutes ago       2         false
+fjtyrioegjj2   source.local   4.1kB     45 minutes ago      4 minutes ago       8         false
+cg6sl5uynx34   source.local   8.19kB    45 minutes ago      4 minutes ago       8         false
+oykvkgjucc8h   regular        8.29kB    38 minutes ago      4 minutes ago       4         false

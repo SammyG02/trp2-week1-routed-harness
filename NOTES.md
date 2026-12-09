@@ -271,3 +271,16 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
   switches, $0.0035 (receipt estimate pinned to Hydrogen $0.0997); jev engine `runs/tuning/p0.5.0-jev/`
   **reward 1**, 28 calls, 3 switches (UP-NO-PROGRESS, DOWN-CALM-AND-PAYS, UP-FAILING-TESTS), $0.1131
   (estimate pinned $0.1768), engine calls $0.00084. One task, one run each.
+
+## 2026-12-09: Tuning set 1 (`tuning/tasks-1.txt`, policy v0.6.0, rules engine; A not run, to save money)
+| Task | B (DeepSeek) | Best | Best's receipt: estimate pinned to Hydrogen |
+|---|---|---|---|
+| macbre__sql-metadata-553 | pass, 51 calls, $0.016 | pass, 44 calls (36 Hydrogen), $0.314, 3 switches | $0.395 |
+| pallets__click-3239 | infra: EnvironmentStartTimeoutError (no call made; rerun) | pass, 37 calls (25 Hydrogen), $0.234 | $0.346 |
+| gidgethub__gidgethub-225 | pass, 23 calls, $0.016 | pass, 37 calls (13 Hydrogen), $0.164 | $0.327 |
+- Image pulls before timing: 516, 600, 631 s (`runs/tuning/set1-pulls.txt`).
+- Best passes 3 of 3 but costs 10-20x B; B passes 2 of 2. Where Best's money went: UP-NO-PROGRESS (6 calls with no
+  file changed) fires during normal exploration. B's first edit came at call 38 (sql-metadata) and 15 (gidgethub),
+  so 6 calls is too few. In click, the rules engine's first-call advice ("task text mentions a hard kind of work",
+  confidence 0.6 = the bar) started the task on Hydrogen.
+- OpenRouter spend so far: $1.27 of $10.
