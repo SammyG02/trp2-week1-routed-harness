@@ -242,3 +242,7 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
 - With both tiers through OpenRouter the same step down works: `experiments/midrun/route-2-step-down/`
   (5 calls, solved, $0.0054). OpenRouter's Flash Lite price = Google's (0.30 / 2.50 / 0.03, 13:18 UTC).
 - Samuel's decision: tier 1 through OpenRouter (policy v0.4.0). No free-tier daily cap now; every call paid.
+- v0.4.0 Best on freezegun-582 (`runs/tuning/p0.4.0/Best/`): reward 0, 6 calls all on Flash Lite, $0.0102
+  (receipt estimate pinned to Hydrogen $0.0466). Flash Lite found the bug in upstream code it downloaded,
+  wrote "Let's verify this fix." and ended its turn with no tool call, so Pi ended the task. Same early-stop
+  pattern as gpt-oss, other model. (Flash Lite pinned on Google's API solved this task on 9 Dec: one sample each.)
