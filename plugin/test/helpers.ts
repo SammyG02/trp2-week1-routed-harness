@@ -7,7 +7,10 @@ import type { ModelPrice } from "../src/cost.ts";
 import type { EngineAdvice, Evidence, RouterState, SessionFeatures, SignalName } from "../src/types.ts";
 
 const root = (p: string) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
-export const real = loadPolicy(root("policy/copperline.policy.yaml"), root("policy/prices.yaml"));
+/** Rule-logic tests run on a fixed three-tier policy (test/fixtures/policy-3tier.yaml, policy v0.2.0). */
+export const real = loadPolicy(fileURLToPath(new URL("./fixtures/policy-3tier.yaml", import.meta.url)), root("policy/prices.yaml"));
+/** The live policy file, as the plugin loads it. */
+export const live = loadPolicy(root("policy/copperline.policy.yaml"), root("policy/prices.yaml"));
 export const policyPath = root("policy/copperline.policy.yaml");
 export const pricesPath = root("policy/prices.yaml");
 

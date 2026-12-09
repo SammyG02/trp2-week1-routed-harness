@@ -11,7 +11,7 @@ import copperline, { receipt, splitModel, type PiLike } from "../src/index.ts";
 import { buildFeatures } from "../src/features.ts";
 import { explainDecision, pinnedEstimateUsd, taskReceipt, receiptText } from "../src/receipt.ts";
 import { priceOf } from "../src/cost.ts";
-import { assertPlainJson, real } from "./helpers.ts";
+import { assertPlainJson, live as real } from "./helpers.ts";
 
 type Route = Parameters<PiLike["registerVirtualModel"]>[0]["route"];
 
@@ -76,7 +76,8 @@ test("X2 a session that names auth/ goes to the floor tier, whatever the start t
 		{ role: "toolResult", toolCallId: "c1", toolName: "read", content: [{ type: "text", text: "..." }], isError: false, timestamp: 2_001 },
 	];
 	const r = await p.route({ reason: "continuation", messages: msgs, state: undefined });
-	assert.deepEqual(r.model, tier(3));
+	const floor = real.policy.floors.find((f) => f.id === "FLOOR-PAYMENTS-AUTH")!;
+	assert.deepEqual(r.model, tier(floor.minTier));
 	assert.ok(p.trace().at(-1).rulesFired.includes("FLOOR-PAYMENTS-AUTH"));
 });
 
@@ -186,16 +187,16 @@ test("R3 plain words use the policy's why for its own rules and say when a switc
 	const est = { cacheWarm: true, coldReason: null, stayUsd: 0.001, switchUsd: 0.03, stayWarmPerCallUsd: 0.001, switchWarmPerCallUsd: 0.004, paybackCalls: "never" as const };
 	const text = explainDecision(
 		{
-			policyVersion: "0.2.0", engine: "rules", advice: null, fromTier: 2, tier: 3, choice: real.policy.tiers[2], switched: true,
-			rulesFired: ["FLOOR-PAYMENTS-AUTH"], considered: { tier: 3, choice: real.policy.tiers[2], estimate: est }, costSoFarUsd: 0.002, floorTier: 3,
-			nextState: { tier: 3, calmCalls: 0, callsSinceSwitch: 0, floorTier: 3, floorIds: ["FLOOR-PAYMENTS-AUTH"], costSoFarUsd: 0.002, costCountedThrough: 1, stepUpAt: -1 },
+			policyVersion: "0.3.0", engine: "rules", advice: null, fromTier: 1, tier: 2, choice: real.policy.tiers[1], switched: true,
+			rulesFired: ["FLOOR-PAYMENTS-AUTH"], considered: { tier: 2, choice: real.policy.tiers[1], estimate: est }, costSoFarUsd: 0.002, floorTier: 2,
+			nextState: { tier: 2, calmCalls: 0, callsSinceSwitch: 0, floorTier: 2, floorIds: ["FLOOR-PAYMENTS-AUTH"], costSoFarUsd: 0.002, costCountedThrough: 1, stepUpAt: -1 },
 		},
 		3,
 		real.policy,
 	);
-	assert.match(text, /Call 3: stepped UP from tier 2 to 3/);
+	assert.match(text, /Call 3: stepped UP from tier 1 to 2/);
 	assert.match(text, /FLOOR-PAYMENTS-AUTH: Mistakes in payments or login code/);
-	assert.match(text, /\$0\.0010 if it stays, \$0\.0300 on tier 3 \(cache warm\); never pays back/);
+	assert.match(text, /\$0\.0010 if it stays, \$0\.0300 on tier 2 \(cache warm\); never pays back/);
 });
 
 test("R4 the trace records the previous call's reported usage, and agent_settled writes the receipt", async () => {

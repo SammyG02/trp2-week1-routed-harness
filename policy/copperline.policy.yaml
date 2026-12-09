@@ -29,19 +29,19 @@
 #   STATE-INVALID-RESET            the saved router state was unreadable: started over
 # These ids are reserved: a rule below may not use them.
 
-version: "0.2.0"   # 0.2.0 (8 Dec): tiers 2 and 3 through OpenRouter; 0.1.0 had them on Groq and Google (commit f0e0c1c)
+version: "0.3.0"   # 0.3.0 (9 Dec): two tiers, gpt-oss-120b removed (it failed freezegun-582 in 3 of 3 sessions, NOTES.md 9 Dec);
+                   # 0.2.0 (8 Dec): tiers 2 and 3 through OpenRouter; 0.1.0 had them on Groq and Google (commit f0e0c1c)
 
 # Which models may be used, from cheapest (tier 1) to strongest (tier 3).
-# Pool chosen 8 Dec (P1.8): tier 1 on Google's free tier (paced to 12 requests a minute), tiers 2 and 3
-# paid through OpenRouter. Two providers; tier 3 costs 5x tier 1 per input token.
+# Pool chosen 8 Dec (P1.8), narrowed 9 Dec: tier 1 on Google's free tier (paced to 12 requests a minute),
+# tier 2 paid through OpenRouter. Two providers; tier 2 costs 5x tier 1 per input token, 3x per output token.
 # Prices and cache behaviour of each model are in policy/prices.yaml.
 tiers:
   1: { model: google/gemini-3.5-flash-lite, effort: low }
-  2: { model: openrouter/openai/gpt-oss-120b, effort: medium }
-  3: { model: openrouter/google/gemini-4-hydrogen, effort: medium }
+  2: { model: openrouter/google/gemini-4-hydrogen, effort: medium }
 
 # Tier used for the first call of a task (unless confident engine advice or a floor says otherwise).
-start_tier: 2
+start_tier: 1
 
 # Budget per task, in US dollars at list prices. Once a task has spent this much, the router stops
 # stepping up (floors still apply).
@@ -68,7 +68,7 @@ engine:
 floors:
   - id: FLOOR-PAYMENTS-AUTH
     paths: ["payments/**", "**/payments/**", "auth/**", "**/auth/**"]
-    min_tier: 3
+    min_tier: 2
     why: "Mistakes in payments or login code are the most expensive mistakes Copperline can make."
 
 # Signs of trouble. If any fires, the next call goes up one tier. Only trouble that happened after the

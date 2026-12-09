@@ -226,3 +226,10 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
 - run.sh test, Best on freezegun-582 (`runs/tuning/Best/`): reward 0, 4 calls all on gpt-oss, $0.0061; the
   receipt estimates $0.0560 pinned to Hydrogen. gpt-oss said the code was missing and answered with a patch
   for the user instead of editing. gpt-oss has now failed this task in 3 of 3 sessions, 2 different ways.
+
+## 2026-12-09: Policy v0.3.0, two tiers (Samuel's decision)
+- gpt-oss-120b removed. Pool: tier 1 Flash Lite (Google free tier, paced; config B), tier 2 Hydrogen
+  (OpenRouter; config A). Best starts on tier 1; FLOOR-PAYMENTS-AUTH now means tier 2. Rule-logic tests
+  run on a fixed copy of v0.2.0 (`plugin/test/fixtures/`); a new test checks the live file (every tier
+  priced, floors reachable, >= 3x price gap in and out, >= 2 providers).
+- Open: Flash Lite's free tier allows 500 requests a day; B and Best together on 10 tasks may need more.

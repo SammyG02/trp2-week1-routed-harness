@@ -16,20 +16,23 @@ A Pi plugin that decides, before each LLM call and for each sub-task, which mode
 ## Install
 *TBD* — one command (`scripts/install.sh`).
 
-## Run a configuration
-*TBD* — one command: `scripts/run.sh <A|B|Best> <file-with-task-ids>`.
+## Install and run
+- Install the router into Pi 1.8.0: `scripts/install.sh` (Pi then offers the model `copperline/auto`).
+- Run a configuration through Harbor (Docker): `scripts/run.sh <A|B|Best> <file-with-task-ids> [out-root]`.
+  A = Pi pinned to the policy's top tier, B = pinned to tier 1, Best = Pi with the router.
+  Harbor's agent adapters: `harbor_ext/bundled_pi.py` (A, B) and `harbor_ext/routed_pi.py` (Best).
 
 ## Model pool
-Chosen 8 Dec (P1.8). Two providers. Tier 3 costs 5× tier 1 per input token. Set in
+Chosen 8 Dec (P1.8); gpt-oss-120b removed 9 Dec (policy v0.3.0) after it failed the same task in 3 of 3
+sessions (NOTES.md 9 Dec). Two providers. Tier 2 costs 5× tier 1 per input token, 3× per output token. Set in
 `policy/copperline.policy.yaml`; prices in `policy/prices.yaml` (OpenRouter's and Google's own price lists, 8 Dec).
 
 | Tier | Model | Through | $ per 1M tokens (in / out / cached in) | Paid? |
 |---|---|---|---|---|
 | 1 | gemini-3.5-flash-lite | Google, free tier, paced to 12 requests a minute | 0.30 / 2.50 / 0.03 | free (500 requests a day) |
-| 2 | gpt-oss-120b | OpenRouter | 0.09 / 0.36 / none listed | paid |
-| 3 | gemini-4-hydrogen | OpenRouter | 1.50 / 7.50 / 0.075 | paid |
+| 2 | gemini-4-hydrogen | OpenRouter | 1.50 / 7.50 / 0.075 | paid |
 
-The paid tiers draw on a $10 OpenRouter balance with a $5-a-day key limit. A, B and Best all use this same
+Config A runs tier 2 on every call, config B tier 1. Best starts each task on tier 1. Tier 2 draws on a $10 OpenRouter balance with a $5-a-day key limit. A, B and Best all use this same
 pool and the same pacing, so their results compare fairly.
 
 ## Development environment

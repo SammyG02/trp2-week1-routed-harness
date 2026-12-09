@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { BUILT_IN_RULES, decide, floorFor, NEVER_SWITCHED, parsePolicy, parsePrices } from "../src/policy.ts";
 import { createRulesEngine } from "../src/engines/rules.ts";
 import { listCostUsd } from "../src/cost.ts";
-import { advice, assertPlainJson, evidence, features, real, run, Sim, state, times } from "./helpers.ts";
+import { advice, assertPlainJson, evidence, features, live, real, run, Sim, state, times } from "./helpers.ts";
 
 const { policy, prices } = real;
 // The pool of 7 Dec (gpt-oss-120b on Groq, Hydrogen on Google), kept as a fixed price setup for the
@@ -15,10 +15,22 @@ const pool7Dec = {
 };
 const failures = (n: number, from = 0) => features({ evidence: evidence({ failed_commands: [times(n, from)] }), latestAt: from + n });
 
-test("the real policy and prices files load and agree", () => {
+test("the test fixture (policy v0.2.0, three tiers) loads and agrees with the prices", () => {
 	assert.equal(policy.tiers.length, 3);
 	for (const t of policy.tiers) assert.ok(Object.hasOwn(prices, t.model), t.model);
 	assert.equal(policy.startTier, 2);
+});
+
+test("the live policy file: every tier priced, floors reachable, the brief's pool rule (priciest >= 3x cheapest)", () => {
+	const p = live.policy;
+	for (const t of p.tiers) assert.ok(Object.hasOwn(live.prices, t.model), t.model);
+	assert.ok(p.startTier >= 1 && p.startTier <= p.tiers.length);
+	for (const f of p.floors) assert.ok(f.minTier <= p.tiers.length, f.id);
+	const pr = p.tiers.map((t) => live.prices[t.model]);
+	const ratio = (k: "input" | "output") => Math.max(...pr.map((x) => x[k])) / Math.min(...pr.map((x) => x[k]));
+	assert.ok(ratio("input") >= 3 && ratio("output") >= 3, `in ${ratio("input")}, out ${ratio("output")}`);
+	const providers = new Set(p.tiers.map((t) => t.model.split("/")[0]));
+	assert.ok(providers.size >= 2, [...providers].join(", "));
 });
 
 test("floors hold against ANY engine advice and any state (payments/ touched -> tier 3)", () => {
