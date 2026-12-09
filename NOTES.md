@@ -284,3 +284,13 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
   so 6 calls is too few. In click, the rules engine's first-call advice ("task text mentions a hard kind of work",
   confidence 0.6 = the bar) started the task on Hydrogen.
 - OpenRouter spend so far: $1.27 of $10.
+
+## 2026-12-09: Tuning set 1 again, policy v0.7.0 (rules engine)
+| Task | B (DeepSeek) | Best v0.6.0 | Best v0.7.0 | Best v0.7.0 receipt: estimate pinned to Hydrogen |
+|---|---|---|---|---|
+| sql-metadata-553 | pass $0.016 | pass $0.314 | pass $0.088 (9 of 44 calls on Hydrogen) | $0.401 |
+| click-3239 | pass $0.027 (rerun, `runs/tuning/set1-rerun/`) | pass $0.234 | pass $0.277 (21 of 51; 6 switches) | $0.494 |
+| gidgethub-225 | pass $0.016 | pass $0.164 | pass $0.068 (8 of 25) | $0.165 |
+- v0.7.0 cut Best's cost on 2 of 3 tasks. Still 3-10x B, which passes all 3. What moves Best up now:
+  UP-FAILED-COMMANDS (2 failed commands) at calls 4, 17, 18; in click, up and down 3 times each.
+- Spend so far $1.73 of $10. Evidence: `runs/tuning/set1-p0.7.0/`.

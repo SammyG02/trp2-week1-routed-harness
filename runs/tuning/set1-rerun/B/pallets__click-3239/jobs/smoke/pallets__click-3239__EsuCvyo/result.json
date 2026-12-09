@@ -1,0 +1,146 @@
+{
+    "schema_version": 1,
+    "id": "c8bbf8e6-5fd4-425d-86ca-b91fc9ffcf19",
+    "task_name": "swe-rebench/pallets__click-3239",
+    "trial_name": "pallets__click-3239__EsuCvyo",
+    "trial_uri": "file:///workspaces/trp2-week1-routed-harness/runs/tuning/set1-rerun/B/pallets__click-3239/jobs/smoke/pallets__click-3239__EsuCvyo",
+    "task_id": {
+        "org": "swe-rebench",
+        "name": "pallets__click-3239",
+        "ref": "sha256:8fbcad7e49812282f070a392067cc4049f68e85f86b2335aabe9566ed0c24828"
+    },
+    "source": "swe-rebench/swe-rebench-leaderboard",
+    "task_checksum": "98384beeb085c4fbee2c20678fa2c45c0a506cdde284a4ae8ee0259ac5d32456",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": null,
+            "git_url": null,
+            "git_commit_id": null,
+            "name": "swe-rebench/pallets__click-3239",
+            "ref": "sha256:8fbcad7e49812282f070a392067cc4049f68e85f86b2335aabe9566ed0c24828",
+            "overwrite": false,
+            "download_dir": null,
+            "source": "swe-rebench/swe-rebench-leaderboard"
+        },
+        "trial_name": "pallets__click-3239__EsuCvyo",
+        "trials_dir": "/workspaces/trp2-week1-routed-harness/runs/tuning/set1-rerun/B/pallets__click-3239/jobs/smoke",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "harbor_ext.bundled_pi:BundledPi",
+            "import_path": null,
+            "model_name": "openrouter/deepseek/deepseek-v4.1-flash",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "1.8.0",
+                "max_turns": 80,
+                "pace_rpm": 12,
+                "pi_bundle": "/workspaces/trp2-week1-routed-harness/vendor/pi-bundle-1.8.0-node22.23.5-linux-x64.tar.gz"
+            },
+            "env": {
+                "OPENROUTER_API_KEY": "${OPENROUTER_API_KEY}",
+                "GEMINI_API_KEY": "${GEMINI_API_KEY}"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "418afa8f-4ac8-4b4b-ac6e-720f509c4f8c",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "pi",
+        "version": "1.8.0",
+        "model_info": {
+            "name": "deepseek/deepseek-v4.1-flash",
+            "provider": "openrouter"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 1736999,
+        "n_cache_tokens": 1620224,
+        "n_output_tokens": 16920,
+        "cost_usd": 0.027333672,
+        "model_usage": {
+            "openrouter/deepseek/deepseek-v4.1-flash": {
+                "n_input_tokens": 1736999,
+                "n_cache_tokens": 1620224,
+                "n_output_tokens": 16920,
+                "cost_usd": 0.027333672000000007
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-09T20:01:36.441866Z",
+    "finished_at": "2026-12-09T20:10:38.749228Z",
+    "environment_setup": {
+        "started_at": "2026-12-09T20:01:36.488068Z",
+        "finished_at": "2026-12-09T20:01:41.029401Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-09T20:01:41.029476Z",
+        "finished_at": "2026-12-09T20:01:51.518102Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-09T20:01:51.518484Z",
+        "finished_at": "2026-12-09T20:10:20.428819Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-09T20:10:21.501878Z",
+        "finished_at": "2026-12-09T20:10:24.908855Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}
