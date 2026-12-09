@@ -20,7 +20,7 @@ Current versions (0.3.0, saved 9 Dec 10:11 UTC):
 |---|---|---|
 | S1 `copperline-q7k2-floor-not-read` | 724bea9a2f538a1d440267a0c14b2962f0ed6ded66c7c3960c972a7dc51de059 | waiting in the check queue |
 | S2 `copperline-q7k2-quota-not-billing` | 7336b532502d012d85fb9b95db5b3d93125a237d8280034eb32e3e1dd29f6643 | waiting in the check queue |
-| S3 `copperline-q7k2-phantom-spend` | 08c2e2e5adb8cf120113f06b96fa3afa61b9cb4ccd41d7d2e2b679410dbb653c | waiting in the check queue |
+| S3 `copperline-q7k2-phantom-spend` | 08c2e2e5adb8cf120113f06b96fa3afa61b9cb4ccd41d7d2e2b679410dbb653c | **admitted** 9 Dec 13:01 UTC (all six checks passed; report 01a25ae5-5c00-70d7-9683-5804945b97bb) |
 
 Earlier checks:
 
@@ -60,7 +60,7 @@ three of the four failures; 0.3.0 addresses the fourth.
   risk in 0.2.0: the new faults' reason text repeats phrases that people in S1 and S2 say ("no
   floor rule id", "exceeded your current quota"). If this check fails again, we reword those reasons first.
 
-- **`oracle_did_not_repair` (S3 0.2.0): addressed in 0.3.0.** The fix checks saw the sender
+- **`oracle_did_not_repair` (S3 0.2.0): fixed in 0.3.0 (S3 0.3.0 admitted 9 Dec 13:01 UTC).** The fix checks saw the sender
   fault, but the oracle never repaired it. 0.3.0 follows Sim Hours' worked example
   (`interim/reference/sealed-template.yaml`): the sender fault arrives with a sender release at
   10:15, and the oracle rolls the sender back, resends the dead calls and waits 20 minutes for
