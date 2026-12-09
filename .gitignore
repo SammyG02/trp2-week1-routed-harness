@@ -13,7 +13,7 @@ __pycache__/
 *.pyc
 
 # Harbor's raw job folders (we copy the graded ones into runs/ deliberately)
-jobs/
+/jobs/
 
 # OS / editor noise
 .DS_Store

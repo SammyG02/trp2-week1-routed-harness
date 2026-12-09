@@ -1,0 +1,129 @@
+{
+    "schema_version": 1,
+    "id": "44a24e91-a05d-4013-81f0-ad52abb459f3",
+    "task_name": "swe-rebench/spulec__freezegun-582",
+    "trial_name": "spulec__freezegun-582__BjmAQrH",
+    "trial_uri": "file:///workspaces/trp2-week1-routed-harness/runs/smoke/pi-openrouter-free-3/jobs/smoke/spulec__freezegun-582__BjmAQrH",
+    "task_id": {
+        "org": "swe-rebench",
+        "name": "spulec__freezegun-582",
+        "ref": "sha256:ee622fb7b1cf723b43a00ac525512ae9ab194d8181a8b8b60678786b0df96c93"
+    },
+    "source": "swe-rebench/swe-rebench-leaderboard",
+    "task_checksum": "c759d743f5792d4e640441ac37c1080b987f9c2d85df945fed03d502b267c03f",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": null,
+            "git_url": null,
+            "git_commit_id": null,
+            "name": "swe-rebench/spulec__freezegun-582",
+            "ref": "sha256:ee622fb7b1cf723b43a00ac525512ae9ab194d8181a8b8b60678786b0df96c93",
+            "overwrite": false,
+            "download_dir": null,
+            "source": "swe-rebench/swe-rebench-leaderboard"
+        },
+        "trial_name": "spulec__freezegun-582__BjmAQrH",
+        "trials_dir": "/workspaces/trp2-week1-routed-harness/runs/smoke/pi-openrouter-free-3/jobs/smoke",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": 3.0,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "harbor_ext.paced_pi:PacedPi",
+            "import_path": null,
+            "model_name": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "1.8.0",
+                "max_turns": 80,
+                "pace_rpm": 12
+            },
+            "env": {
+                "OPENROUTER_API_KEY": "${OPENROUTER_API_KEY}"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "9d19c3b9-5d79-4891-a4d3-f6c3e3ea795a",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "pi",
+        "version": "1.8.0",
+        "model_info": {
+            "name": "nvidia/nemotron-3-ultra-550b-a55b:free",
+            "provider": "openrouter"
+        }
+    },
+    "agent_result": null,
+    "verifier_result": null,
+    "verifier_environment_mode": "shared",
+    "exception_info": {
+        "exception_type": "NonZeroAgentExitCodeError",
+        "exception_message": "Command failed (exit 1): set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR=\"$HOME/.nvm\" && \\. \"$NVM_DIR/nvm.sh\" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 && pi --version\nstdout:   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current\n                                 Dload  Upload   Total   Spent    Left  Speed\n\r  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0\r  0 16631    0     0    0     0      0      0 --:--:--  0:00:01 --:--:--     0\r100 16631  100 16631    0     0  11561      0  0:00:01  0:00:01 --:--:-- 11565\n=> Downloading nvm from git to '/root/.nvm'\n\r=> Cloning into '/root/.nvm'...\nerror: RPC failed; curl 92 HTTP/2 stream 5 was not closed cleanly: CANCEL (err 8)\nerror: 16408 bytes of body are still expected\nfetch-pack: unexpected disconnect while reading sideband packet\nfatal: early EOF\nfatal: fetch-pack: invalid index-pack output\nFailed to clone nvm repo. Please report this!\nError: NVM failed to load\n\nstderr: None",
+        "exception_traceback": "Traceback (most recent call last):\n  File \"/home/vscode/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py\", line 614, in run\n    await self._prepare()\n  File \"/home/vscode/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py\", line 664, in _prepare\n    await self._setup_agent()\n  File \"/home/vscode/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/trial/trial.py\", line 1931, in _setup_agent\n    await asyncio.wait_for(\n  File \"/usr/local/python/current/lib/python3.12/asyncio/tasks.py\", line 520, in wait_for\n    return await fut\n           ^^^^^^^^^\n  File \"/home/vscode/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/installed/base.py\", line 1196, in setup\n    await self.install(environment)\n  File \"/home/vscode/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/installed/pi.py\", line 273, in install\n    await self.exec_as_agent(\n  File \"/home/vscode/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/installed/base.py\", line 1126, in exec_as_agent\n    return await self._exec(\n           ^^^^^^^^^^^^^^^^^\n  File \"/home/vscode/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/agents/installed/base.py\", line 1093, in _exec\n    raise self._classify_exec_error(command, result)\nharbor.agents.installed.base.NonZeroAgentExitCodeError: Command failed (exit 1): set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR=\"$HOME/.nvm\" && \\. \"$NVM_DIR/nvm.sh\" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 && pi --version\nstdout:   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current\n                                 Dload  Upload   Total   Spent    Left  Speed\n\r  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0\r  0 16631    0     0    0     0      0      0 --:--:--  0:00:01 --:--:--     0\r100 16631  100 16631    0     0  11561      0  0:00:01  0:00:01 --:--:-- 11565\n=> Downloading nvm from git to '/root/.nvm'\n\r=> Cloning into '/root/.nvm'...\nerror: RPC failed; curl 92 HTTP/2 stream 5 was not closed cleanly: CANCEL (err 8)\nerror: 16408 bytes of body are still expected\nfetch-pack: unexpected disconnect while reading sideband packet\nfatal: early EOF\nfatal: fetch-pack: invalid index-pack output\nFailed to clone nvm repo. Please report this!\nError: NVM failed to load\n\nstderr: None\n",
+        "occurred_at": "2026-12-08T18:54:39.329959Z",
+        "policy": {
+            "should_retry": false,
+            "should_grade": true,
+            "has_valid_reward": true
+        }
+    },
+    "started_at": "2026-12-08T18:49:44.090519Z",
+    "finished_at": "2026-12-08T18:54:50.206628Z",
+    "environment_setup": {
+        "started_at": "2026-12-08T18:49:44.112989Z",
+        "finished_at": "2026-12-08T18:49:47.038275Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-08T18:49:47.038382Z",
+        "finished_at": "2026-12-08T18:54:39.325673Z"
+    },
+    "agent_execution": null,
+    "verifier": null,
+    "step_results": null,
+    "reward_valid": false
+}
