@@ -400,12 +400,14 @@ test("NEVER_SWITCHED stays a plain number in JSON", () => {
 });
 
 
-test("rules engine: trouble -> top tier; hard task -> top; calm -> cheapest; odd input -> no crash", async () => {
+test("rules engine: trouble -> top tier; first call -> no strong advice, whatever the task text; calm -> cheapest; odd input -> no crash", async () => {
 	const e = createRulesEngine(3);
 	assert.equal((await e.advise(features({ evidence: evidence({ failed_commands: [times(2)], failing_test_runs: [times(1)] }) }))).tier, 3);
 	assert.equal((await e.advise(features({ evidence: evidence({ same_file_edits: [times(1), times(4)] }) }))).tier, 3);
-	assert.equal((await e.advise(features({ callIndex: 0, taskText: "Fix the race condition in the worker pool" }))).tier, 3);
-	assert.equal((await e.advise(features({ callIndex: 0 }))).tier, 2);
+	const hard = await e.advise(features({ callIndex: 0, taskText: "Fix the race condition in the worker pool" }));
+	const plain = await e.advise(features({ callIndex: 0 }));
+	assert.deepEqual(hard, plain, "the task text does not change the advice (v0.7.0)");
+	assert.ok(plain.confidence < real.policy.engine.minConfidence, "first-call advice is below the policy's bar");
 	assert.equal((await e.advise(features({ callIndex: 6 }))).tier, 1);
 	assert.equal((await e.advise(features({ callIndex: 6, evidence: evidence({ calls_without_progress: [times(5)] }) }))).tier, 2);
 	const odd = await e.advise({ callIndex: 0, evidence: null, taskText: 5 } as never);

@@ -14,7 +14,8 @@
 //                      failed: by the runner's exit status when the runner is the last command,
 //                      otherwise (piped) by the output's summary lines only.
 // - same_file_edits:   successful `edit`/`write` calls, grouped per file (one name per file).
-// - calls_without_progress: model responses since the last progress. Progress = a successful
+// - calls_without_progress: model responses since the last progress, counted only once there has been
+//                      progress (exploring before the first change does not count). Progress = a successful
 //                      `edit`/`write`, a `bash` command that changed workspace files (not a log
 //                      redirect, commands.ts writesFiles), or a passing test run. Counted over the whole task; the others over the recent window.
 // Touched paths: Pi file-tool path arguments, and paths named in `bash` commands (commands.ts).
@@ -220,7 +221,9 @@ export function computeSignals(messages: readonly PiMessageLike[], windowCalls: 
 			piCostUsd: nonNeg(cost.total),
 		});
 	}
-	const sinceProgress = assistantPos.filter((p) => p > lastProgressPos).map((p) => timeOf(msgs[p]));
+	// Before the first progress the agent is still reading and exploring, which is normal (in tuning set 1
+	// DeepSeek's first edit came at call 15 and 38; NOTES.md 9 Dec): those calls do not count.
+	const sinceProgress = lastProgressPos < 0 ? [] : assistantPos.filter((p) => p > lastProgressPos).map((p) => timeOf(msgs[p]));
 	const firstUser = msgs.find((m) => m.role === "user");
 
 	return {

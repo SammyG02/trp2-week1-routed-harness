@@ -1,4 +1,4 @@
-# Copperline routing policy, version 0.6.0
+# Copperline routing policy, version 0.7.0
 
 The router picks which AI model answers each step of a coding task. **This page says how it decides.**
 The rules live in one file, [`policy/copperline.policy.yaml`](policy/copperline.policy.yaml), and this page
@@ -37,7 +37,7 @@ steps it takes for the switch to pay for itself.
    | `UP-FAILED-COMMANDS` | 2 shell commands really failed in the last 8 steps (a search finding nothing is not a failure) | The model is stuck |
    | `UP-FAILING-TESTS` | 2 test runs reported failures in the last 8 steps | The fix is harder than it looked |
    | `UP-SAME-FILE-EDITS` | the same file was edited 3 times in the last 8 steps | Going in circles |
-   | `UP-NO-PROGRESS` | 6 steps in a row changed no file and passed no test | Not getting anywhere |
+   | `UP-NO-PROGRESS` | after the agent has started changing code, 6 steps in a row changed no file and passed no test (reading and exploring before the first change does not count) | Not getting anywhere |
 
 4. **Step down when calm, and only if it saves money** (`DOWN-CALM-AND-PAYS`). After 6 calm steps in a row,
    the router may go down one tier, but only if the switch pays for itself within 5 steps. If not, it
@@ -69,7 +69,8 @@ names.
 
 ## The two engines
 
-- **rules**: no AI model. Looks at the step count and the signs of trouble above. *This is the default.*
+- **rules**: no AI model. Looks at the step count and the signs of trouble above, never at the task text.
+  *This is the default.*
 - **jev**: asks a small decision model (TypeSafe's Jev, about $0.00003 a question) what kind of step comes
   next (look around, change code, check the change, finish). It is never shown the task text, so a sentence
   planted in a ticket cannot steer it.
@@ -90,6 +91,7 @@ Changing the engine changes no rule on this page.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.7.0 | 9 Dec | No-progress rule counts only after the first change; rules engine ignores the task text (tuning: both moved exploring tasks to the expensive model) |
 | 0.6.0 | 9 Dec | Sub-tasks (delegate) added |
 | 0.5.0 | 9 Dec | Tier 1 = DeepSeek V4.1 Flash; engine jev available |
 | 0.4.0 | 9 Dec | Tier 1 through OpenRouter (a step down to Google's own service broke the session) |

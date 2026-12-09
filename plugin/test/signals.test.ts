@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { computeSignals, signalValue, type PiMessageLike } from "../src/signals.ts";
 
 // Builders for Pi-shaped messages, with a clock that moves 1 s per message.
+/** One successful edit: after it, calls without progress are counted (they are not before the first change). */
+const started = (b: { tool(name: string, args: Record<string, unknown>): number }) => b.tool("edit", { path: "start.py" });
+
 function builder(task = "task") {
 	let clock = 0;
 	let n = 0;
@@ -71,8 +74,16 @@ test("the window limits what counts: old failures drop out", () => {
 	assert.equal(value(s, "same_file_edits"), 1);
 });
 
-test("no progress yet: every call counts", () => {
+test("no progress yet: exploring before the first change does not count (v0.7.0)", () => {
 	const b = builder();
+	for (let i = 0; i < 40; i++) b.tool("read", { path: "a.py" });
+	assert.equal(value(computeSignals(b.msgs, 8), "calls_without_progress"), 0);
+});
+
+test("after the first change, every call without progress counts", () => {
+	const b = builder();
+	b.tool("read", { path: "a.py" });
+	b.tool("edit", { path: "a.py" });
 	for (let i = 0; i < 4; i++) b.tool("read", { path: "a.py" });
 	assert.equal(value(computeSignals(b.msgs, 8), "calls_without_progress"), 4);
 });
@@ -197,6 +208,7 @@ test("R4 a here-document is data: its text does not break the command, its paths
 
 test("R4 perl -Ilib is not an in-place edit; perl -pi is", () => {
 	const b = builder();
+	started(b);
 	b.tool("read", { path: "x.py" });
 	b.bash("perl -Ilib script.pl");
 	assert.equal(value(computeSignals(b.msgs, 8), "calls_without_progress"), 2);
@@ -223,6 +235,7 @@ test("R4-1 failing test runs inside if / for are counted", () => {
 
 test("R4-4 `command -v pytest` is neither a test run nor progress", () => {
 	const b = builder();
+	started(b);
 	b.tool("read", { path: "x.py" });
 	b.bash("command -v pytest", "/usr/bin/pytest");
 	const s = computeSignals(b.msgs, 8);
@@ -232,12 +245,14 @@ test("R4-4 `command -v pytest` is neither a test run nor progress", () => {
 
 test("R4-7 a stuck loop of `python repro.py > out.txt` is not progress", () => {
 	const b = builder();
+	started(b);
 	for (let i = 0; i < 6; i++) b.bash("python reproduce.py > out.txt 2>&1; cat out.txt", "Traceback ...");
 	assert.equal(value(computeSignals(b.msgs, 8), "calls_without_progress"), 6);
 });
 
 test("R4-8 a piped test run is judged by its summary; without one it is neither pass nor fail", () => {
 	const b = builder();
+	started(b);
 	b.tool("read", { path: "x.py" });
 	b.bash("pytest tests/ -q 2>&1 | grep -q '1 passed'", "", 1); // grep's status, no summary: unknown
 	b.bash("pytest -q | tail -1", "", 0); // tail's status, no summary: unknown
