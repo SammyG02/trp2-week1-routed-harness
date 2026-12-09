@@ -1,0 +1,225 @@
+// The Pi extension: connects the router core (policy.ts, engines, signals, cost) to Pi 1.8.0.
+//
+// It registers the virtual model `copperline/auto`. Pi calls `route()` before EVERY model request
+// made with it (docs/virtual-models.md), so the model can change between any two calls of a task.
+// For each request:
+//   user / continuation -> features from the messages -> engine advice -> policy decides -> model
+//   retry               -> the model that just failed (same request; keeps its cache)
+//   direct              -> (compaction summaries etc.) the model in use, else tier 1; no state
+// Every decision is appended to a trace file (one JSON object per line), and `/route` shows the
+// latest one as a receipt. `/route off` turns routing off: every call then stays on the model in
+// use (plain Pi behaviour); `/route on` turns it back on.
+//
+// Settings (environment variables, all optional):
+//   COPPERLINE_POLICY      policy file   (default: ../../policy/copperline.policy.yaml from this file)
+//   COPPERLINE_PRICES      prices file   (default: ../../policy/prices.yaml)
+//   COPPERLINE_TRACE_DIR   trace folder  (default: ~/.copperline/traces). Never the task's folder:
+//                          a trace there would end up in the code the benchmark grades.
+//   COPPERLINE_OFF=1       start with routing off.
+
+import { appendFileSync, mkdirSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createRulesEngine } from "./engines/rules.ts";
+import { buildFeatures } from "./features.ts";
+import { decide, loadPolicy, type Decision, type Policy } from "./policy.ts";
+import { signalValue } from "./signals.ts";
+import { SIGNAL_NAMES, type EngineAdvice, type ModelChoice, type SessionFeatures } from "./types.ts";
+
+export const PLUGIN_VERSION = "0.2.0";
+export const PROVIDER = "copperline";
+export const MODEL_ID = "auto";
+
+// ---- the parts of Pi's extension API we use (Pi 1.8.0, dist/core/virtual-models.d.ts) ----
+interface PiModel {
+	provider: string;
+	id: string;
+}
+interface RouteRequest {
+	reason: "user" | "continuation" | "retry" | "direct";
+	previous?: { model: PiModel; thinkingLevel?: string };
+	failed?: { model: PiModel; thinkingLevel?: string; message?: { stopReason?: string; errorMessage?: string } };
+	state?: unknown;
+	messages: readonly unknown[];
+}
+interface RouteContext {
+	cwd?: string;
+	modelRegistry: { find(provider: string, id: string): PiModel | undefined };
+	sessionManager?: { getSessionId?(): string | undefined };
+}
+interface CommandContext {
+	ui: { notify(text: string, level: "info" | "warning" | "error"): void };
+}
+export interface PiLike {
+	registerVirtualModel(def: {
+		provider: string;
+		id: string;
+		name: string;
+		thinkingLevels?: readonly string[];
+		route(request: RouteRequest, ctx: RouteContext): Promise<{ model: PiModel; thinkingLevel: string; state?: unknown }>;
+	}): void;
+	registerCommand(name: string, def: { description?: string; handler(args: string, ctx: CommandContext): Promise<void> | void }): void;
+}
+
+// ---- trace ----
+export function traceDir(): string {
+	return process.env.COPPERLINE_TRACE_DIR || join(homedir(), ".copperline", "traces");
+}
+function writeTrace(sessionId: string, record: Record<string, unknown>): void {
+	try {
+		const dir = traceDir();
+		mkdirSync(dir, { recursive: true });
+		appendFileSync(join(dir, `${sessionId}.jsonl`), `${JSON.stringify({ at: new Date().toISOString(), session: sessionId, ...record })}\n`);
+	} catch {
+		// A trace that cannot be written must never stop the task.
+	}
+}
+
+/** "openrouter/openai/gpt-oss-120b" -> provider "openrouter", id "openai/gpt-oss-120b". */
+export function splitModel(model: string): { provider: string; id: string } {
+	const i = model.indexOf("/");
+	return { provider: model.slice(0, i), id: model.slice(i + 1) };
+}
+
+const modelName = (m: PiModel | undefined) => (m ? `${m.provider}/${m.id}` : null);
+
+/** The receipt `/route` prints: which model, why (rule ids), and what was weighed. */
+export function receipt(d: Decision): string {
+	const lines = [
+		`copperline/auto → ${d.choice.model} (${d.choice.effort}), tier ${d.tier}${d.fromTier !== null && d.fromTier !== d.tier ? ` (was ${d.fromTier})` : ""}`,
+		`rules: ${d.rulesFired.join(", ") || "none"}`,
+		`engine ${d.engine}: ${d.advice ? `tier ${d.advice.tier}, confidence ${d.advice.confidence} (${d.advice.reason})` : "no usable advice"}`,
+		`floor: tier ${d.floorTier}; spent this task: $${d.costSoFarUsd.toFixed(4)} at list prices; policy ${d.policyVersion}`,
+	];
+	if (d.considered) {
+		const e = d.considered.estimate;
+		lines.push(`weighed tier ${d.considered.tier}: ${JSON.stringify(e)}`);
+	}
+	return lines.join("\n");
+}
+
+function signalSummary(f: SessionFeatures): Record<string, number> {
+	const out: Record<string, number> = {};
+	for (const n of SIGNAL_NAMES) out[n] = signalValue(f.evidence[n]);
+	return out;
+}
+
+export default function copperline(pi: PiLike): void {
+	const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
+	const policyPath = process.env.COPPERLINE_POLICY || here("../../policy/copperline.policy.yaml");
+	const pricesPath = process.env.COPPERLINE_PRICES || here("../../policy/prices.yaml");
+	// A broken policy file must stop Pi at start-up, not mid-task: loadPolicy throws a readable error.
+	const { policy, prices } = loadPolicy(policyPath, pricesPath);
+	const engine = createRulesEngine(policy.tiers.length); // engine 2 ("judge"): P4.1
+	const engineNote = policy.engine.name === "rules" ? null : `policy asks for engine "${policy.engine.name}", not built yet: using "rules"`;
+	let enabled = process.env.COPPERLINE_OFF !== "1";
+	let last: Decision | null = null;
+	const loadedLogged = new Set<string>();
+
+	const lookup = (ctx: RouteContext, choice: ModelChoice): PiModel => {
+		const { provider, id } = splitModel(choice.model);
+		const m = ctx.modelRegistry.find(provider, id);
+		if (!m) throw new Error(`copperline: model ${choice.model} is not in Pi's catalog (check the policy's tiers)`);
+		return m;
+	};
+	const sessionOf = (ctx: RouteContext) => ctx.sessionManager?.getSessionId?.() || "no-session";
+	const logLoaded = (session: string) => {
+		if (loadedLogged.has(session)) return;
+		loadedLogged.add(session);
+		writeTrace(session, {
+			type: "plugin_loaded",
+			plugin: "copperline-router",
+			pluginVersion: PLUGIN_VERSION,
+			policyVersion: policy.version,
+			policyPath,
+			engine: policy.engine.name,
+			engineNote,
+			enabled,
+			tiers: policy.tiers,
+		});
+	};
+
+	pi.registerVirtualModel({
+		provider: PROVIDER,
+		id: MODEL_ID,
+		name: "Copperline router",
+		thinkingLevels: ["medium"],
+		async route(request, ctx) {
+			const session = sessionOf(ctx);
+			logLoaded(session);
+			const base = { type: "decision", reason: request.reason, pluginVersion: PLUGIN_VERSION, policyVersion: policy.version };
+
+			// Requests the policy does not decide.
+			const keep = (m: PiModel | undefined, level: string | undefined, why: string) => {
+				const model = m ?? lookup(ctx, policy.tiers[0]);
+				const thinkingLevel = level ?? policy.tiers[0].effort;
+				writeTrace(session, { ...base, model: modelName(model), effort: thinkingLevel, rulesFired: [why], previous: modelName(request.previous?.model) });
+				return { model, thinkingLevel };
+			};
+			if (request.reason === "direct") return keep(request.previous?.model, request.previous?.thinkingLevel, "DIRECT-KEEP-MODEL");
+			if (request.reason === "retry" && request.failed) {
+				return { ...keep(request.failed.model, request.failed.thinkingLevel, "RETRY-SAME-MODEL"), state: request.state };
+			}
+			if (!enabled) {
+				const m = request.previous?.model ?? lookup(ctx, policy.tiers[policy.startTier - 1]);
+				const lvl = request.previous?.thinkingLevel ?? policy.tiers[policy.startTier - 1].effort;
+				return { ...keep(m, lvl, "ROUTER-OFF"), state: request.state };
+			}
+
+			// The policy decides.
+			const features = buildFeatures(request.messages, { windowCalls: policy.signalWindowCalls, workspaceRoot: ctx.cwd ?? null, nowMs: Date.now() });
+			let advice: EngineAdvice | null = null;
+			try {
+				advice = await engine.advise(features);
+			} catch {
+				advice = null; // the policy records ENGINE-ADVICE-INVALID and carries on
+			}
+			const d = decide({ policy, prices, state: request.state, features, advice });
+			last = d;
+			const model = lookup(ctx, d.choice);
+			writeTrace(session, {
+				...base,
+				callIndex: features.callIndex,
+				model: modelName(model),
+				effort: d.choice.effort,
+				tier: d.tier,
+				fromTier: d.fromTier,
+				switched: d.switched,
+				previous: modelName(request.previous?.model),
+				rulesFired: d.rulesFired,
+				engine: d.engine,
+				engineNote,
+				advice: d.advice,
+				considered: d.considered,
+				costSoFarUsd: d.costSoFarUsd,
+				floorTier: d.floorTier,
+				signals: signalSummary(features),
+				cache: {
+					prefixTokens: features.prefixTokens,
+					newTokens: features.newTokens,
+					secondsSinceLastCall: features.secondsSinceLastCall,
+					compacted: features.compactedSinceLastCall,
+				},
+				touchedPaths: features.touchedPaths.length,
+			});
+			return { model, thinkingLevel: d.choice.effort, state: d.nextState };
+		},
+	});
+
+	pi.registerCommand("route", {
+		description: "Show the router's last decision; `/route off` or `/route on` to switch routing off or on",
+		handler(args, ctx) {
+			const a = args.trim().toLowerCase();
+			if (a === "off" || a === "on") {
+				enabled = a === "on";
+				ctx.ui.notify(`Copperline routing is ${enabled ? "on" : "off (every call stays on the model in use)"}`, "info");
+				return;
+			}
+			if (!enabled) ctx.ui.notify("Copperline routing is off. `/route on` turns it back on.", "info");
+			ctx.ui.notify(last ? receipt(last) : "No routing decision yet in this session.", "info");
+		},
+	});
+}
+
+export type { Policy };
