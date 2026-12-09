@@ -22,3 +22,6 @@ Thumbs.db
 
 # Samuel's private notes: never commit, push or submit
 private/
+
+# Built Node + Pi bundle for task containers (scripts/build_pi_bundle.sh); large, rebuilt on demand
+vendor/

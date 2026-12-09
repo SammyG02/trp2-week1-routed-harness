@@ -169,3 +169,15 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
 - S3 0.2.0 failed only `oracle_did_not_repair`: 0.2.0 fixed the other three failures.
 - 0.3.0: the sender fault comes with a sender release; the oracle rolls the sender back, resends
   the dead calls and waits. Pattern from Sim Hours' worked example. All three saved, no warnings.
+
+## 2026-12-09: Pi installed from a local bundle (P4.5a)
+- Harbor installs nvm from GitHub, then Node and Pi, in every task container; 3 of 3 such installs
+  failed on 8 Dec. `scripts/build_pi_bundle.sh` packs Node 22.23.5 and Pi 1.8.0 (installed as Harbor
+  does, `--ignore-scripts`) into one 69 MB file with a sha256 manifest (`vendor/`, git-ignored).
+  `harbor_ext/bundled_pi.py` (`--ak pi_bundle=...`) copies it in, checks the sha256, unpacks it.
+- Same task, Flash Lite, paced: reward 1.0; agent setup **8.3 s** (217.6 s in the paced run of 8 Dec).
+  36 calls, $0.0569 at list prices. Evidence: `runs/smoke/pi-bundled-2/`, figures from
+  `scripts/summarize_trial.py` and `scripts/session_calls.py`.
+- Two calls got Google's 503 "high demand"; Pi retried each once and went on (`auto_retry_end`,
+  success). So Pi retries a 503 but not the free-tier 429 (G10).
+- `runs/smoke/pi-bundled/` is a 3-second failed start (wrong PYTHONPATH), not a result.
