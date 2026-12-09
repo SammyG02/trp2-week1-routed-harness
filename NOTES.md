@@ -181,3 +181,9 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
 - Two calls got Google's 503 "high demand"; Pi retried each once and went on (`auto_retry_end`,
   success). So Pi retries a 503 but not the free-tier 429 (G10).
 - `runs/smoke/pi-bundled/` is a 3-second failed start (wrong PYTHONPATH), not a result.
+
+## 2026-12-09: Mid-run model change through the router (P1.4)
+- Pi 1.8.0 + `copperline/auto` in a container, made-up `auth/` task: calls 0–2 on gpt-oss-120b (tier 2),
+  the read of `auth/tokens.py` fired FLOOR-PAYMENTS-AUTH, and call 3 onward ran on Hydrogen (tier 3).
+  Pi's session file agrees with every router decision. Solved; 6 calls, $0.0119 paid.
+- The switch lost the cache (Hydrogen read 0 cached tokens). Evidence: `experiments/midrun/route-1/`.
