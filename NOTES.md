@@ -187,3 +187,13 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
   the read of `auth/tokens.py` fired FLOOR-PAYMENTS-AUTH, and call 3 onward ran on Hydrogen (tier 3).
   Pi's session file agrees with every router decision. Solved; 6 calls, $0.0119 paid.
 - The switch lost the cache (Hydrogen read 0 cached tokens). Evidence: `experiments/midrun/route-1/`.
+
+## 2026-12-09: Router inside Harbor (P4.5), first real task
+- `harbor_ext/routed_pi.py` (config Best): BundledPi + the router uploaded to `/tmp/copperline`, imported
+  from Harbor's max_turns extension file; trace comes back in `agent/copperline/`. Keys passed as `${...}`.
+- freezegun-582, `copperline/auto`: **reward 0**, 12 calls, $0.084 paid, 149 s. Tiers 2→3 (UP-FAILED-COMMANDS,
+  call 3) →2 (DOWN-CALM-AND-PAYS, call 10). Evidence `runs/smoke/routed-2/`.
+- Why it failed: at call 11 gpt-oss-120b wrote its tool call as plain text and stopped, so Pi ended the
+  task unfinished. A model problem, not the router, but it counts against gpt-oss as tier 2.
+- Harbor's trajectory names every step `copperline/auto`; the real model per call is in Pi's session
+  file and our trace (P4.8 must read it from there).
