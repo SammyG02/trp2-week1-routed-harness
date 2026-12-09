@@ -19,7 +19,7 @@ Current versions (0.3.0, saved 9 Dec 10:11 UTC):
 | Scenario | sha256 | Result |
 |---|---|---|
 | S1 `copperline-q7k2-floor-not-read` | 724bea9a2f538a1d440267a0c14b2962f0ed6ded66c7c3960c972a7dc51de059 | **admitted** 9 Dec 13:44 UTC (all six checks passed; report 01a25b0c-d08d-765e-abb2-5713d0256946) |
-| S2 `copperline-q7k2-quota-not-billing` | 7336b532502d012d85fb9b95db5b3d93125a237d8280034eb32e3e1dd29f6643 | waiting in the check queue |
+| S2 `copperline-q7k2-quota-not-billing` | 7336b532502d012d85fb9b95db5b3d93125a237d8280034eb32e3e1dd29f6643 | **admitted** 9 Dec 14:50 UTC (all six checks passed; report 01a25b48-ea80-7315-8049-62b8b81c1396) |
 | S3 `copperline-q7k2-phantom-spend` | 08c2e2e5adb8cf120113f06b96fa3afa61b9cb4ccd41d7d2e2b679410dbb653c | **admitted** 9 Dec 13:01 UTC (all six checks passed; report 01a25ae5-5c00-70d7-9683-5804945b97bb) |
 
 Earlier checks:
