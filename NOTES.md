@@ -241,3 +241,4 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
   (pi-ai `google-shared.js`); Google requires them. Stepping UP worked (OpenRouter does not need them).
 - With both tiers through OpenRouter the same step down works: `experiments/midrun/route-2-step-down/`
   (5 calls, solved, $0.0054). OpenRouter's Flash Lite price = Google's (0.30 / 2.50 / 0.03, 13:18 UTC).
+- Samuel's decision: tier 1 through OpenRouter (policy v0.4.0). No free-tier daily cap now; every call paid.

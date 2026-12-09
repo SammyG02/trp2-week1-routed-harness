@@ -24,15 +24,17 @@ A Pi plugin that decides, before each LLM call and for each sub-task, which mode
 
 ## Model pool
 Chosen 8 Dec (P1.8); gpt-oss-120b removed 9 Dec (policy v0.3.0) after it failed the same task in 3 of 3
-sessions (NOTES.md 9 Dec). Two providers. Tier 2 costs 5× tier 1 per input token, 3× per output token. Set in
+sessions; tier 1 moved to OpenRouter (v0.4.0) because a step down to Google's own API breaks the session
+(NOTES.md 9 Dec). Tier 2 costs 5× tier 1 per input token, 3× per output token. Set in
 `policy/copperline.policy.yaml`; prices in `policy/prices.yaml` (OpenRouter's and Google's own price lists, 8 Dec).
 
 | Tier | Model | Through | $ per 1M tokens (in / out / cached in) | Paid? |
 |---|---|---|---|---|
-| 1 | gemini-3.5-flash-lite | Google, free tier, paced to 12 requests a minute | 0.30 / 2.50 / 0.03 | free (500 requests a day) |
+| 1 | gemini-3.5-flash-lite | OpenRouter | 0.30 / 2.50 / 0.03 | paid |
 | 2 | gemini-4-hydrogen | OpenRouter | 1.50 / 7.50 / 0.075 | paid |
 
-Config A runs tier 2 on every call, config B tier 1. Best starts each task on tier 1. Tier 2 draws on a $10 OpenRouter balance with a $5-a-day key limit. A, B and Best all use this same
+Config A runs tier 2 on every call, config B tier 1. Best starts each task on tier 1. Both models are made by
+Google (KNOWN_GAPS G12). All three configurations keep the same request pacing (12 a minute). Both tiers draw on a $10 OpenRouter balance with a $5-a-day key limit. A, B and Best all use this same
 pool and the same pacing, so their results compare fairly.
 
 ## Development environment
