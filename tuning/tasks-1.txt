@@ -1,0 +1,6 @@
+# Tuning tasks, set 1 (chosen 9 Dec 2026). Not held-out tasks: RESULTS.md never reports these.
+# Picked from swe-rebench/swe-rebench-leaderboard@2 (all 860 tasks are "medium"): a seeded random sample of 60,
+# then the smallest Docker images (about 1.2 GB compressed on Docker Hub), three different projects.
+macbre__sql-metadata-553
+pallets__click-3239
+gidgethub__gidgethub-225
