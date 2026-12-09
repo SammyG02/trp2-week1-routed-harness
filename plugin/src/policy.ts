@@ -20,6 +20,8 @@ import { SIGNAL_NAMES, type Effort, type EngineAdvice, type ModelChoice, type Ro
 
 const EFFORTS: readonly Effort[] = ["off", "minimal", "low", "medium", "high", "xhigh"];
 export const ENGINE_NAMES = ["rules", "jev"] as const;
+export const DELEGATE_KINDS = ["search", "review", "edit"] as const;
+export type DelegateKind = (typeof DELEGATE_KINDS)[number];
 
 /** Rule ids the code records that are not written in the policy file. */
 export const BUILT_IN_RULES = {
@@ -46,6 +48,8 @@ export interface Policy {
 	stepUp: { id: string; signal: SignalName; atLeast: number }[];
 	stepDown: { id: string; calmCallsAtLeast: number; paysBackWithinCalls: number } | null;
 	minGap: { id: string; minCallsBetweenSwitches: number } | null;
+	/** Level 2: which tier runs each kind of delegated sub-task (null = no delegate tool). */
+	delegate?: { id: string; maxPerTask: number; timeoutSeconds: number; byKind: Record<DelegateKind, number> } | null;
 	/** The `why` text of each rule that has one, by rule id (for /route's plain-words explanations). */
 	why?: Record<string, string>;
 }
@@ -106,7 +110,7 @@ function readYaml(text: string, what: string): unknown {
 
 const MODEL_ID = /^[^/\s]+\/\S+$/;
 const RULE_ID = /^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$/;
-const TOP_KEYS = ["version", "tiers", "start_tier", "cost_ceiling_per_task_usd", "latency_target_seconds", "signal_window_calls", "engine", "floors", "step_up", "step_down", "no_switch"];
+const TOP_KEYS = ["version", "tiers", "start_tier", "cost_ceiling_per_task_usd", "latency_target_seconds", "signal_window_calls", "engine", "floors", "step_up", "step_down", "no_switch", "delegate"];
 
 export function parsePolicy(text: string): Policy {
 	const raw = readYaml(text, "the policy file");
@@ -212,6 +216,27 @@ export function parsePolicy(text: string): Policy {
 			})()
 		: null;
 
+	const delegate = (() => {
+		if (raw.delegate === undefined || raw.delegate === null) return null;
+		const r = raw.delegate;
+		if (!isObj(r)) fail("delegate must be {id, max_per_task, timeout_seconds, tiers}");
+		checkKeys(r, ["id", "max_per_task", "timeout_seconds", "tiers", "why"], "delegate");
+		why(r.why, "delegate");
+		if (!isObj(r.tiers)) fail("delegate.tiers must give a tier for search, review and edit");
+		checkKeys(r.tiers, [...DELEGATE_KINDS], "delegate.tiers");
+		const kinds = r.tiers;
+		const byKind = Object.fromEntries(DELEGATE_KINDS.map((k) => [k, tierNum(kinds[k], `delegate.tiers.${k}`)])) as Record<DelegateKind, number>;
+		return keepWhy(
+			{
+				id: id(r.id, "delegate"),
+				maxPerTask: num(r.max_per_task, "delegate.max_per_task", { integer: true, min: 0 }),
+				timeoutSeconds: num(r.timeout_seconds, "delegate.timeout_seconds", { min: 1 }),
+				byKind,
+			},
+			r.why,
+		);
+	})();
+
 	return {
 		version: String(raw.version),
 		tiers,
@@ -232,6 +257,7 @@ export function parsePolicy(text: string): Policy {
 		stepUp,
 		stepDown,
 		minGap,
+		delegate,
 		why: whyById,
 	};
 }

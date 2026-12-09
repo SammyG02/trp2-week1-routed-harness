@@ -50,8 +50,8 @@ Owner: **U** = Samuel, **C** = Claude, **U+C** = together. Requirement/deliverab
 - [ ] **I8 (U+C)** Interview prep.
 
 ## Phase 4 — Plugin complete (Thu 10)
-- [ ] **P4.1 (C)** Engine 2 (cheap LLM judge); swap by config only. (R2)
-- [ ] **P4.2 (C)** Sub-task level: `delegate` tool + spec template + policy-chosen child model + child usage counted. (R4)
+- [x] **P4.1 (C)** *Done 9 Dec: engine `jev` (Jev 1.14 via Pi's classify), swap by policy, COPPERLINE_ENGINE or `/route engine`; live `experiments/engine-jev/`, Best pass `runs/tuning/p0.5.0-jev/`.* Engine 2 (cheap LLM judge); swap by config only. (R2)
+- [ ] **P4.2 (C)** *Built 9 Dec: delegate tool, smoke `experiments/delegate-smoke/` (NOTES.md). Left: child usage in the cost ceiling; evidence of unprompted use on a real task.* Sub-task level: `delegate` tool + spec template + policy-chosen child model + child usage counted. (R4)
 - [ ] **P4.3 (C)** Context integrity: no request rewriting outside sub-tasks (tested); switch losses in traces; compaction handled. (R5)
 - [ ] **P4.4 (C)** `/route`, receipt, `/route off`. (R7)
 - [x] **P4.5 (C)** *Done 9 Dec: `harbor_ext/routed_pi.py`; `plugin_loaded` + 12 decisions in `runs/smoke/routed-2/` (NOTES.md 9 Dec).* RoutedPi Harbor adapter; `plugin_loaded` in a Harbor trace. (R9)

@@ -24,9 +24,10 @@ import { fileURLToPath } from "node:url";
 import { createJevEngine } from "./engines/jev.ts";
 import { createRulesEngine } from "./engines/rules.ts";
 import { listCostUsd } from "./cost.ts";
+import { childArgs, routeDelegate, runChild } from "./delegate.ts";
 import { buildFeatures } from "./features.ts";
 import { explainDecision, receiptText, taskReceipt } from "./receipt.ts";
-import { decide, loadPolicy, type Decision, type Policy } from "./policy.ts";
+import { decide, DELEGATE_KINDS, loadPolicy, type Decision, type DelegateKind, type Policy } from "./policy.ts";
 import { signalValue } from "./signals.ts";
 import { SIGNAL_NAMES, type CallUsage, type Engine, type EngineAdvice, type EngineContext, type ModelChoice, type SessionFeatures } from "./types.ts";
 
@@ -70,6 +71,13 @@ export interface PiLike {
 		route(request: RouteRequest, ctx: RouteContext): Promise<{ model: PiModel; thinkingLevel: string; state?: unknown }>;
 	}): void;
 	registerCommand(name: string, def: { description?: string; handler(args: string, ctx: CommandContext): Promise<void> | void }): void;
+	registerTool?(def: {
+		name: string;
+		label: string;
+		description: string;
+		parameters: unknown;
+		execute(toolCallId: string, params: unknown, signal: AbortSignal | undefined, onUpdate: unknown, ctx: RouteContext): Promise<{ content: { type: "text"; text: string }[]; details: unknown; isError?: boolean }>;
+	}): void;
 	/** Pi 1.8.0: add usage the session's own messages do not carry (the engine's decision-model calls). */
 	appendUsage?(record: { kind: string; provider: string; model: string; usage: unknown; note?: string }): void;
 	/** Pi's event bus; used for `agent_settled` (the task is over and Pi is idle). */
@@ -135,6 +143,8 @@ export default function copperline(pi: PiLike): void {
 	let engine: Engine = engines[wanted] ?? engines.rules;
 	const engineNote = engines[wanted] ? null : `unknown engine "${wanted}": using "rules"`;
 	let engineUsdSoFar = 0;
+	let delegateUsdSoFar = 0;
+	const delegatesBySession = new Map<string, number>();
 	let enabled = process.env.COPPERLINE_OFF !== "1";
 	let last: Decision | null = null;
 	/** The latest decisions, newest last, for /route. */
@@ -300,6 +310,62 @@ export default function copperline(pi: PiLike): void {
 		},
 	});
 
+	// Level 2: the delegate tool (only if the policy has a delegate section; COPPERLINE_DELEGATE=0 hides it).
+	const dp = policy.delegate;
+	if (dp && process.env.COPPERLINE_DELEGATE !== "0" && pi.registerTool) {
+		pi.registerTool({
+			name: "delegate",
+			label: "Delegate",
+			description: [
+				"Hand a self-contained sub-task to a fresh helper agent, which runs on a cheaper model when the routing policy allows.",
+				"Use it to search across many files (where something is defined, called or configured), to review a change, or for a small edit you can specify exactly.",
+				"It costs much less than doing a wide search yourself: the helper starts with an empty context and does not resend this conversation.",
+				"The helper sees nothing of this conversation: write a complete spec (what to find or do, where to look, what to report). It replies with a short report.",
+			].join(" "),
+			parameters: {
+				type: "object",
+				properties: {
+					kind: { type: "string", enum: [...DELEGATE_KINDS], description: "search (read-only search), review (read-only review), edit (may change files)" },
+					spec: { type: "string", description: "The complete, self-contained task for the helper" },
+					files: { type: "array", items: { type: "string" }, description: "Files or folders the helper should start from (optional)" },
+				},
+				required: ["kind", "spec"],
+				additionalProperties: false,
+			},
+			async execute(_id, params, signal, _onUpdate, ctx) {
+				const p = (params ?? {}) as { kind?: string; spec?: string; files?: unknown };
+				const kind = (DELEGATE_KINDS as readonly string[]).includes(String(p.kind)) ? (p.kind as DelegateKind) : null;
+				const spec = typeof p.spec === "string" ? p.spec.trim() : "";
+				const files = Array.isArray(p.files) ? p.files.filter((f): f is string => typeof f === "string").slice(0, 50) : [];
+				const session = sessionOf(ctx);
+				const fail = (text: string) => ({ content: [{ type: "text" as const, text }], details: { error: text }, isError: true });
+				if (!kind || !spec) return fail("delegate needs kind (search, review or edit) and a non-empty spec.");
+				const used = delegatesBySession.get(session) ?? 0;
+				if (used >= dp.maxPerTask) return fail(`No more sub-tasks: the policy allows ${dp.maxPerTask} per task. Do this step yourself.`);
+				const route = routeDelegate(policy, kind, spec, files);
+				const choice = enabled ? route.choice : (last?.choice ?? policy.tiers[policy.startTier - 1]);
+				const rule = enabled ? route.rule : "ROUTER-OFF";
+				delegatesBySession.set(session, used + 1);
+				writeTrace(session, { type: "delegate_route", kind, tier: enabled ? route.tier : null, model: choice.model, effort: choice.effort, rule, floorIds: route.floorIds, specChars: spec.length, files });
+				const r = await runChild(childArgs(kind, choice, spec, files), { cwd: ctx.cwd ?? process.cwd(), timeoutSeconds: dp.timeoutSeconds, signal });
+				const cost = r.calls.reduce((s, c) => s + c.costUsd, 0);
+				delegateUsdSoFar += cost;
+				for (const u of r.rawUsage) {
+					try {
+						pi.appendUsage?.({ kind: "subagent", provider: u.provider, model: u.model, usage: u.usage, note: `copperline delegate ${kind}` });
+					} catch {
+						// still in the trace
+					}
+				}
+				writeTrace(session, { type: "delegate_end", kind, model: choice.model, ok: r.ok, error: r.error, seconds: r.seconds, calls: r.calls.length, costUsd: cost, usage: r.calls });
+				const head = `[sub-agent: ${kind} on ${choice.model.split("/").pop()} (${rule}), ${r.calls.length} calls, ${r.seconds.toFixed(0)} s]`;
+				if (!r.ok) return fail(`${head}\nThe sub-agent did not finish: ${r.error ?? "unknown error"}. ${r.report ? `Partial report:\n${r.report}` : ""}`);
+				const report = r.report.length > 12_000 ? `${r.report.slice(0, 12_000)}\n[report cut at 12,000 characters]` : r.report;
+				return { content: [{ type: "text", text: `${head}\n${report}` }], details: { kind, model: choice.model, calls: r.calls.length, costUsd: cost } };
+			},
+		});
+	}
+
 	// The receipt at the end of each task: written to the trace and shown to the engineer.
 	pi.on?.("agent_settled", (_event, ctx) => {
 		try {
@@ -310,7 +376,17 @@ export default function copperline(pi: PiLike): void {
 			const calls = buildFeatures(messages, { windowCalls: policy.signalWindowCalls, workspaceRoot: ctx.cwd ?? null, nowMs: Date.now() }).calls;
 			if (!calls.length) return;
 			const r = taskReceipt(calls, prices, policy);
-			writeTrace(sessionOf(ctx), { type: "receipt", pluginVersion: PLUGIN_VERSION, policyVersion: policy.version, enabled, engine: engine.name, engineUsd: engineUsdSoFar, ...r });
+			writeTrace(sessionOf(ctx), {
+				type: "receipt",
+				pluginVersion: PLUGIN_VERSION,
+				policyVersion: policy.version,
+				enabled,
+				engine: engine.name,
+				engineUsd: engineUsdSoFar,
+				delegates: delegatesBySession.get(sessionOf(ctx)) ?? 0,
+				delegateUsd: delegateUsdSoFar,
+				...r,
+			});
 			ctx.ui?.notify(receiptText(r), "info");
 		} catch {
 			// A receipt that cannot be built must never stop Pi.

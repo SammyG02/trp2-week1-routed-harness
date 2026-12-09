@@ -29,7 +29,8 @@
 #   STATE-INVALID-RESET            the saved router state was unreadable: started over
 # These ids are reserved: a rule below may not use them.
 
-version: "0.5.0"   # 0.5.0 (9 Dec): tier 1 DeepSeek V4.1 Flash (solved freezegun-582 pinned; two model makers); engine jev available;
+version: "0.6.0"   # 0.6.0 (9 Dec): delegate section (level 2 sub-tasks).
+                   # 0.5.0 (9 Dec): tier 1 DeepSeek V4.1 Flash (solved freezegun-582 pinned; two model makers); engine jev available;
                    # 0.4.0 (9 Dec): 0.4.0 (9 Dec): tier 1 through OpenRouter too: a step down to Google's own API failed (NOTES.md 9 Dec);
                    # 0.3.0 (9 Dec): two tiers, gpt-oss-120b removed (it failed freezegun-582 in 3 of 3 sessions, NOTES.md 9 Dec);
                    # 0.2.0 (8 Dec): tiers 2 and 3 through OpenRouter; 0.1.0 had them on Groq and Google (commit f0e0c1c)
@@ -109,3 +110,17 @@ no_switch:
   - id: HOLD-MIN-GAP
     min_calls_between_switches: 3
     why: "Switching back and forth throws away the prompt cache each time."
+
+# Level 2: sub-tasks. The agent may hand a self-contained piece of work (with a written spec, not the
+# conversation) to a fresh helper agent. A helper starts with an empty context, so there is no prompt
+# cache to lose: the cheapest moment to use a cheaper model. Which tier runs each kind of sub-task is set
+# here; the floors above still apply to any file or path the spec names.
+delegate:
+  id: DELEGATE-BY-KIND
+  max_per_task: 4          # sub-tasks per task; after that the agent does the work itself
+  timeout_seconds: 600     # a helper still running after this is stopped
+  tiers:
+    search: 1              # read-only search across files
+    review: 2              # read-only review of a change: the strong model
+    edit: 1                # a small, exactly specified edit
+  why: "A helper starts with an empty cache, so a cheap model costs nothing extra to switch to; reviews use the strong model."

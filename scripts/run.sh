@@ -15,6 +15,7 @@
 #
 # All three configurations run the same way: Pi 1.8.0 from the local bundle (harbor_ext/bundled_pi.py),
 # max_turns 80, the same request pacer (12 a minute), Docker. Only the model differs.
+# Best uses the policy's engine; COPPERLINE_ENGINE=<rules|jev> overrides it for the run.
 # Keys: OPENROUTER_API_KEY and GEMINI_API_KEY from the environment, passed to Harbor as ${...}
 # references, so no key value is written to the run files.
 set -euo pipefail
@@ -42,7 +43,8 @@ COMMON=(--ak version=1.8.0 --ak max_turns=80 --ak pace_rpm=12 --ak "pi_bundle=$B
 case "$CONFIG" in
   A)    AGENT=harbor_ext.bundled_pi:BundledPi; MODEL="$(tier_model high)"; EXTRA=() ;;
   B)    AGENT=harbor_ext.bundled_pi:BundledPi; MODEL="$(tier_model low)";  EXTRA=() ;;
-  Best) AGENT=harbor_ext.routed_pi:RoutedPi;   MODEL=copperline/auto;      EXTRA=(--ak "policy=$POLICY") ;;
+  Best) AGENT=harbor_ext.routed_pi:RoutedPi;   MODEL=copperline/auto;      EXTRA=(--ak "policy=$POLICY")
+        [ -n "${COPPERLINE_ENGINE:-}" ] && EXTRA+=(--ak "engine=$COPPERLINE_ENGINE") ;;
   *) echo "config must be A, B or Best" >&2; exit 2 ;;
 esac
 

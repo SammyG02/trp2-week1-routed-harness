@@ -17,7 +17,8 @@ Use (run from the repo root; keys are passed as ${...} references, so Harbor sto
       --agent-import-path harbor_ext.routed_pi:RoutedPi \
       --ak version=1.8.0 --ak max_turns=80 --ak pace_rpm=12 --ak pi_bundle=vendor/...tar.gz \
       --ae 'OPENROUTER_API_KEY=${OPENROUTER_API_KEY}' --ae 'GEMINI_API_KEY=${GEMINI_API_KEY}'
-Options: --ak policy=<path> (default policy/copperline.policy.yaml), --ak prices=<path>.
+Options: --ak policy=<path> (default policy/copperline.policy.yaml), --ak prices=<path>,
+         --ak engine=<rules|jev> (default: the policy's engine).
 """
 from __future__ import annotations
 
@@ -38,6 +39,7 @@ TRACE_SUBDIR = "copperline"
 class RoutedPiOptions(BundledPiOptions):
     policy: str | None = Field(default=None, description="Routing policy YAML (default: policy/copperline.policy.yaml).")
     prices: str | None = Field(default=None, description="Prices YAML (default: policy/prices.yaml).")
+    engine: str | None = Field(default=None, description="Engine to use instead of the policy's (rules or jev); sets COPPERLINE_ENGINE.")
 
 
 def stage_router(dest: Path, policy: Path, prices: Path) -> None:
@@ -90,6 +92,8 @@ class RoutedPi(BundledPi):
         trace_dir = (self.environment_logs_dir / TRACE_SUBDIR).as_posix()
         await self.exec_as_agent(environment, command=f"mkdir -p {trace_dir}")
         self._router_env = {"COPPERLINE_TRACE_DIR": trace_dir}
+        if self.options.engine:
+            self._router_env["COPPERLINE_ENGINE"] = self.options.engine
         return await super().run(instruction, environment, context)
 
     async def exec_as_agent(self, environment, command, env=None, cwd=None, timeout_sec=None):

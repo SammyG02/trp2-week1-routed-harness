@@ -258,3 +258,16 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
   from `findOfType("classifier", ...)`, not just provider and id.
 - `harbor_ext/bundled_pi.py` writes Pi's `cacheWarming: "off"` for A, B and Best (Pi's default "idle" can add
   refresh calls; none were seen in our sessions so far).
+
+## 2026-12-09: Level 2 (delegate tool) and the first Best passes
+- `plugin/src/delegate.ts` + policy `delegate:` (v0.6.0): the agent can hand a written spec to a fresh Pi
+  (`--no-session --no-extensions`, read-only tools for search/review); tier by kind (search 1, review 2,
+  edit 1), raised by the floors for paths the spec names; at most 4 per task, 600 s each. Child usage goes
+  to `pi.appendUsage` (kind subagent), the trace (`delegate_route`, `delegate_end`) and the receipt.
+  Process runner adapted from Pi's MIT example `examples/extensions/subagent/index.ts` (credited in the file).
+- Smoke in a container (`experiments/delegate-smoke/`, prompt asked for one delegate): 6 child calls on
+  DeepSeek, $0.0017, but 258 s for a small search.
+- Best on freezegun-582, policy v0.5.0: rules engine `runs/tuning/p0.5.0-rules/` **reward 1**, 18 calls, 0
+  switches, $0.0035 (receipt estimate pinned to Hydrogen $0.0997); jev engine `runs/tuning/p0.5.0-jev/`
+  **reward 1**, 28 calls, 3 switches (UP-NO-PROGRESS, DOWN-CALM-AND-PAYS, UP-FAILING-TESTS), $0.1131
+  (estimate pinned $0.1768), engine calls $0.00084. One task, one run each.
