@@ -1,0 +1,14 @@
+epoch,container,mem_usage,cpu,cgroup_memory_peak_bytes
+1796819616.865678591,spulec__freezegun-582__j9w7rss__env-main-1,996KiB / 8GiB,0.00%,7831552
+1796819619.080507749,spulec__freezegun-582__j9w7rss__env-main-1,14.77MiB / 8GiB,95.57%,92221440
+1796819621.371669559,spulec__freezegun-582__j9w7rss__env-main-1,38.5MiB / 8GiB,97.35%,189964288
+1796819623.648508746,spulec__freezegun-582__j9w7rss__env-main-1,50.28MiB / 8GiB,96.63%,353796096
+1796819625.879537868,spulec__freezegun-582__j9w7rss__env-main-1,144.6MiB / 8GiB,67.63%,449650688
+1796819628.079003768,spulec__freezegun-582__j9w7rss__env-main-1,157.8MiB / 8GiB,82.99%,468041728
+1796819630.341267548,spulec__freezegun-582__j9w7rss__env-main-1,182.3MiB / 8GiB,0.06%,492269568
+1796819632.566932733,spulec__freezegun-582__j9w7rss__env-main-1,111.6MiB / 8GiB,14.72%,492564480
+1796819634.792618001,spulec__freezegun-582__j9w7rss__env-main-1,110.2MiB / 8GiB,83.78%,492564480
+1796819636.976550293,spulec__freezegun-582__j9w7rss__env-main-1,110.4MiB / 8GiB,0.00%,492564480
+1796819639.168979480,spulec__freezegun-582__j9w7rss__env-main-1,110.3MiB / 8GiB,0.00%,492564480
+1796819641.366977320,spulec__freezegun-582__j9w7rss__env-main-1,110.5MiB / 8GiB,0.00%,492564480
+1796819643.559837889,spulec__freezegun-582__j9w7rss__env-main-1,110.2MiB / 8GiB,0.00%,492564480

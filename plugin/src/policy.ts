@@ -222,7 +222,7 @@ export function parsePolicy(text: string): Policy {
 /** Highest price accepted, $ per 1M tokens (today's dearest models are below $200). Together with
  * MAX_TOKENS in cost.ts this keeps every cost finite. */
 export const MAX_PRICE_PER_M = 100_000;
-const PRICE_KEYS = ["input", "output", "cache_read", "cache_write_multiplier", "cache_ttl_seconds", "min_cache_tokens", "effort_change_resets_cache", "uncached_tail_tokens", "sources", "assumed"];
+const PRICE_KEYS = ["input", "output", "cache_read", "cache_write_multiplier", "cache_ttl_seconds", "min_cache_tokens", "effort_change_resets_cache", "uncached_tail_tokens", "sources", "assumed", "observed"];
 
 export function parsePrices(text: string): Record<string, ModelPrice> {
 	const raw = readYaml(text, "the prices file");
@@ -235,7 +235,7 @@ export function parsePrices(text: string): Record<string, ModelPrice> {
 		if (!isObj(p)) fail(`prices: ${model} must be a set of settings`);
 		checkKeys(p, PRICE_KEYS, `prices: ${model}`);
 		if (typeof p.effort_change_resets_cache !== "boolean") fail(`prices: ${model}.effort_change_resets_cache must be true or false`);
-		for (const k of ["sources", "assumed"]) if (p[k] !== undefined && typeof p[k] !== "string") fail(`prices: ${model}.${k} must be text`);
+		for (const k of ["sources", "assumed", "observed"]) if (p[k] !== undefined && typeof p[k] !== "string") fail(`prices: ${model}.${k} must be text`);
 		const nn = (k: string, max: number, dflt?: number) => num(p[k] ?? dflt, `prices: ${model}.${k}`, { min: 0, max });
 		out[model] = {
 			input: nn("input", MAX_PRICE_PER_M),

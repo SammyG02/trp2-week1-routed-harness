@@ -1,0 +1,24 @@
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:03:41 0:00:00
+swe-rebench/swe-rebench-leaderboard • pi • google/gemini-4-hydrogen
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 3m 41s
+Results written to 
+/workspaces/trp2-week1-routed-harness/runs/smoke/pinned-hydrogen/jobs/smoke/resu
+lt.json
+Inspect results by running `harbor view 
+/workspaces/trp2-week1-routed-harness/runs/smoke/pinned-hydrogen/jobs`
+Share results by running `harbor upload 
+/workspaces/trp2-week1-routed-harness/runs/smoke/pinned-hydrogen/jobs/smoke`
+

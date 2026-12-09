@@ -197,3 +197,21 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
   task unfinished. A model problem, not the router, but it counts against gpt-oss as tier 2.
 - Harbor's trajectory names every step `copperline/auto`; the real model per call is in Pi's session
   file and our trace (P4.8 must read it from there).
+
+## 2026-12-09: Config A stays on Gemini 4 Hydrogen (P1.8a, Samuel's decision)
+- Kimi K2.7 Code (OpenRouter, 9 Dec 12:12 UTC: 0.63 / 3.50 / cached 0.15) costs less on new tokens but
+  twice as much on cached ones; on a warm call from routed-2 it would be ~18% cheaper. Its caching through
+  OpenRouter is untested; Hydrogen's is measured (routed-2: ~90% of each later call read from cache). No
+  independent score found for either model on fresh tasks, so strength is measured in our runs.
+- Hydrogen on Google's free tier was not added as a second route: 5 requests/min and 20/day (P0.2),
+  fewer than one task needs; a mid-task provider change also loses the cache (and G10 ends the session).
+
+## 2026-12-09: Same task, pinned models (freezegun-582, OpenRouter, pace 12/min)
+| Run | Reward | Calls | Cost paid | Cache hit | Wall clock |
+|---|---|---|---|---|---|
+| gpt-oss-120b only (`runs/smoke/pinned-gptoss/`) | 0 | 2 | $0.0021 | 2% | 77 s |
+| Hydrogen only (`runs/smoke/pinned-hydrogen/`) | **1** | 29 | $0.1849 | 77% | 260 s |
+| Router (`runs/smoke/routed-2/`) | 0 | 12 | $0.0844 | 66% | 149 s |
+| Flash Lite only, 9 Dec (`runs/smoke/pi-bundled-2/`) | 1 | 36 | $0 (free tier) | | 221 s |
+- gpt-oss ended both of its sessions the same way: it wrote the next tool call as text inside its
+  thinking and stopped (`stopReason: stop`), so Pi ended the task. 2 of 2 runs. One task only.

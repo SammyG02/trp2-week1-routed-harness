@@ -11,6 +11,7 @@
 # min_cache_tokens: prompts shorter than this are never cached.
 # effort_change_resets_cache: whether changing the reasoning effort loses the cache.
 # uncached_tail_tokens: tokens at the end of the prompt always billed at the input price.
+# observed: what our own runs showed, with the run folder (text; not used in pricing).
 
 models:
   google/gemini-3.5-flash-lite:
@@ -74,4 +75,5 @@ models:
     effort_change_resets_cache: true
     uncached_tail_tokens: 2050
     sources: "OpenRouter /api/v1/models, 8 Dec 2026: 1.50 in, 7.50 out, 0.075 cached read (same as Google's own prices). Cache rules as for google/gemini-4-hydrogen."
-    assumed: "That OpenRouter passes Google's implicit caching through; to confirm from cached tokens in our runs. TTL assumed 5 min."
+    observed: "OpenRouter passes Google's implicit caching through: in runs/smoke/routed-2/ each Hydrogen call after the first read 20,354-25,512 tokens from cache, leaving 2,250-3,301 uncached (9 Dec)."
+    assumed: "TTL assumed 5 min."
