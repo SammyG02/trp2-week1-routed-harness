@@ -40,7 +40,7 @@ three of the four failures; 0.3.0 addresses the fourth.
   results, 0.1.2 removed the summary from the answer key's `submit_finding` call. Sim Hours
   requires that field, so it refused the step. 0.2.0 puts the summary back, worded so that it
   shares no five-word phrase with any milestone and names no fault.
-- **`no_symptom_checks`: addressed in 0.2.0, waiting for the result.** Admission needs a fix check
+- **`no_symptom_checks`: fixed in 0.2.0 (0.3.0 of all three admitted 9 Dec).** Admission needs a fix check
   that sees the symptom. The only check kinds (`deliveries_complete`, `store_no_dead`) read
   built-in message-flow units, and our world was built only from composed components. None of
   the 151 check names we tried was accepted for them. A tutor confirmed on Slack (9 Dec) that
