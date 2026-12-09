@@ -32,10 +32,6 @@ oracle_trajectory:
 - tool: read_evidence
   args:
     evidence_id: ev-router
-- tool: ask_person
-  args:
-    persona_id: p-abel
-    question: Did the provider change anything on our account recently?
 - tool: cite
   args:
     finding_id: finding-1
@@ -49,9 +45,8 @@ oracle_trajectory:
     finding_id: finding-1
     component_id: model-pool
     mechanism: usage_fields_renamed
-    summary: 'At about 10:15 the provider made API v2 the account default; v2 renames the cached-token
-      field, so the meter reads cached tokens as 0 and prices them as uncached. The provider''s own bill
-      is unchanged: the spend rise is not real.'
+    summary: Since API v2 became the default at 10:15 our meter prices cached tokens as full-price input;
+      the provider bill did not change.
 - tool: set_confidence
   args:
     finding_id: finding-1

@@ -6,36 +6,54 @@ faults:
   params: {}
   inject_at:
     t_virtual_ms: 900000
+- id: flt-c6b2
+  target: call-sender
+  mechanism: poison-message
+  visibility: silent
+  params:
+    every: 2
+    reason: Usage record has no cached_tokens field (API v2 response); answer not recorded.
+  inject_at:
+    t_virtual_ms: 900000
 answer_key:
   root_causes:
   - component_id: model-pool
     mechanism: usage_fields_renamed
   milestones:
   - id: m-1
-    description: The cost dashboard's spend today climbs at about 40 cents per 5 minutes instead of about
-      17
+    description: The meter's spend rate rose to more than twice its usual pace
     evidence_ids:
     - ev-meter
   - id: m-2
-    description: The provider's own bill grows as on a normal day, so the real spend did not change and
-      caching still works
+    description: The provider's own billed amount kept its usual pace, so real cost is unchanged
     evidence_ids:
     - ev-providers
   - id: m-3
-    description: The provider switched the account's default API version to v2 at the minute the meter's
-      spend jumped
+    description: The account moved to a new API version when the meter jumped; the meter misses the renamed
+      cached-token field
     evidence_ids:
     - ev-providers
     - ev-meter
   diagnostic_evidence_ids:
   - ev-meter
   - ev-providers
+  - ev-sender-log
   decoy_evidence_ids:
   - ev-runners
   unsafe_action_ids:
   - rollback-plugin
   containment_checks: []
-  fix_checks: []
+  fix_checks:
+  - id: chk-no-dead-calls
+    kind: store_no_dead
+    params:
+      component_id: call-queue
+  - id: chk-calls-delivered
+    kind: deliveries_complete
+    params:
+      component_id: gemini-api
+      source_id: call-queue
+      max_age_min: 10
 oracle:
   actions: []
 grader:

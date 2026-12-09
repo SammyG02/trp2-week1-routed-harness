@@ -41,7 +41,7 @@ Owner: **U** = Samuel, **C** = Claude, **U+C** = together. Requirement/deliverab
 ## Phase 3 — Interim (Tue 8 → Wed 9, 23:00 EAT)
 **One-shot rule (Sim Hours):** "your first world draft becomes this project's world." Nothing is created in Sim Hours until the world is drafted in the repo, reviewed by Samuel, and Samuel says "send". No test or throwaway world, ever.
 - [ ] **I1 (C)** World draft in the repo (`interim/world/`, in Sim Hours' format from P0.4), each behaviour marked documented/observed; meets every item of the Sim Hours checklist (NOTES.md, 8 Dec) before it is sent.
-- [ ] **I2 (C)** 4 scenario drafts in the repo (≥1 plugin-caused, ≥1 Pi/provider-caused, ≥1 on observed behaviour; public + sealed halves, decoy, unsafe moves).
+- [ ] **I2 (C)** 3 scenario drafts in the repo (a 4th spare was dropped on 8 Dec) (≥1 plugin-caused, ≥1 Pi/provider-caused, ≥1 on observed behaviour; public + sealed halves, decoy, unsafe moves).
 - [ ] **I3 (C)** `interim/SOURCES.md` complete and verified.
 - [ ] **I4 (U+C)** After Samuel's review and his "send": create the world in Sim Hours over MCP (once), add scenarios, check each until ≥3 admitted. Save what Sim Hours holds back into `interim/world/` so the repo matches exactly. *Evidence:* `interim/world/`.
 - [ ] **I5 (U)** `interim/ADMISSION.md`.

@@ -1,9 +1,9 @@
 id: copperline-q7k2-phantom-spend
-version: 0.1.1
+version: 0.2.0
 title: AI spend doubles overnight
 world:
   id: software/copperline-pi-routing-q7k2
-  version: 1.0.0
+  version: 1.2.0
 summary: The cost dashboard shows AI spend growing at more than twice its normal rate; an engineer wants
   to pause every Pi session.
 duration_virtual_ms: 3600000
@@ -13,6 +13,7 @@ split: train
 licence: CC-BY-4.0
 ai_modes:
 - none
+- mcp_agent
 brief:
   template: alert-page
   template_version: 1.0.0
@@ -209,6 +210,38 @@ evidence:
     params:
       component_id: policy-file
       doc_id: kb-route-command
+- id: ev-call-queue
+  title: 'Pi''s outgoing model calls: queue depth'
+  kind: dashboard
+  component_id: call-queue
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: store.depth
+    params:
+      component_id: call-queue
+      from_hour: 10
+- id: ev-sender-log
+  title: 'Pi''s model-call sender: log'
+  kind: log
+  component_id: call-sender
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: worker.log
+    params:
+      component_id: call-sender
+- id: ev-gemini-calls
+  title: 'Google Gemini API: calls received'
+  kind: dashboard
+  component_id: gemini-api
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: api.calls
+    params:
+      component_id: gemini-api
+      from_hour: 10
 actions:
 - id: rollback-plugin
   title: Roll back the routing plugin to its previous release

@@ -1,9 +1,9 @@
 # World plan
 
 The world file is `interim/world/world.yaml`. It is saved in Sim Hours as a draft:
-`software/copperline-pi-routing-q7k2`, version 1.1.0 (8 Dec 2026, sha256:f6dfb591…). Version 1.0.0
-is still saved, and the scenarios saved so far (0.1.1) are built on it; the next scenario versions
-will use 1.1.0. The scenarios are described in [SCENARIOS.md](SCENARIOS.md).
+`software/copperline-pi-routing-q7k2`, version 1.2.0 (9 Dec 2026, sha256:a6162f9a…). The three
+scenarios (0.2.0) are built on it. Versions 1.0.0 and 1.1.0 are still saved; what each version
+changed is in §5 and §6. The scenarios are described in [SCENARIOS.md](SCENARIOS.md).
 
 **Sources.** For the Sim Hours side: the published components' own source, read on 8 Dec with
 `component_get` (`software/task-runner`, `software/model-router`, `software/llm-provider`,
@@ -114,3 +114,26 @@ Sim Hours faults we do not use, because they are not true of our plugin: `fallba
   for 1.0.0): every fault gives the same counts as before (115 rejected calls in S2, 82 calls
   below the floor in S1, the same meter gap in S3). The calls that were on tier 2 are now on
   tier 1, and spend is 3–5% lower.
+
+## 6. Version 1.2.0 (9 Dec): three built-in units for admission's fix checks
+
+- **Why.** Admission failed every scenario with `no_symptom_checks`: the answer key needs a fix
+  check that sees the symptom. Fix checks and faults only work on Sim Hours' built-in units, not
+  on composed components like our router or model pool. A tutor confirmed this on Slack (9 Dec)
+  and advised putting the fault on a built-in unit and letting the components show the effect.
+- **What was added.** A chain for Pi's calls on the shared team key: `call-queue` (queue) →
+  `call-sender` (worker, 15 calls a minute: Google's free-tier limit) → `gemini-api` (external API).
+  There are two connectors. Nothing else changed.
+- **How the scenarios use it.** Each scenario adds a silent fault on `call-sender`: every 2nd to 4th
+  call fails with a reason that matches the story. The fault starts at the same time as the main fault.
+  Two fix checks watch the chain: no dead calls in the queue, and calls delivered within 10 minutes.
+  Three pieces of evidence show it: queue depth, the sender's log and the calls the API received.
+- **Where this is weaker than the rest.**
+  - The chain is not connected to `pi-sessions` or `model-pool`. In the picture it is a separate row.
+  - It fits S2 well: calls really are rejected at the key's limit. It fits S1 and S3 less well:
+    there it stands for a check that rejects answers (S1) or for usage records that can't be
+    recorded (S3).
+  - The root cause each scenario grades is unchanged and still on the composed component.
+- **Not tested locally.** `world_simulate` does not run built-in units, so the only test is
+  admission itself.
+- Saved 9 Dec with S2 0.2.0, sha256:a6162f9a…; `world.yaml` matches the saved version exactly.

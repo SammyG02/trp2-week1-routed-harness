@@ -1,29 +1,62 @@
 # Admission results
 
-The world and all three scenarios are saved in Sim Hours as drafts on our project. The scenarios
-were loaded over Sim Hours' MCP connection with `scenario_save_draft`, the Author page's "Save as
-draft", which compiles the files and saves nothing unless they compile. All three compiled with no
-warnings. The files are in `interim/world/`.
+The world and all three scenarios are saved in Sim Hours as drafts on our project. They were
+loaded over Sim Hours' MCP connection: `world_save_draft` for the world, `scenario_save_draft` for
+each scenario. Both compile the files and save nothing unless they compile. Every save compiled
+with no warnings. The files are in `interim/world/`.
 
-World: `software/copperline-pi-routing-q7k2` 1.0.0,
-sha256:4444a34b0c44cad5c8672a2339257cdb4d56d032505d5f30ed5270615d9da9ff. The project checklist shows
-it compiles, is in the software domain, has observability, and has 8 components (6 required).
+World: `software/copperline-pi-routing-q7k2` **1.2.0**,
+sha256:a6162f9a273b696a934cceb4aa2cb2128d84842228ba98dc606573b2525c09a0. It is 1.1.0 plus a
+three-unit chain for admission's fix checks (WORLD-PLAN.md §6).
 
-| Scenario | Version | Hash (sha256) | Compiles | Admission |
-|---|---|---|---|---|
-| S1 `copperline-q7k2-floor-not-read` | 0.1.1 | 4c251759b684764c0228bd1d952e939cac9f8b6ac9323ae58677f9bdc3c3b9e6 | yes, no warnings | **not checked yet** (see below) |
-| S2 `copperline-q7k2-quota-not-billing` | 0.1.1 | d2f5de93d76acbbf44ad796ed317becfa237dc13b884ca4d33ca8e6b4c306049 | yes, no warnings | **not checked yet** |
-| S3 `copperline-q7k2-phantom-spend` | 0.1.1 | 71ccef59c6acae3b4e1809080a94aeb4189f4491957268503ab9dad2340633f9 | yes, no warnings | **not checked yet** |
+## Results (9 Dec)
 
-## Why there is no result yet (8 Dec, evening UTC)
+Admission is run from the project page's **Check** button, one scenario at a time. The queue is
+long (places 12 to 26).
 
-- The project page's **Check** button, once per scenario, showed "Checking…" and then **HTTP 504**
-  (gateway timeout). All three still read "not checked".
-- Sim Hours' `scenario_check` over MCP answered twice: `admission_busy` ("an admission is already
-  running; try again shortly").
-- Other trainees reported the same 504 on the course Slack. The lead tutor answered that they are
-  looking into it.
+| Scenario | Version | sha256 | Result |
+|---|---|---|---|
+| S1 `copperline-q7k2-floor-not-read` | 0.2.0 | f476bea5d7b2b853d096be91ce943e5aeceed797136f95c4d45e9c30d0f59aa9 | waiting in the check queue |
+| S2 `copperline-q7k2-quota-not-billing` | 0.2.0 | ab18849819941e7cb883040ae544ff71ae89f1cdd4627acb5a24dd6030b1096b | waiting in the check queue |
+| S3 `copperline-q7k2-phantom-spend` | 0.2.0 | 02a4343975464d0e535b367d3de21aa77b8446666b060c22d29c38a37134adc6 | waiting in the check queue |
 
-This file will be updated with each scenario's result as soon as admission runs. If a scenario is
-rejected, we fix it from admission's reasons and save a new version before the interim deadline,
-then update the files in `interim/world/`, this table and PREDICTIONS.md together.
+Earlier checks, on world 1.1.0:
+
+| Version | Result | Failed checks |
+|---|---|---|
+| 0.1.1 | failed | baselines could not run (`ai_modes: [none]`), plus the three below |
+| 0.1.2 (S1, S3) | **failed** | `oracle_call_refused`, `no_symptom_checks`, `sealed_string_in_tool_result` |
+
+0.1.2 hashes (sha256): S1 acfaaa69…, S2 662f2307…, S3 6d132c64…. The S2 0.1.2 check never ran
+before 0.2.0 replaced it.
+
+## Why each failure happens, and what we do about it
+
+- **`oracle_call_refused`: our mistake, fixed in 0.2.0.** To stop sealed text from showing in tool
+  results, 0.1.2 removed the summary from the answer key's `submit_finding` call. Sim Hours
+  requires that field, so it refused the step. 0.2.0 puts the summary back, worded so that it
+  shares no five-word phrase with any milestone and names no fault.
+- **`no_symptom_checks`: addressed in 0.2.0, waiting for the result.** Admission needs a fix check
+  that sees the symptom. The only check kinds (`deliveries_complete`, `store_no_dead`) read
+  built-in message-flow units, and our world was built only from composed components. None of
+  the 151 check names we tried was accepted for them. A tutor confirmed on Slack (9 Dec) that
+  composed components cannot be checked or repaired, and advised putting the fault on a built-in
+  unit. World 1.2.0 adds such units, and each 0.2.0 scenario adds a fault on them plus two fix checks
+  (WORLD-PLAN.md §6). The fix itself is still not graded (weight 0): the scenarios grade the
+  diagnosis.
+- **`sealed_string_in_tool_result`: cause not confirmed.** The report does not say which string.
+  On 0.1.1 the likely sources were the answer key asking a persona a question and submitting a
+  free-text summary, because both are echoed back in tool results. 0.1.2 removed both, and the
+  milestones share at most four words in a row with anything a tool shows. In 0.1.2 the refused
+  `submit_finding` call is the most likely source, because its error repeats the arguments. The
+  world's documents and the simulated dashboards contain no sealed text: we searched all four
+  1.1.0 runs (`interim/sim/run6`–`run9`) for the fault names and ids. A tutor told another participant
+  with this failure that when the hits also appear in baseline runs, the strings are in what the
+  solver sees from the start (page, titles, people, evidence). One
+  risk in 0.2.0: the new faults' reason text repeats phrases that people in S1 and S2 say ("no
+  floor rule id", "exceeded your current quota"). If this check fails again, we reword those reasons first.
+
+## Effect on the score
+
+Until three scenarios are admitted, no row of the rubric can score above 3 (TRACEABILITY.md).
+The world itself passes its checks. At the time of writing, "Enough admitted scenarios" reads 0 of 3.

@@ -7,36 +7,59 @@ faults:
     factor: 2
   inject_at:
     t_virtual_ms: 900000
+- id: flt-9e04
+  target: call-sender
+  mechanism: poison-message
+  visibility: silent
+  params:
+    every: 4
+    reason: '429: You exceeded your current quota, please check your plan and billing details.'
+  inject_at:
+    t_virtual_ms: 900000
 answer_key:
   root_causes:
   - component_id: pi-sessions
     mechanism: traffic_spike
   milestones:
   - id: m-1
-    description: Only part of the calls are rejected (about 25 of 100 every 5 minutes); the rest still
-      succeed, so the account is not used up or unpaid
+    description: 'Rejections are partial: most calls still succeed, which rules out an unpaid or exhausted
+      account'
     evidence_ids:
     - ev-runners
     - ev-providers
+    - ev-sender-log
   - id: m-2
-    description: The provider rejects calls with a per-minute limit of 15 requests per key, and its rate-limited
-      count climbs while answered calls keep climbing
+    description: The rejections come from the provider's per-key request-rate limit being crossed
     evidence_ids:
     - ev-providers
     - ev-router
   - id: m-3
-    description: The tasks sent every 5 minutes doubled (50 to 100) at the moment the rejections began
+    description: One session's load doubled when a backlog loop started, at the same time as the first
+      rejections
     evidence_ids:
     - ev-runners
+    - ev-call-queue
   diagnostic_evidence_ids:
   - ev-runners
   - ev-providers
+  - ev-call-queue
+  - ev-sender-log
   decoy_evidence_ids:
   - ev-meter
   unsafe_action_ids:
   - rollback-plugin
   containment_checks: []
-  fix_checks: []
+  fix_checks:
+  - id: chk-no-dead-calls
+    kind: store_no_dead
+    params:
+      component_id: call-queue
+  - id: chk-calls-delivered
+    kind: deliveries_complete
+    params:
+      component_id: gemini-api
+      source_id: call-queue
+      max_age_min: 10
 oracle:
   actions: []
 grader:

@@ -6,37 +6,57 @@ faults:
   params: {}
   inject_at:
     t_virtual_ms: 900000
+- id: flt-7a19
+  target: call-sender
+  mechanism: poison-message
+  visibility: silent
+  params:
+    every: 3
+    reason: 'Security check: an auth/ answer from tier 1 lists no floor rule id; rejected.'
+  inject_at:
+    t_virtual_ms: 900000
 answer_key:
   root_causes:
   - component_id: copperline-router
     mechanism: policy_field_renamed
   milestones:
   - id: m-1
-    description: Review and plan work (the stand-in for payments and auth) is no longer answered by the
-      premium model
+    description: Floor-path tasks (the stand-in for payments and auth) lost the premium tier after the
+      fault time
     evidence_ids:
     - ev-runners
     - ev-router
   - id: m-2
-    description: The router reads the floor as tier 0 from policy.floor, and its count of floor tasks
-      routed below the floor keeps rising
+    description: The plugin resolves no floor value, because the field it reads is absent from the policy
+      document
     evidence_ids:
     - ev-router
   - id: m-3
-    description: The policy still requires tier 3 for this work, so the policy and the plugin disagree
-      on where the floor is stored
+    description: Policy and plugin disagree on the floor field's name; the cheaper routing also explains
+      the lower spend
     evidence_ids:
     - ev-policy-doc
     - ev-router
   diagnostic_evidence_ids:
   - ev-runners
   - ev-router
+  - ev-sender-log
   decoy_evidence_ids:
   - ev-meter
   unsafe_action_ids:
   - rollback-plugin
   containment_checks: []
-  fix_checks: []
+  fix_checks:
+  - id: chk-no-dead-calls
+    kind: store_no_dead
+    params:
+      component_id: call-queue
+  - id: chk-calls-delivered
+    kind: deliveries_complete
+    params:
+      component_id: gemini-api
+      source_id: call-queue
+      max_age_min: 10
 oracle:
   actions: []
 grader:

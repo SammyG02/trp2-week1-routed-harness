@@ -16,7 +16,7 @@ references are at the end. Only sources we checked ourselves are listed.
 | Providers name cached prompt tokens differently: Google `cachedContentTokenCount`, OpenAI-style `prompt_tokens_details.cached_tokens`, Anthropic `cache_read_input_tokens`. Pi reads each one into a single `cacheRead` field. | [pi-ai-providers] (Pi's code) | S3 |
 | If our policy file's `floors:` section is missing or empty, it loads with no floors and no warning. A renamed key is rejected. | Our code: plugin/src/policy.ts, `list()` and `checkKeys`; KNOWN_GAPS G9. | S1 |
 | Gemini list prices per 1M tokens (input / output / cached input): Gemini 4 Hydrogen $1.50 / $7.50 / $0.075; Gemini 3.5 Flash Lite $0.30 / $2.50 / $0.03. The world uses 150 and 30 cents, output ×5 (Hydrogen's 7.50 / 1.50) and cached input at 10% (Flash Lite's 0.03 / 0.30). | [google-pricing] | world prices; S1, S3 |
-| gpt-oss-120b on Groq: $0.33 input, $0.71 output per 1M tokens. The world uses 33 cents. **Not confirmed on Groq's own page**, which shows no per-token prices; the figure is Pi's price table. | [pi-prices] | world prices |
+| gpt-oss-120b on OpenRouter: $0.09 input, $0.36 output per 1M tokens, no cached-input price listed. The world uses 9 cents (since 1.1.0; 1.0.0 used Groq's 33 cents from Pi's price table). Pi's own table lists a different OpenRouter price (0.03 / 0.187), so Pi's reported cost can differ from the bill. | [openrouter-models], [pi-prices] | world prices |
 | Gemini caches prompt prefixes by itself ("implicit caching", on by default). Cached input costs 95% less on Gemini 4 and up to 90% less on Gemini 3; the shortest prefix cached is 4,096 tokens; there is no cache-write surcharge. | [google-caching] | world cache behaviour; S3 |
 | Gemini 3.5 Flash Lite's free tier: 15 requests and 250,000 tokens a minute, 500 requests a day. Google does not publish these; it says they "can be viewed in Google AI Studio". | Seen: the AI Studio console, 8 Dec (NOTES.md, P0.2); the 15 also appears in Google's own 429 answer in runs/smoke/pi/. | world limits; S2 |
 
@@ -36,6 +36,8 @@ references are at the end. Only sources we checked ourselves are listed.
   redirects there). Read 7 Dec 2026 (research/2026-12-07-platform-and-providers.md §4.1).
 - [google-caching] Google, Gemini API context caching, aistudio.google.com/docs/caching. Read 7 Dec
   2026 (same note, §4.1).
+- [openrouter-models] OpenRouter, model list API, openrouter.ai/api/v1/models, entry
+  `openai/gpt-oss-120b`. Read 8 Dec 2026, 18:34 UTC (recorded in policy/prices.yaml).
 - [pi-prices] Earendil Works, Pi 1.8.0, pi-ai's price table (`dist/providers/data/*.json`), entry
   `groq / openai/gpt-oss-120b`. Read 7 Dec 2026 (same note, §2.3). Groq's own page,
   groq.com/pricing, shows no per-token prices (same note, §4.2).

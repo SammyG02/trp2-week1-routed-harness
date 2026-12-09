@@ -1,4 +1,9 @@
-# Version 1.1.0, saved in Sim Hours as a draft on 8 Dec 2026 (hash sha256:f6dfb591…).
+# Version 1.2.0, saved in Sim Hours as a draft on 9 Dec 2026 together with scenario S2 0.2.0.
+#   It is 1.1.0 plus three built-in units (call-queue -> call-sender -> gemini-api) and their two
+#   connectors, so that admission's fix checks have something to observe (interim/ADMISSION.md).
+#   The chain is not connected to pi-sessions or model-pool: it stands in for Pi's calls on the
+#   team key, and connecting it is left for the final.
+# Version 1.1.0 (saved 8 Dec, hash sha256:f6dfb591…) and 1.0.0 are in git history.
 # Version 1.0.0 (saved 8 Dec 17:01 UTC, hash sha256:4444a34b…) is in git history (commit 8724138).
 # What changed from 1.0.0 and why: interim/WORLD-PLAN.md, "Version 1.1.0".
 # Copperline's agent platform as the people who run it see it (Interim doc, "The world").
@@ -10,7 +15,7 @@
 # Prices and cache behaviour: policy/prices.yaml and README "Model pool" (policy v0.2.0, 8 Dec).
 # Load and spend of this file are worked out by scripts/world_day_cost.py (offline, not Sim Hours).
 id: software/copperline-pi-routing-q7k2   # unique suffix: ids must be unique across the cohort (lead tutor, Slack, 8 Dec)
-version: 1.1.0
+version: 1.2.0
 domain: software
 title: Copperline agent platform with routed Pi
 
@@ -195,6 +200,48 @@ components:
         owner: dev-tools
     layout: {row: 2, col: 1}
 
+  # --- Pi's calls on the shared team key (built-in units, added in 1.2.0) ---
+  # Sim Hours' fix checks (store_no_dead, deliveries_complete) only read built-in message-flow
+  # units, so the scenarios' observable symptom lives here. Limit 15 a minute: Google's free tier.
+  - id: call-queue
+    use: builtin/queue@1
+    title: Pi's outgoing model calls (team key)
+    props:
+      team: ai-platform
+      rate_per_min: 10
+      max_attempts: 3
+      retry_after_min: 1
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      card:
+        purpose: "Holds each Pi session's model calls on the shared team key until they are sent; a call that keeps failing ends here as dead"
+        owner: ai-platform
+    layout: {row: 4, col: 1}
+
+  - id: call-sender
+    use: builtin/worker@1
+    title: Pi's model-call sender
+    props:
+      team: ai-platform
+      source: call-queue
+      target: gemini-api
+      batch_per_min: 15
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      card:
+        purpose: "Sends queued model calls to the provider with the team key and records each answer"
+        owner: ai-platform
+    layout: {row: 4, col: 3}
+
+  - id: gemini-api
+    use: builtin/external_api@1
+    title: Google Gemini API (tier 1 endpoint)
+    props:
+      team: vendor
+      ports: [{id: in, direction: in}, {id: out, direction: out}]
+      card:
+        purpose: "Google's generateContent endpoint for the tier 1 model on the free tier"
+        owner: vendor
+    layout: {row: 4, col: 5}
+
 connectors:
   - {id: tasks, from: pi-sessions.tasks_out, to: copperline-router.tasks_in, kind: query}
   - {id: requests, from: copperline-router.requests_out, to: model-pool.requests_in, kind: query}
@@ -202,6 +249,8 @@ connectors:
   - {id: results, from: copperline-router.results_out, to: pi-sessions.results_in, kind: query}
   - {id: usage, from: model-pool.usage_out, to: cost-meter.usage_in, kind: stream}
   - {id: cost-alerts, from: cost-meter.alerts_out, to: oncall-chat.alerts_in, kind: stream}
+  - {id: calls-out, from: call-queue.out, to: call-sender.in, kind: query}
+  - {id: calls-sent, from: call-sender.out, to: gemini-api.in, kind: query}
 
 context:
   company: Copperline

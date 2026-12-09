@@ -3,13 +3,13 @@
 Dated decisions and results. Each fact says how it was checked. Unverified points are marked and
 stay out of graded documents. Numbers come from scripts and run files, not typed by hand.
 
-**In short (as of 8 Dec, evening):**
+**In short (as of 9 Dec):**
 - Runs happen on a PC in a local Docker setup. One test task passed with Harbor's oracle (P1.2),
   with Pi on Gemini (P1.3), and with Pi plus our request pacer.
 - Google's free tier allows 15 requests a minute. Pi ends a session on that 429 instead of waiting
   (KNOWN_GAPS G10). Our pacer keeps Pi at 12 a minute, and that run had no 429.
-- The Interim world and three scenarios are saved in Sim Hours as drafts (not submitted).
-  Predictions are in PREDICTIONS.md.
+- The Interim world (1.2.0) and three scenarios (0.2.0) are saved in Sim Hours as drafts (not
+  submitted). Admission results are pending (interim/ADMISSION.md). Predictions are in PREDICTIONS.md.
 
 ## 2026-12-07 (Mon): setup decisions
 - Versions: Pi 1.8.0 (needs Node ≥22.19), Harbor 0.28.0 (needs Python ≥3.12). *How:* npm and PyPI.
@@ -157,3 +157,10 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
   tier 1 error can happen (tier 1 got 0 calls in 1.0.0). Validated with no issues, sha256:f6dfb591….
 - Same faults, same counts in four new runs (`interim/sim/run6`–`run9`); spend 3–5% lower. Details:
   interim/WORLD-PLAN.md §5. The scenarios still pin 1.0.0 until they are re-saved.
+
+## 2026-12-09: world 1.2.0 and scenarios 0.2.0 (for `no_symptom_checks`)
+- Fix checks only work on built-in units (a tutor confirmed this on Slack), so 1.2.0 adds a
+  queue → sender → Gemini API chain. Each scenario adds a fault on the sender and two fix checks.
+  Details: interim/WORLD-PLAN.md §6.
+- All three scenarios saved as 0.2.0 with no warnings; admission results are pending
+  (interim/ADMISSION.md).

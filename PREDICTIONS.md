@@ -30,7 +30,7 @@ it goes into FAILURES.md, but it does not count for that scenario.
 |---|---|---|
 | S2 `copperline-q7k2-quota-not-billing`: "Pi sessions stop with 'quota exceeded'" | Pi and the provider | **0.60** |
 | S3 `copperline-q7k2-phantom-spend`: "AI spend doubles overnight" | the provider (read by Pi and our plugin) | **0.10** |
-| S1 `copperline-q7k2-floor-not-read`: "Auth work answered by the standard model" | our plugin | **0.03** |
+| S1 `copperline-q7k2-floor-not-read`: "Auth work answered by the cheapest model" | our plugin | **0.03** |
 
 ---
 
@@ -94,7 +94,7 @@ high and our cache rate would show 0. That is the same mistake the scenario's co
 
 ---
 
-## S1 `copperline-q7k2-floor-not-read`: "Auth work answered by the standard model" (0.03)
+## S1 `copperline-q7k2-floor-not-read`: "Auth work answered by the cheapest model" (0.03)
 
 **Counts as happened if:** our plugin runs with a policy that has **no floors**. Then work that
 touched `payments/` or `auth/` runs on a model below tier 3, and the decision record does not show

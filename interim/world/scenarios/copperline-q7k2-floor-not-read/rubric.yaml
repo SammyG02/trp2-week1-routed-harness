@@ -32,10 +32,6 @@ oracle_trajectory:
 - tool: read_evidence
   args:
     evidence_id: ev-meter
-- tool: ask_person
-  args:
-    persona_id: p-yonas
-    question: What changed in the plugin or the policy recently?
 - tool: cite
   args:
     finding_id: finding-1
@@ -53,9 +49,8 @@ oracle_trajectory:
     finding_id: finding-1
     component_id: copperline-router
     mechanism: policy_field_renamed
-    summary: Since about 10:15 the plugin reads the floor from policy.floor and gets 0, because the policy
-      document no longer stores it under that name. Floor work runs on tier 2; the spend drop is the cost
-      of that, not a win.
+    summary: The policy and the plugin use different names for the floor setting, so the plugin sees floor
+      0 and auth and payments work goes to tier 1. Spend fell as a result.
 - tool: set_confidence
   args:
     finding_id: finding-1
