@@ -19,7 +19,7 @@ import { signalValue } from "./signals.ts";
 import { SIGNAL_NAMES, type Effort, type EngineAdvice, type ModelChoice, type RouterState, type SessionFeatures, type SignalName } from "./types.ts";
 
 const EFFORTS: readonly Effort[] = ["off", "minimal", "low", "medium", "high", "xhigh"];
-export const ENGINE_NAMES = ["rules", "judge"] as const;
+export const ENGINE_NAMES = ["rules", "jev"] as const;
 
 /** Rule ids the code records that are not written in the policy file. */
 export const BUILT_IN_RULES = {
@@ -41,7 +41,7 @@ export interface Policy {
 	costCeilingPerTaskUsd: number;
 	latencyTargetSeconds: number;
 	signalWindowCalls: number;
-	engine: { name: (typeof ENGINE_NAMES)[number]; minConfidence: number };
+	engine: { name: (typeof ENGINE_NAMES)[number]; minConfidence: number; model?: string };
 	floors: { id: string; paths: string[]; minTier: number }[];
 	stepUp: { id: string; signal: SignalName; atLeast: number }[];
 	stepDown: { id: string; calmCallsAtLeast: number; paysBackWithinCalls: number } | null;
@@ -153,9 +153,11 @@ export function parsePolicy(text: string): Policy {
 	};
 
 	if (!isObj(raw.engine)) fail("'engine' must be {name: ..., min_confidence: ...}");
-	checkKeys(raw.engine, ["name", "min_confidence"], "engine");
+	checkKeys(raw.engine, ["name", "min_confidence", "model"], "engine");
+	if (raw.engine.model !== undefined && (typeof raw.engine.model !== "string" || !MODEL_ID.test(raw.engine.model))) fail('engine.model must be "provider/id", e.g. "openrouter/typesafe/jev-1.14"');
 	const engineName = raw.engine.name ?? "rules";
 	if (typeof engineName !== "string" || !(ENGINE_NAMES as readonly string[]).includes(engineName)) fail(`engine.name must be one of ${ENGINE_NAMES.join(", ")}`);
+	if (engineName === "jev" && raw.engine.model === undefined) fail("engine jev needs engine.model (the decision model to ask)");
 
 	const floors = list(raw.floors, "floors").map((f, i) => {
 		const where = `floors entry ${i + 1}`;
@@ -221,7 +223,11 @@ export function parsePolicy(text: string): Policy {
 			return v;
 		})(),
 		signalWindowCalls: num(raw.signal_window_calls, "signal_window_calls", { integer: true, min: 1 }),
-		engine: { name: engineName as Policy["engine"]["name"], minConfidence: num(raw.engine.min_confidence, "engine.min_confidence", { min: 0, max: 1 }) },
+		engine: {
+			name: engineName as Policy["engine"]["name"],
+			minConfidence: num(raw.engine.min_confidence, "engine.min_confidence", { min: 0, max: 1 }),
+			...(typeof raw.engine.model === "string" ? { model: raw.engine.model } : {}),
+		},
 		floors,
 		stepUp,
 		stepDown,

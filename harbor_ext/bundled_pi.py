@@ -12,7 +12,9 @@ same way Harbor installs it (npm -g --ignore-scripts). This agent:
   2. copies the bundle into the container and checks the sha256 again there;
   3. unpacks it into ~/.pi-bundle and writes ~/.nvm/nvm.sh as a one-line PATH setting, because
      Harbor's Pi agent runs every Pi command as ". ~/.nvm/nvm.sh; pi ...";
-  4. runs "pi --version", as Harbor's own install does.
+  4. writes ~/.pi/agent/settings.json with cacheWarming "off": Pi's default ("idle") may send extra
+     cache-refresh requests, which would add cost and cache reads that no task call made;
+  5. runs "pi --version", as Harbor's own install does.
 Nothing else in Harbor's Pi agent or in PacedPi changes: same run command, same max_turns and
 pacer extension, same model and keys. A, B and Best all install Pi this way.
 
@@ -83,6 +85,9 @@ def install_command(sha256: str) -> str:
         # Harbor runs Pi as ". ~/.nvm/nvm.sh; pi ...": make that file put the bundle on PATH.
         f"printf '%s\\n' {shlex.quote('export PATH=\"$HOME/.pi-bundle/bin:$PATH\"')} > \"$HOME/.nvm/nvm.sh\"; "
         ". \"$HOME/.nvm/nvm.sh\"; "
+        # Same Pi settings for A, B and Best: no cache-warming requests (Pi docs/settings.md).
+        'mkdir -p "$HOME/.pi/agent"; '
+        "printf '%s\\n' '{\"cacheWarming\": \"off\"}' > \"$HOME/.pi/agent/settings.json\"; "
         "pi --version"
     )
 

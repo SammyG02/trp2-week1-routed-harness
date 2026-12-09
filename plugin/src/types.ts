@@ -69,6 +69,20 @@ export interface SessionFeatures {
 	latestAt: number;
 	/** Usage of every model call still in the messages. */
 	calls: CallUsage[];
+	/** The latest steps, clipped, for engines that read them (never the task text). */
+	steps?: RecentSteps;
+}
+
+/** What the agent did last, as an engine may see it. Text is clipped; the task text is not here. */
+export interface RecentSteps {
+	/** Tool calls of the latest answer: "name: arguments" (clipped). */
+	lastActions: string[];
+	/** Results of those calls: text (clipped) and whether the tool reported an error. */
+	lastResults: { text: string; isError: boolean }[];
+	/** Tool calls of the answer before. */
+	previousActions: string[];
+	/** The agent's own visible note in its latest answer (clipped). */
+	lastNote: string;
 }
 
 /** An engine's advice. Advice only: the policy decides. */
@@ -77,12 +91,34 @@ export interface EngineAdvice {
 	/** 0..1 */
 	confidence: number;
 	reason: string;
+	/** Engines that call a model: what that call used (added to Pi's session usage and the trace). */
+	usage?: { provider: string; model: string; input: number; output: number; costUsd: number } | null;
+	/** Engine-specific detail for the trace (e.g. the classifier's probabilities). */
+	detail?: Record<string, unknown>;
+}
+
+/** What Pi lends an engine for one call (only engines that call a model need it). */
+export interface EngineContext {
+	classify?: (
+		model: { provider: string; id: string },
+		context: { state: Record<string, unknown>; questions: Record<string, unknown> },
+		options?: { signal?: AbortSignal },
+	) => Promise<ClassifierResultLike>;
+	signal?: AbortSignal;
+}
+export interface ClassifierResultLike {
+	provider?: string;
+	model?: string;
+	answers: Record<string, { type?: string; choice?: string; probabilities?: Record<string, number>; confidence?: number } | undefined>;
+	usage?: { input?: number; output?: number; cost?: { total?: number } };
+	stopReason: string;
+	errorMessage?: string;
 }
 
 /** Every engine implements this. Swapping engines needs no change to the policy. */
 export interface Engine {
 	name: string;
-	advise(features: SessionFeatures): Promise<EngineAdvice>;
+	advise(features: SessionFeatures, ctx?: EngineContext): Promise<EngineAdvice>;
 }
 
 /** Router state carried from one call to the next. Pi stores it as JSON on the session branch, so

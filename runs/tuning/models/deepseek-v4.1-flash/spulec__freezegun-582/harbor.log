@@ -1,0 +1,26 @@
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:03:21 0:00:00
+swe-rebench/swe-rebench-leaderboard • pi • deepseek/deepseek-v4.1-flash
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 3m 21s
+Results written to 
+/workspaces/trp2-week1-routed-harness/runs/tuning/models/deepseek-v4.1-flash/spu
+lec__freezegun-582/jobs/smoke/result.json
+Inspect results by running `harbor view 
+/workspaces/trp2-week1-routed-harness/runs/tuning/models/deepseek-v4.1-flash/spu
+lec__freezegun-582/jobs`
+Share results by running `harbor upload 
+/workspaces/trp2-week1-routed-harness/runs/tuning/models/deepseek-v4.1-flash/spu
+lec__freezegun-582/jobs/smoke`
+

@@ -11,7 +11,7 @@
 //   compactionSummary message comes after it), so the next request starts with a cold cache.
 
 import { computeSignals, type PiMessageLike } from "./signals.ts";
-import type { SessionFeatures } from "./types.ts";
+import type { RecentSteps, SessionFeatures } from "./types.ts";
 
 const CHARS_PER_TOKEN = 4;
 
@@ -33,6 +33,47 @@ export function messageChars(m: unknown): number {
 		if (b.type === "toolCall") n += JSON.stringify(b.arguments ?? {}).length + String(b.name ?? "").length;
 	}
 	return n;
+}
+
+const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}…` : s);
+
+function textOf(content: unknown): string {
+	if (typeof content === "string") return content;
+	if (!Array.isArray(content)) return "";
+	return content
+		.filter((b) => isObj(b) && b.type === "text" && typeof b.text === "string")
+		.map((b) => (b as { text: string }).text)
+		.join("\n");
+}
+
+function actionsOf(m: PiMessageLike): { id: string; text: string }[] {
+	if (!Array.isArray(m.content)) return [];
+	return m.content
+		.filter((b): b is Record<string, unknown> => isObj(b) && b.type === "toolCall")
+		.map((b) => ({ id: String(b.id ?? ""), text: clip(`${String(b.name ?? "?")}: ${JSON.stringify(b.arguments ?? {})}`, 300) }));
+}
+
+/** The latest steps for engines: the last answer's tool calls and their results, the answer before. */
+export function recentSteps(msgs: readonly PiMessageLike[]): RecentSteps {
+	const answers: number[] = [];
+	msgs.forEach((m, i) => {
+		if (isObj(m) && m.role === "assistant") answers.push(i);
+	});
+	const last = answers.length ? answers[answers.length - 1] : -1;
+	const prev = answers.length > 1 ? answers[answers.length - 2] : -1;
+	if (last < 0) return { lastActions: [], lastResults: [], previousActions: [], lastNote: "" };
+	const lastActions = actionsOf(msgs[last]);
+	const ids = new Set(lastActions.map((a) => a.id));
+	const lastResults = msgs
+		.slice(last + 1)
+		.filter((m) => isObj(m) && m.role === "toolResult" && ids.has(String(m.toolCallId ?? "")))
+		.map((m) => ({ text: clip(textOf(m.content), 600), isError: m.isError === true }));
+	return {
+		lastActions: lastActions.map((a) => a.text),
+		lastResults,
+		previousActions: prev >= 0 ? actionsOf(msgs[prev]).map((a) => a.text) : [],
+		lastNote: clip(textOf(msgs[last].content), 300),
+	};
 }
 
 export function buildFeatures(messages: readonly unknown[], opts: { windowCalls: number; workspaceRoot: string | null; nowMs: number }): SessionFeatures {
@@ -81,5 +122,6 @@ export function buildFeatures(messages: readonly unknown[], opts: { windowCalls:
 		compactedSinceLastCall: compacted,
 		latestAt: sig.latestAt,
 		calls: sig.calls,
+		steps: recentSteps(msgs),
 	};
 }

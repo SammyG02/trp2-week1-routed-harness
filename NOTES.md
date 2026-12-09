@@ -246,3 +246,15 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
   (receipt estimate pinned to Hydrogen $0.0466). Flash Lite found the bug in upstream code it downloaded,
   wrote "Let's verify this fix." and ended its turn with no tool call, so Pi ended the task. Same early-stop
   pattern as gpt-oss, other model. (Flash Lite pinned on Google's API solved this task on 9 Dec: one sample each.)
+
+## 2026-12-09: DeepSeek V4.1 Flash, engine 2 (jev), cache warming off
+- DeepSeek V4.1 Flash pinned on freezegun-582 (`runs/tuning/models/deepseek-v4.1-flash/`): **reward 1**, 36 calls,
+  $0.0133, 89% of input from cache, 260 s. The first cheap model to solve it through OpenRouter. Policy v0.5.0:
+  tier 1 = DeepSeek V4.1 Flash, tier 2 = Hydrogen (two model makers; G12 narrowed to "one API, OpenRouter").
+- Engine 2 `jev` (`plugin/src/engines/jev.ts`): asks Jev 1.14 which kind of step comes next (explore / change /
+  verify / finish) from the latest tool calls, results and the agent's note, never the task text; change ->
+  top tier. Live in Pi (`experiments/engine-jev/`): answers 0.51-0.94 confident, ~$0.00003 a call, usage added
+  with `pi.appendUsage` and traced as `engine_usage`. First try failed: classify() needs the catalog entry
+  from `findOfType("classifier", ...)`, not just provider and id.
+- `harbor_ext/bundled_pi.py` writes Pi's `cacheWarming: "off"` for A, B and Best (Pi's default "idle" can add
+  refresh calls; none were seen in our sessions so far).

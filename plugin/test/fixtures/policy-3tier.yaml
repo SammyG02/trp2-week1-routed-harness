@@ -58,7 +58,7 @@ latency_target_seconds: 60
 signal_window_calls: 8
 
 engine:
-  # Which engine gives advice: "rules" (no AI) or "judge" (a cheap AI model). Swapping engines
+  # Which engine gives advice: "rules" (no AI) or "jev" (a hosted decision model; fixture renamed from "judge"). Swapping engines
   # needs no change anywhere else in this file.
   name: rules
   # Advice less confident than this is ignored.

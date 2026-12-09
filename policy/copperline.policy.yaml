@@ -29,17 +29,18 @@
 #   STATE-INVALID-RESET            the saved router state was unreadable: started over
 # These ids are reserved: a rule below may not use them.
 
-version: "0.4.0"   # 0.4.0 (9 Dec): tier 1 through OpenRouter too: a step down to Google's own API failed (NOTES.md 9 Dec);
+version: "0.5.0"   # 0.5.0 (9 Dec): tier 1 DeepSeek V4.1 Flash (solved freezegun-582 pinned; two model makers); engine jev available;
+                   # 0.4.0 (9 Dec): 0.4.0 (9 Dec): tier 1 through OpenRouter too: a step down to Google's own API failed (NOTES.md 9 Dec);
                    # 0.3.0 (9 Dec): two tiers, gpt-oss-120b removed (it failed freezegun-582 in 3 of 3 sessions, NOTES.md 9 Dec);
                    # 0.2.0 (8 Dec): tiers 2 and 3 through OpenRouter; 0.1.0 had them on Groq and Google (commit f0e0c1c)
 
 # Which models may be used, from cheapest (tier 1) to strongest (tier 3).
 # Pool chosen 8 Dec (P1.8), changed 9 Dec: both tiers paid through OpenRouter, so a switch in either direction
 # goes to the same API (Google's own API rejects another model's replayed tool calls: NOTES.md 9 Dec).
-# Tier 2 costs 5x tier 1 per input token, 3x per output token. Both models are made by Google (KNOWN_GAPS G12).
+# Tier 2 costs 12.5x tier 1 per input token, 15.6x per output token. Two model makers: DeepSeek and Google.
 # Prices and cache behaviour of each model are in policy/prices.yaml.
 tiers:
-  1: { model: openrouter/google/gemini-3.5-flash-lite, effort: low }
+  1: { model: openrouter/deepseek/deepseek-v4.1-flash, effort: low }
   2: { model: openrouter/google/gemini-4-hydrogen, effort: medium }
 
 # Tier used for the first call of a task (unless confident engine advice or a floor says otherwise).
@@ -58,9 +59,11 @@ latency_target_seconds: 60
 signal_window_calls: 8
 
 engine:
-  # Which engine gives advice: "rules" (no AI) or "judge" (a cheap AI model). Swapping engines
-  # needs no change anywhere else in this file.
+  # Which engine gives advice: "rules" (no AI model) or "jev" (TypeSafe's Jev decision model through
+  # OpenRouter, about $0.00003 a call). Swapping engines needs no change anywhere else in this file;
+  # COPPERLINE_ENGINE=<name> or `/route engine <name>` swaps it for one session.
   name: rules
+  model: openrouter/typesafe/jev-1.14
   # Advice less confident than this is ignored.
   min_confidence: 0.6
 

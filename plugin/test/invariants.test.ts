@@ -40,7 +40,7 @@ function randomPolicy(r: ReturnType<typeof rng>): { policy: Policy; prices: Retu
 		`cost_ceiling_per_task_usd: ${r.pick([0, 0.001, 0.05, 1, 100])}`,
 		`latency_target_seconds: ${r.pick([1, 60, 0.5])}`,
 		`signal_window_calls: ${r.int(1, 10)}`,
-		`engine: {name: ${r.pick(["rules", "judge"])}, min_confidence: ${r.pick([0, 0.3, 0.6, 1])}}`,
+		`engine: {name: ${r.pick(["rules", "jev"])}, model: openrouter/typesafe/jev-1.14, min_confidence: ${r.pick([0, 0.3, 0.6, 1])}}`,
 		floors.length ? "floors:\n" + floors.join("\n") : "",
 		ups.length ? "step_up:\n" + ups.join("\n") : "",
 		r.chance(0.8) ? `step_down: [{id: DOWN, calm_calls_at_least: ${r.int(0, 8)}, pays_back_within_calls: ${r.int(0, 10)}}]` : "",

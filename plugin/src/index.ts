@@ -21,13 +21,14 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createJevEngine } from "./engines/jev.ts";
 import { createRulesEngine } from "./engines/rules.ts";
 import { listCostUsd } from "./cost.ts";
 import { buildFeatures } from "./features.ts";
 import { explainDecision, receiptText, taskReceipt } from "./receipt.ts";
 import { decide, loadPolicy, type Decision, type Policy } from "./policy.ts";
 import { signalValue } from "./signals.ts";
-import { SIGNAL_NAMES, type CallUsage, type EngineAdvice, type ModelChoice, type SessionFeatures } from "./types.ts";
+import { SIGNAL_NAMES, type CallUsage, type Engine, type EngineAdvice, type EngineContext, type ModelChoice, type SessionFeatures } from "./types.ts";
 
 export const PLUGIN_VERSION = "0.2.0";
 export const PROVIDER = "copperline";
@@ -40,6 +41,7 @@ interface PiModel {
 }
 interface RouteRequest {
 	reason: "user" | "continuation" | "retry" | "direct";
+	signal?: AbortSignal;
 	previous?: { model: PiModel; thinkingLevel?: string };
 	failed?: { model: PiModel; thinkingLevel?: string; message?: { stopReason?: string; errorMessage?: string } };
 	state?: unknown;
@@ -47,7 +49,13 @@ interface RouteRequest {
 }
 interface RouteContext {
 	cwd?: string;
-	modelRegistry: { find(provider: string, id: string): PiModel | undefined };
+	modelRegistry: {
+		find(provider: string, id: string): PiModel | undefined;
+		/** Pi 1.8.0: ask a decision model (type "classifier"); used by the jev engine. */
+		classify?: (model: unknown, context: unknown, options?: unknown) => ReturnType<NonNullable<EngineContext["classify"]>>;
+		/** Pi 1.8.0: a catalog entry of a non-chat type; classify() needs the classifier's own entry. */
+		findOfType?(type: string, provider: string, id: string): unknown;
+	};
 	sessionManager?: { getSessionId?(): string | undefined; getEntries?(): readonly unknown[] };
 }
 interface CommandContext {
@@ -62,6 +70,8 @@ export interface PiLike {
 		route(request: RouteRequest, ctx: RouteContext): Promise<{ model: PiModel; thinkingLevel: string; state?: unknown }>;
 	}): void;
 	registerCommand(name: string, def: { description?: string; handler(args: string, ctx: CommandContext): Promise<void> | void }): void;
+	/** Pi 1.8.0: add usage the session's own messages do not carry (the engine's decision-model calls). */
+	appendUsage?(record: { kind: string; provider: string; model: string; usage: unknown; note?: string }): void;
 	/** Pi's event bus; used for `agent_settled` (the task is over and Pi is idle). */
 	on?(event: string, handler: (event: unknown, ctx: RouteContext & Partial<CommandContext>) => unknown): void;
 }
@@ -115,8 +125,16 @@ export default function copperline(pi: PiLike): void {
 	const pricesPath = process.env.COPPERLINE_PRICES || here("../../policy/prices.yaml");
 	// A broken policy file must stop Pi at start-up, not mid-task: loadPolicy throws a readable error.
 	const { policy, prices } = loadPolicy(policyPath, pricesPath);
-	const engine = createRulesEngine(policy.tiers.length); // engine 2 ("judge"): P4.1
-	const engineNote = policy.engine.name === "rules" ? null : `policy asks for engine "${policy.engine.name}", not built yet: using "rules"`;
+	// Two engines behind one interface (types.ts Engine). The policy names one; COPPERLINE_ENGINE or
+	// `/route engine <name>` swaps it without touching the policy's rules.
+	const engines: Record<string, Engine> = {
+		rules: createRulesEngine(policy.tiers.length),
+		jev: createJevEngine({ model: policy.engine.model ?? "openrouter/typesafe/jev-1.14", topTier: policy.tiers.length }),
+	};
+	const wanted = process.env.COPPERLINE_ENGINE || policy.engine.name;
+	let engine: Engine = engines[wanted] ?? engines.rules;
+	const engineNote = engines[wanted] ? null : `unknown engine "${wanted}": using "rules"`;
+	let engineUsdSoFar = 0;
 	let enabled = process.env.COPPERLINE_OFF !== "1";
 	let last: Decision | null = null;
 	/** The latest decisions, newest last, for /route. */
@@ -179,9 +197,40 @@ export default function copperline(pi: PiLike): void {
 			const features = buildFeatures(request.messages, { windowCalls: policy.signalWindowCalls, workspaceRoot: ctx.cwd ?? null, nowMs: Date.now() });
 			let advice: EngineAdvice | null = null;
 			try {
-				advice = await engine.advise(features);
+				const reg = ctx.modelRegistry;
+				const classify: EngineContext["classify"] = reg.classify
+					? async (m, context, options) => {
+							const entry = reg.findOfType?.("classifier", m.provider, m.id);
+							if (!entry) throw new Error(`${m.provider}/${m.id} is not a classifier model in Pi's catalog`);
+							return reg.classify!(entry, context, options);
+						}
+					: undefined;
+				advice = await engine.advise(features, { classify, signal: request.signal });
 			} catch {
 				advice = null; // the policy records ENGINE-ADVICE-INVALID and carries on
+			}
+			if (advice?.usage) {
+				const u = advice.usage;
+				engineUsdSoFar += u.costUsd;
+				writeTrace(session, { type: "engine_usage", engine: engine.name, callIndex: features.callIndex, ...u });
+				try {
+					pi.appendUsage?.({
+						kind: "router",
+						provider: u.provider,
+						model: u.model,
+						note: `copperline engine ${engine.name}`,
+						usage: {
+							input: u.input,
+							output: u.output,
+							cacheRead: 0,
+							cacheWrite: 0,
+							totalTokens: u.input + u.output,
+							cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: u.costUsd },
+						},
+					});
+				} catch {
+					// usage that cannot be recorded in Pi is still in the trace
+				}
 			}
 			const d = decide({ policy, prices, state: request.state, features, advice });
 			last = d;
@@ -200,7 +249,8 @@ export default function copperline(pi: PiLike): void {
 				switched: d.switched,
 				previous: modelName(request.previous?.model),
 				rulesFired: d.rulesFired,
-				engine: d.engine,
+				engine: engine.name,
+				engineDetail: advice?.detail ?? null,
 				engineNote,
 				advice: d.advice,
 				considered: d.considered,
@@ -225,6 +275,16 @@ export default function copperline(pi: PiLike): void {
 		description: "Show the router's last decision; `/route off` or `/route on` to switch routing off or on",
 		handler(args, ctx) {
 			const a = args.trim().toLowerCase();
+			const m = /^engine\s+(\S+)$/.exec(a);
+			if (m) {
+				if (!engines[m[1]]) {
+					ctx.ui.notify(`Unknown engine "${m[1]}". Engines: ${Object.keys(engines).join(", ")}`, "warning");
+					return;
+				}
+				engine = engines[m[1]];
+				ctx.ui.notify(`Copperline engine is now "${engine.name}" (the policy's rules are unchanged)`, "info");
+				return;
+			}
 			if (a === "off" || a === "on") {
 				enabled = a === "on";
 				ctx.ui.notify(`Copperline routing is ${enabled ? "on" : "off (every call stays on the model in use)"}`, "info");
@@ -250,7 +310,7 @@ export default function copperline(pi: PiLike): void {
 			const calls = buildFeatures(messages, { windowCalls: policy.signalWindowCalls, workspaceRoot: ctx.cwd ?? null, nowMs: Date.now() }).calls;
 			if (!calls.length) return;
 			const r = taskReceipt(calls, prices, policy);
-			writeTrace(sessionOf(ctx), { type: "receipt", pluginVersion: PLUGIN_VERSION, policyVersion: policy.version, enabled, ...r });
+			writeTrace(sessionOf(ctx), { type: "receipt", pluginVersion: PLUGIN_VERSION, policyVersion: policy.version, enabled, engine: engine.name, engineUsd: engineUsdSoFar, ...r });
 			ctx.ui?.notify(receiptText(r), "info");
 		} catch {
 			// A receipt that cannot be built must never stop Pi.

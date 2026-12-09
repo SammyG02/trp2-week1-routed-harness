@@ -65,6 +65,19 @@ models:
     sources: "OpenRouter /api/v1/models, 8 Dec 2026: 0.09 in, 0.36 out; no cached-input price listed."
     assumed: "No cache discount (cache_read = input) because none is listed; OpenRouter picks the upstream host. Effort behaviour untested."
 
+  openrouter/deepseek/deepseek-v4.1-flash:
+    input: 0.12
+    output: 0.48
+    cache_read: 0.0024
+    cache_write_multiplier: 1.0
+    cache_ttl_seconds: 3600
+    min_cache_tokens: 64
+    effort_change_resets_cache: true
+    uncached_tail_tokens: 0
+    sources: "OpenRouter /api/v1/models, 9 Dec 2026 14:04 UTC: 0.12 in, 0.48 out, 0.0024 cached read. Pi's catalog lists the same id."
+    observed: "runs/tuning/models/deepseek-v4.1-flash/: 459,520 of 519,077 input tokens read from cache (89%) over 36 calls."
+    assumed: "No cache-write fee and 64-token cache units (DeepSeek's own caching, not checked on DeepSeek's page); TTL 1 h assumed; effort behaviour untested, priced as a reset."
+
   openrouter/google/gemini-3.5-flash-lite:
     input: 0.30
     output: 2.50
