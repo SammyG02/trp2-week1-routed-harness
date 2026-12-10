@@ -126,6 +126,24 @@ unchanged, and the provider's own bill rules it out.
 ways, and Pi reads each into one field. If a field name changed, anything reading the old name
 would count 0 cached tokens, including our plugin's receipts, which use Pi's count.
 
+## What the scenarios mean for the router we finish this week
+
+The scenarios use the model pool of 9 Dec (Flash Lite on Google's free tier, gpt-oss-120b, Hydrogen;
+floor on tier 3). The final router runs policy v0.7.0: DeepSeek V4.1 Flash and Gemini 4 Hydrogen, both
+through OpenRouter, floor on tier 2 (KNOWN_GAPS G14). The numbers changed; the mechanisms did not.
+
+- **S1 (floor not read).** A policy with no floors must not load silently. Today a missing or empty
+  `floors:` section still loads (KNOWN_GAPS G9, open). A test pins the live floor
+  (`plugin/test/policy.test.ts`), and every decision records its rule ids, so a receipt without
+  `FLOOR-PAYMENTS-AUTH` on `auth/` work is visible to a reviewer.
+- **S2 (quota, not billing).** Routing rules cannot fix this; the choice of pool did. Pi 1.8.0 does not
+  retry an error that says "quota exceeded" or "billing" (KNOWN_GAPS G10), so every tier now goes through
+  OpenRouter, whose 429 Pi retries, and every configuration keeps the request pacer (12 a minute).
+- **S3 (phantom spend).** The plugin's receipts, its $0.50 cost ceiling and our results' cache hit rate
+  all use Pi's cached-token count (`plugin/src/cost.ts`). If Pi missed the field, spend would look too high,
+  the ceiling would block step-ups early, and the cache rate would read 0. Nothing checks Pi's count against
+  OpenRouter's bill during a run, so the final results should compare the two.
+
 ## Where the scenarios are simpler than real life
 
 The world-level simplifications are in [WORLD-PLAN.md](WORLD-PLAN.md) §2. For the scenarios:
