@@ -33,6 +33,9 @@ stay out of graded documents. Numbers come from scripts and run files, not typed
 ## 2026-12-08 (Tue, early): the PC set up (P0.6)
 - Docker gets 4 CPUs and ~10 GB memory, so one task runs at a time. Task images must be pruned
   between tasks (disk). *How:* `docker info`, `Get-PSDrive`.
+  *Measured since (10 Dec):* 4.5–5 GB per task image (4 images, 9.6 GB); A, B and Best of a task share one.
+  So pruning is needed only if C: runs short, and then only after a task's A, B and Best runs are done (a rerun
+  needs the image; a pull takes 9–35 min here). Freed space is reused inside WSL but not returned to Windows.
 - The PC's internet is slow and its speed varies. Image pull time is measured apart from task time
   (KNOWN_GAPS G4). Because of this, `.devcontainer/` keeps a local copy of the docker-in-docker add-on
   (unmodified, checksum checked) and installs uv from PyPI.
@@ -311,3 +314,19 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
   (P0.2), about one A task a day, worth ~$0.15/day. Mixing it with OpenRouter inside a session would break: a move
   into Google's API needs the thought signatures Pi strips (F1), a free-tier 429 ends the session (G10), and the
   cache restarts on each API change. Not used.
+
+## 2026-12-10: Best's engine is `rules` (P4.7)
+- The only head-to-head: freezegun-582, policy v0.5.0, one run each. rules: pass, $0.0035, 18 calls, all on tier 1.
+  jev: pass, $0.1131 ($0.00084 of it engine calls), 28 calls, 18 on tier 2 (`runs/tuning/p0.5.0-rules/`, `p0.5.0-jev/`).
+- jev's steps up came from the trouble rules (UP-NO-PROGRESS at call 6, a v0.5.0 rule fixed in v0.7.0;
+  UP-FAILING-TESTS at call 17), not from its advice; its advice took it down once (call 13). So the gap is mostly
+  how the two sessions went, not the engine.
+- Chosen: rules. Same outcome, no model call to pay for or wait on, and each decision traces to a rule alone.
+  jev was not run on tuning set 1, to keep the budget for the held-out runs: one task, one run each, so this
+  rests on cost and simplicity, not on a measured pass-rate difference.
+
+## 2026-12-10: Routed model = answering model, re-checked
+- `scripts/check_routing_matches.py` reported 26 mismatches in 534 decisions: the script paired decision N with
+  answer N, which drifts when a call fails (Pi saves the failed answer; the router counts the retry, not the failure)
+  and after a compaction (callIndex drops). Paired in order instead: 537 routed requests, 24 traces, 0 mismatches
+  (DESIGN.md §7). The routing was never wrong.

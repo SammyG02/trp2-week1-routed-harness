@@ -75,8 +75,11 @@ def explain(path: Path, ds: list, k: int) -> str:
             lines.append(f"  What staying on the previous model would have cost: about ${e['stayUsd']:.5f} for this call (estimate).")
         else:
             lines.append(f"  It stayed, so this call cost what staying costs; switching to tier {alt['tier']} was priced at ${e['switchUsd']:.5f}.")
-    else:
+    elif d.get("fromTier") is None:
         lines.append("  No estimate: the first call has no model in use and nothing cached to stay on.")
+    else:
+        lines.append(f"  No estimate in this record: plugin {d.get('pluginVersion')} priced only a switch it weighed, and none was "
+                     "weighed here (every decision has been priced since plugin 0.3.0).")
     u = (nxt or {}).get("previousCallUsage")
     if u and u.get("model") == d["model"]:
         lines.append(f"  What the call really cost: {u.get('input')} new + {u.get('cacheRead')} cached input tokens, {u.get('output')} output; "

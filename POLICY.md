@@ -26,6 +26,11 @@ steps it takes for the switch to pay for itself.
 ## The rules, in the order they are applied
 
 1. **Start** (`START-TIER`). A task starts on tier 1.
+   *Why start cheap and step up, not start strong and step down:* in our trial runs the cheap model solved
+   5 tasks out of 5 for $0.011 to $0.027 each. The strong model failed one task twice and spent about $0.03
+   on its first 6 steps alone. Starting on tier 2 would pay for those steps on every task, because coming
+   down takes 6 calm steps (rule 4). Trouble shows at the step it happens, so stepping up is quick; that a
+   task is easy only shows after several calm steps. Starting on tier 2 was never tried (KNOWN_GAPS G19).
 2. **Advice** (`ENGINE-ADVICE`). An "engine" may suggest a tier. Its suggestion counts only if it is at
    least 60% sure; otherwise it is ignored and recorded (`ENGINE-LOW-CONFIDENCE-IGNORED`). Advice to go
    down only goes through rule 4. The engine is advice only: the rules decide.

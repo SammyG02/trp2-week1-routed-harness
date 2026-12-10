@@ -17,7 +17,7 @@ counted as task failures. Scenario tests and the Brier score: the last section.
 |---|---|---|---|---|
 | I1 | 8 Dec | `runs/smoke/pi-openrouter-free/`, `-2/`, `-3/` | Installing Node and Pi inside the task container failed before any model call: once over Harbor's 6-minute setup limit (`AgentSetupTimeoutError`), twice when the Node installer's download from GitHub broke off (NOTES.md, 8 Dec) | Pi installed from a local bundle since then (`scripts/build_pi_bundle.sh`); `runs/smoke/pi-bundled-2/` |
 | I2 | 9 Dec | `runs/tuning/set1/B/pallets__click-3239/` | `EnvironmentStartTimeoutError`: the task environment did not start within Harbor's time limit; 0 model calls | `runs/tuning/set1-rerun/`; held-out images are pulled before each task (`scripts/run_heldout.sh`) |
-| I3 | 10 Dec | `experiments/compaction/run-2-402/` | OpenRouter 402 on the first Hydrogen call: Pi asked for ~932k output tokens and the key's $5 daily limit could not cover that worst case (KNOWN_GAPS G17). Close to S2 (a provider limit Pi does not retry), but not S2's test: not a per-minute 429 | Output capped at 65,536 tokens per call for every configuration; `experiments/compaction/run-3-fixed/`, `runs/tuning/cap-check/` (21 Hydrogen calls, 0 errors) |
+| I3 | 10 Dec | `experiments/compaction/run-2-402/` | OpenRouter 402 on the first Hydrogen call: Pi asked for ~932k output tokens and the key's $5 daily limit could not cover that worst case (KNOWN_GAPS G17). Close to S2 (a provider limit Pi does not retry), but not S2's test: not a per-minute 429 | Output capped at 65,536 tokens per call for every configuration; `experiments/compaction/run-3-missed/`, `runs/tuning/cap-check/` (21 Hydrogen calls, 0 errors) |
 
 ## Predicted scenarios: did they happen?
 

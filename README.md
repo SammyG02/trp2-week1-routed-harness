@@ -52,6 +52,7 @@ Then build the results and the decision records from the run files:
 ```
 scripts/make_results.py HELDOUT.md <out-root> --out RESULTS.md --traces traces/
 ```
+The Python scripts need PyYAML 6.0.4 (the dev container installs it; elsewhere `pip install pyyaml==6.0.4`).
 
 ## Model pool
 
@@ -99,7 +100,7 @@ How the pool got here (three pools tried, 8–9 Dec): [NOTES.md](NOTES.md).
 | [plugin/src/](plugin/src/) | The router: `index.ts` (Pi hooks, trace, `/route`), `policy.ts` (rules), `cost.ts` (switch pricing), `features.ts` and `signals.ts` (what the session shows), `engines/` (rules, jev), `delegate.ts` (sub-tasks), `receipt.ts` |
 | [policy/](policy/) | The policy file and the prices |
 | [harbor_ext/](harbor_ext/) | Harbor agent adapters |
-| [scripts/](scripts/) | install, run, results, estimate checks |
+| [scripts/](scripts/) | install, run, results, estimate checks; `explain_decision.py` (one decision in plain words, or `--random 5`), `rule_examples.py` (how often each rule fired, with an example), `check_routing_matches.py` (routed model = answering model) |
 | `runs/`, `traces/` | Harbor output per configuration and task; decision records of the Best runs |
 | [RESULTS.md](RESULTS.md), [FAILURES.md](FAILURES.md), [CLAIMS.md](CLAIMS.md), [KNOWN_GAPS.md](KNOWN_GAPS.md), [MEMO.md](MEMO.md) | Results and what they mean |
 | [PREDICTIONS.md](PREDICTIONS.md), [interim/](interim/) | The interim: world, scenarios, predictions |

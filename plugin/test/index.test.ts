@@ -45,6 +45,7 @@ function fakePi(opts: { off?: boolean; entries?: unknown[] } = {}) {
 		route: (req: Parameters<Route>[0]) => route!(req, ctx),
 		command: (args: string) => handler!(args, { ui: { notify: (t: string) => void notes.push(t) } }),
 		notes,
+		events: () => Object.keys(events),
 		emit: (name: string) => events[name]?.({}, { ...ctx, ui: { notify: (t: string) => void notes.push(t) } } as never),
 		trace: () => {
 			const f = join(dir, "s1.jsonl");
@@ -92,6 +93,26 @@ test("X3 retry stays on the failed model and keeps the state; direct keeps the m
 	const d = await p.route({ reason: "direct", previous: prev, messages: [user("x")] });
 	assert.deepEqual(d.model, prev.model);
 	assert.equal(d.state, undefined);
+});
+
+test("X7 context integrity: routing never changes what Pi sends, only which model sends it", async () => {
+	const p = fakePi();
+	// Only agent_settled (the receipt) is subscribed; no handler that could rewrite a request (e.g. Pi's "context").
+	assert.deepEqual(p.events(), ["agent_settled"]);
+	const msgs = [
+		user("Fix the date parsing bug in auth/tokens.py."),
+		{ role: "assistant", provider: "openrouter", model: "deepseek/deepseek-v4.1-flash", content: [{ type: "thinking", thinking: "look first" }, { type: "toolCall", id: "c1", name: "bash", arguments: { command: "pytest -x" } }], usage: { input: 900, output: 40, cacheRead: 0, cacheWrite: 0 }, timestamp: 2_000 },
+		{ role: "toolResult", toolCallId: "c1", toolName: "bash", content: [{ type: "text", text: "1 failed\nCommand exited with code 1" }], isError: true, timestamp: 2_001 },
+	];
+	const before = structuredClone(msgs);
+	const prev = { model: tier(1), thinkingLevel: "low" };
+	let state: unknown;
+	for (const reason of ["user", "continuation", "continuation", "direct"] as const) {
+		const r = await p.route({ reason, messages: msgs, state, previous: prev });
+		assert.deepEqual(msgs, before, `${reason}: the messages were changed`);
+		assert.deepEqual(Object.keys(r).filter((k) => !["model", "thinkingLevel", "state"].includes(k)), [], `${reason}: route returned more than a model choice`);
+		state = r.state ?? state;
+	}
 });
 
 test("X4 /route off keeps the model in use; /route on routes again; /route prints a receipt", async () => {

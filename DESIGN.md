@@ -2,7 +2,7 @@
 
 Pinned platform: **Pi 1.8.0** (`@earendil-works/pi-coding-agent`), **Harbor 0.28.0**, Harbor's Pi agent
 subclassed as `harbor_ext.bundled_pi:BundledPi` (A, B) and `harbor_ext.routed_pi:RoutedPi` (Best). Policy
-v0.7.0 ([POLICY.md](POLICY.md)). Code: [`plugin/src/`](plugin/src/).
+v0.8.0 ([POLICY.md](POLICY.md)). Code: [`plugin/src/`](plugin/src/).
 
 ## 1. How a decision is made
 
@@ -103,6 +103,7 @@ compaction removing the messages that set them.
 ## 7. Does a model change take effect at the next call?
 
 Yes. Tested on Pi 1.8.0 in a container: `experiments/midrun/route-1/` — the call after the `auth/` read was
-routed to tier 3 and Pi's session file shows that call answered by that model; every router decision matches
+routed to tier 3 (policy v0.2.0, which had three tiers) and Pi's session file shows that call answered by that model; every router decision matches
 the model Pi recorded. `scripts/check_routing_matches.py` repeats the check over every committed trace: on
-9 Dec, 13 traces and 222 decisions, 0 mismatches between the model routed and the model that answered.
+10 Dec, 24 traces and 537 routed requests (retries and the forced compactions included), 0 mismatches
+between the model routed and the model that answered.

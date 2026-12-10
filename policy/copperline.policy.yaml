@@ -49,7 +49,7 @@ tiers:
   2: { model: openrouter/google/gemini-4-hydrogen, effort: medium }
 
 # Tier used for the first call of a task (unless confident engine advice or a floor says otherwise).
-start_tier: 1
+start_tier: 1   # why start low and step up, not the other way: POLICY.md rule 1, KNOWN_GAPS G19
 
 # Budget per task, in US dollars at list prices: the task's own model calls plus its sub-tasks and engine
 # calls. Once a task has spent this much, the router stops stepping up (floors still apply).
