@@ -306,3 +306,8 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
 - Results script `scripts/make_results.py` (matches Harbor's cost to the cent on tuning set 1); check run
   `runs/tuning/check-p0.8.0/` (pass, $0.042, 1 switch).
 
+- **Hydrogen on Google's free tier checked again (10 Dec, ~16:50 UTC), to stretch the $7.37:** the key reaches
+  `gemini-4-hydrogen`, but two test calls both got 503 "high demand". Its free limits are 5 requests/min and 20/day
+  (P0.2), about one A task a day, worth ~$0.15/day. Mixing it with OpenRouter inside a session would break: a move
+  into Google's API needs the thought signatures Pi strips (F1), a free-tier 429 ends the session (G10), and the
+  cache restarts on each API change. Not used.
