@@ -31,7 +31,7 @@ import { decide, DELEGATE_KINDS, loadPolicy, type Decision, type DelegateKind, t
 import { signalValue } from "./signals.ts";
 import { SIGNAL_NAMES, type CallUsage, type Engine, type EngineAdvice, type EngineContext, type ModelChoice, type SessionFeatures } from "./types.ts";
 
-export const PLUGIN_VERSION = "0.3.0";
+export const PLUGIN_VERSION = "0.3.1";
 export const PROVIDER = "copperline";
 export const MODEL_ID = "auto";
 
@@ -373,7 +373,7 @@ export default function copperline(pi: PiLike): void {
 				const choice = enabled ? route.choice : (last?.choice ?? policy.tiers[policy.startTier - 1]);
 				const rule = enabled ? route.rule : "ROUTER-OFF";
 				delegatesBySession.set(session, used + 1);
-				writeTrace(session, { type: "delegate_route", kind, tier: enabled ? route.tier : null, model: choice.model, effort: choice.effort, rule, floorIds: route.floorIds, specChars: spec.length, files });
+				writeTrace(session, { type: "delegate_route", kind, tier: enabled ? route.tier : null, model: choice.model, effort: choice.effort, rule, floorIds: route.floorIds, specChars: spec.length, spec: spec.length > 8000 ? `${spec.slice(0, 8000)}…` : spec, files });
 				const r = await runChild(childArgs(kind, choice, spec, files), { cwd: ctx.cwd ?? process.cwd(), timeoutSeconds: dp.timeoutSeconds, signal });
 				const cost = r.calls.reduce((s, c) => s + c.costUsd, 0);
 				delegateUsdSoFar += cost;

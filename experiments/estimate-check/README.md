@@ -38,3 +38,11 @@ OpenRouter serves DeepSeek V4.1 Flash from several hosts at different prices, an
 (292 of 293 consecutive calls). Over 313 tuning calls DeepSeek cost 1.17x its list price; Hydrogen exactly
 its list price. Per host: [../openrouter-hosts/](../openrouter-hosts/). The estimator uses list prices, so
 for DeepSeek "paid / estimate" also carries the host's price.
+
+## Why a switch's first call is often cheaper than estimated (10 Dec)
+
+Pi sends a model only its own thinking blocks, so a switch also makes the prompt smaller: in
+`runs/tuning/check-p0.8.0/` the 1 -> 2 switch at call 25 sent Hydrogen 16,626 prompt tokens where DeepSeek's last
+request had 19,427; DeepSeek's 18 thinking blocks were 16,703 characters (about 2,800 tokens). Subtracting that
+from the estimate was tried and measured on the 23 switches of the replay: the median moved from 0.96 to 0.99 but
+the total went from 9% under to 19% under, so it was not kept. The estimator leaves thinking in the prompt.

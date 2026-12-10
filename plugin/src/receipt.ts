@@ -49,11 +49,13 @@ export function explainDecision(d: Decision, callIndex: number | null, policy: P
 	const head = `${callIndex === null ? "Call" : `Call ${callIndex}`}: ${move}, ${short(d.choice.model)} (${d.choice.effort}).`;
 	const why = d.rulesFired.length ? d.rulesFired.map((r) => `  - ${ruleInWords(r, policy)}`).join("\n") : "  - no rule fired: nothing changed";
 	const lines = [head, why];
-	if (d.considered) {
-		const e = d.considered.estimate;
+	// The switch weighed, else the first other tier priced on every call: what staying cost against it.
+	const alt = d.considered ?? (d.estimates ?? [])[0] ?? null;
+	if (alt) {
+		const e = alt.estimate;
 		const payback = e.paybackCalls === "never" ? "never pays back" : e.paybackCalls === 0 ? "cheaper at once" : `pays back after ${e.paybackCalls} calls`;
 		lines.push(
-			`  - priced before deciding (estimate): next call $${e.stayUsd.toFixed(4)} if it stays, $${e.switchUsd.toFixed(4)} on tier ${d.considered.tier}` +
+			`  - priced before deciding (estimate): next call $${e.stayUsd.toFixed(4)} if it stays, $${e.switchUsd.toFixed(4)} on tier ${alt.tier}` +
 				` (cache ${e.cacheWarm ? "warm" : `cold: ${e.coldReason}`}); ${payback}`,
 		);
 	}

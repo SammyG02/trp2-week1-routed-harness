@@ -16,7 +16,7 @@ How it works: [DESIGN.md](DESIGN.md). The rules in plain words: [POLICY.md](POLI
 | Harbor (`harbor`, PyPI) | **0.28.0** |
 | Harbor agent adapter, A and B | `harbor_ext.bundled_pi:BundledPi`: Harbor's built-in `pi` agent, with Pi installed from a local bundle and a request pacer |
 | Harbor agent adapter, Best | `harbor_ext.routed_pi:RoutedPi`: the same, plus this plugin, which registers the model `copperline/auto` |
-| Plugin / policy | plugin **0.3.0**, policy **0.8.0** |
+| Plugin / policy | plugin **0.3.1**, policy **0.8.0** |
 
 ## Install the plugin (one command)
 
