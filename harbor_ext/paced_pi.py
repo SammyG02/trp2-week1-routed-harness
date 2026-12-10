@@ -33,6 +33,33 @@ class PacedPiOptions(PiOptions):
         ge=1,
         description="Most model requests Pi may start in any 60 s window (unset: no pacing).",
     )
+    spend_cap_usd: float | None = Field(
+        default=None,
+        gt=0,
+        description="Stop the run once its model calls have cost this much (provider-reported cost). The same "
+        "cap for A, B and Best; a capped run counts as not passed (KNOWN_GAPS G18). Unset: no cap.",
+    )
+
+
+def spend_cap_extension_body(cap_usd: float) -> str:
+    """TypeScript for the extension's default function: abort the run once its calls cost cap_usd.
+
+    Same mechanism as Harbor's max_turns (turn_end, then ctx.abort()). The cost is the one Pi records for
+    each answer (usage.cost.total: what OpenRouter reported it charged)."""
+    cap = repr(float(cap_usd))
+    return (
+        "\n  // --- spend cap (harbor_ext/paced_pi.py) ---\n"
+        f"  const spendCapUsd = {cap};\n"
+        "  let spentUsd = 0;\n"
+        '  pi.on("turn_end", (event: any, ctx: any) => {\n'
+        "    const c = event?.message?.usage?.cost?.total;\n"
+        '    if (typeof c === "number" && Number.isFinite(c) && c > 0) spentUsd += c;\n'
+        "    if (spentUsd >= spendCapUsd) {\n"
+        '      process.stderr.write("[spend-cap] stopped: " + spentUsd.toFixed(4) + " USD spent, cap " + spendCapUsd + " USD\\n");\n'
+        "      ctx.abort();\n"
+        "    }\n"
+        "  });\n"
+    )
 
 
 def pacer_extension_body(pace_rpm: int, window_ms: int = 60_000) -> str:
@@ -63,15 +90,20 @@ class PacedPi(Pi):
     options: PacedPiOptions
 
     async def run(self, instruction, environment, context) -> None:
-        if self.options.pace_rpm is not None and self.options.max_turns is None:
-            raise ValueError("PacedPi needs max_turns: the pacer rides in Harbor's max_turns extension file")
+        if (self.options.pace_rpm is not None or self.options.spend_cap_usd is not None) and self.options.max_turns is None:
+            raise ValueError("PacedPi needs max_turns: the pacer and the spend cap ride in Harbor's max_turns extension file")
         return await super().run(instruction, environment, context)
 
     async def _write_max_turns_extension(self, environment, max_turns: int) -> str:
         source = self._build_max_turns_extension(max_turns)
+        extra = ""
         if self.options.pace_rpm is not None:
+            extra += pacer_extension_body(self.options.pace_rpm)
+        if self.options.spend_cap_usd is not None:
+            extra += spend_cap_extension_body(self.options.spend_cap_usd)
+        if extra:
             end = source.rstrip().rfind("}")
-            source = source[:end] + pacer_extension_body(self.options.pace_rpm) + source[end:]
+            source = source[:end] + extra + source[end:]
         await self._ensure_config_dir(environment)
         from harbor.agents.installed.pi import _MAX_TURNS_EXTENSION_FILENAME, _REMOTE_PI_CONFIG_DIR
 

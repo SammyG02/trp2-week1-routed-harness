@@ -31,6 +31,20 @@ print("\n".join(seen))' "$IDS_FILE")
 [ ${#IDS[@]} -gt 0 ] || { echo "no task ids in $IDS_FILE" >&2; exit 2; }
 log "held-out run: ${#IDS[@]} ids from $IDS_FILE -> $OUT (commit $(git -C "$ROOT" rev-parse --short HEAD))"
 
+# Money: one spend cap per run for every configuration, set so that even if A and Best hit it on every task
+# (B costs ~0.03), every task's three runs fit in what can still be spent, less a small reserve:
+#   cap = (budget - reserve) / (tasks x 2.1), at most MAX_CAP. SPEND_CAP_USD overrides it.
+# Before each task the budget is read again; if it no longer covers that task's worst case, the run stops.
+RESERVE=0.30; MAX_CAP=0.75
+BUDGET="$("$PY" "$ROOT/scripts/openrouter_budget.py")" || { log "cannot read the OpenRouter budget"; exit 2; }
+if [ -z "${SPEND_CAP_USD:-}" ]; then
+  SPEND_CAP_USD="$("$PY" -c 'import sys; b,r,n,m=map(float,sys.argv[1:]); print(f"{max(0.0, min(m, (b - r) / (n * 2.1))):.2f}")' "$BUDGET" "$RESERVE" "${#IDS[@]}" "$MAX_CAP")"
+fi
+export SPEND_CAP_USD
+log "budget $BUDGET USD for ${#IDS[@]} tasks; spend cap per run $SPEND_CAP_USD USD (worst case per task $("$PY" -c 'import sys; print(f"{2.1*float(sys.argv[1]):.2f}")' "$SPEND_CAP_USD") USD)"
+"$PY" -c 'import sys; sys.exit(0 if float(sys.argv[1]) >= 0.10 else 1)' "$SPEND_CAP_USD" || { log "spend cap below 0.10 USD: too little money for this many tasks; stopping before any run"; exit 3; }
+covers_next() { "$PY" -c 'import sys; sys.exit(0 if float(sys.argv[1]) >= 2.1*float(sys.argv[2]) else 1)' "$("$PY" "$ROOT/scripts/openrouter_budget.py")" "$SPEND_CAP_USD"; }
+
 image_of() { local id="$1"; echo "swerebench/sweb.eval.x86_64.$(echo "${id/__/_1776_}" | tr 'A-Z' 'a-z'):latest"; }
 pull() {
   local img; img="$(image_of "$1")"
@@ -86,6 +100,11 @@ for i in "${!IDS[@]}"; do
   pull "$id"                                     # usually already there
   next=""; [ $((i + 1)) -lt ${#IDS[@]} ] && next="${IDS[$((i + 1))]}"
   [ -n "$next" ] && { pull "$next" & PULL_PID=$!; }
+  if [ "$DRY" != "--dry-run" ] && ! covers_next; then
+    log "STOP before task $((i + 1))/${#IDS[@]} $id: the budget left no longer covers a task's worst case"
+    [ -n "$next" ] && wait "$PULL_PID"
+    break
+  fi
   log "task $((i + 1))/${#IDS[@]} $id: A, B and Best"
   run_one A "$id" & a=$!
   run_one B "$id" & b=$!

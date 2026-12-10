@@ -40,7 +40,10 @@ scripts/run.sh <A|B|Best> <file-with-task-ids> [out-root]
 - **B**: Pi pinned to the cheapest model (DeepSeek V4.1 Flash).
 - **Best**: Pi with the router, engine `rules` (named in the policy; `COPPERLINE_ENGINE=jev` overrides it).
 
-All three use the same Pi bundle, the same 80-turn limit and the same request pacer (12 calls a minute), Docker.
+All three use the same Pi bundle, the same 80-turn limit, the same request pacer (12 calls a minute) and the same
+65,536-token output cap per call, on Docker. For the held-out ids, `scripts/run_heldout.sh <ids> <out-root>` runs
+A, B and Best of each task side by side, pulls the next image ahead, reruns infrastructure errors, and applies one
+spend cap per run sized to the remaining OpenRouter budget (KNOWN_GAPS G18; `--dry-run` prints the plan).
 Each task goes to `<out-root>/<config>/<task-id>/` (default out-root: `runs/`); a task that already has a run
 is skipped. Needs Docker, Harbor 0.28.0 (`uv tool install harbor==0.28.0`), `OPENROUTER_API_KEY` in the
 environment, and the Pi bundle in `vendor/` (git-ignored; build it with `scripts/build_pi_bundle.sh`).

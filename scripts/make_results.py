@@ -139,8 +139,10 @@ def one_run(d: Path, prices: dict) -> dict:
                 other += rec.get("costUsd") or 0
             elif rec.get("type") == "decision":
                 decisions.append(rec)
+    pi_txt = t / "agent/pi.txt"
+    capped = pi_txt.exists() and "[spend-cap] stopped" in pi_txt.read_text(errors="replace")
     r.update(otherCost=other, decisions=len([x for x in decisions if "callIndex" in x]),
-             traceFiles=[str(f) for f in trace_files])
+             traceFiles=[str(f) for f in trace_files], capped=capped)
     return r
 
 
@@ -219,7 +221,7 @@ def main() -> None:
     L.append("|---|---|---|---|---|---|")
     mark = lambda r: {"passed": "pass", "failed": "fail", "no verdict": "no verdict", "no run": "**no run**",
                       "error": f"**error** ({r.get('exception')})"}[r["status"]] + \
-        (f" {fmt_usd(r['cost']['paid'] + r.get('otherCost', 0))}" if "cost" in r else "")
+        (f" {fmt_usd(r['cost']['paid'] + r.get('otherCost', 0))}" if "cost" in r else "") + (" (spend cap)" if r.get("capped") else "")
     for i in ids:
         b = data["Best"][i]
         L.append(f"| {i} | {mark(data['A'][i])} | {mark(data['B'][i])} | {mark(b)} | {b.get('switches', '—')} | {b.get('decisions', '—')} |")
@@ -231,6 +233,9 @@ def main() -> None:
     errs = [(c, i, data[c][i]["exception"], data[c][i].get("calls", 0)) for c in CONFIGS for i in ids if data[c][i]["status"] == "error"]
     L.append(f"- Ended with an error and no verdict (counted as not passed; one with 0 model calls is an infrastructure error to run "
              f"again): {', '.join(f'{c} {i} ({e}, {n} calls)' for c, i, e, n in errs) if errs else 'none'}.")
+    capped = [(c, i) for c in CONFIGS for i in ids if data[c][i].get("capped")]
+    L.append(f"- Stopped by the spend cap (KNOWN_GAPS G18; the verifier still judged the code as left): "
+             f"{', '.join(f'{c} {i}' for c, i in capped) if capped else 'none'}.")
     L.append(f"- Run again after an infrastructure error (the failed attempt kept as `<id>.infra-<n>`, not counted): "
              f"{', '.join(f'{c} {i} ({n})' for c, i, n in rr) if rr else 'none'}.")
     L.append("")

@@ -49,6 +49,8 @@ tier_model() { "$PY" -c 'import sys,yaml; t=yaml.safe_load(open(sys.argv[1]))["t
 
 COMMON=(--ak version=1.8.0 --ak max_turns=80 --ak pace_rpm=12 --ak "pi_bundle=$BUNDLE"
         --ae 'OPENROUTER_API_KEY=${OPENROUTER_API_KEY}' --ae 'GEMINI_API_KEY=${GEMINI_API_KEY}')
+# Optional spend cap per run, the same for every configuration (scripts/run_heldout.sh sets it; KNOWN_GAPS G18).
+if [ -n "${SPEND_CAP_USD:-}" ]; then COMMON+=(--ak "spend_cap_usd=$SPEND_CAP_USD"); echo "spend cap per run: $SPEND_CAP_USD USD"; fi
 case "$CONFIG" in
   A)    AGENT=harbor_ext.bundled_pi:BundledPi; MODEL="$(tier_model high)"; EXTRA=() ;;
   B)    AGENT=harbor_ext.bundled_pi:BundledPi; MODEL="$(tier_model low)";  EXTRA=() ;;
