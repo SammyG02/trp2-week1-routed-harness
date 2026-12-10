@@ -21,6 +21,20 @@ test("the test fixture (policy v0.2.0, three tiers) loads and agrees with the pr
 	assert.equal(policy.startTier, 2);
 });
 
+test("the live policy has FLOOR-PAYMENTS-AUTH, and payments/ or auth/ work gets its tier whatever the engine says", () => {
+	const p = live.policy;
+	const floor = p.floors.find((f) => f.id === "FLOOR-PAYMENTS-AUTH");
+	assert.ok(floor, "the live policy lost its payments/auth floor (PREDICTIONS.md S1)");
+	assert.equal(floor.minTier, p.tiers.length, "the floor is the strongest tier");
+	for (const path of ["/testbed/payments/ledger.py", "app/auth/views.py"])
+		for (let adv = 1; adv <= p.tiers.length; adv++)
+			for (const conf of [0, 0.6, 1]) {
+				const d = decide({ policy: p, prices: live.prices, state: state(1, { callsSinceSwitch: 10 }), features: features({ touchedPaths: [path] }), advice: advice(adv, conf) });
+				assert.equal(d.tier, floor.minTier, `${path}, advice ${adv}@${conf}`);
+				assert.equal(d.floorTier, floor.minTier); // the rule id is listed when the floor raised the tier
+			}
+});
+
 test("the live policy file: every tier priced, floors reachable, priciest >= 3x cheapest (in and out)", () => {
 	const p = live.policy;
 	for (const t of p.tiers) assert.ok(Object.hasOwn(live.prices, t.model), t.model);
