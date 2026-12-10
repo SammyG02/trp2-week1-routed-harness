@@ -51,7 +51,8 @@ Before every switch the router prices the next call both ways, at list prices fr
 ```
 prompt   = prefix + new        prefix = tokens of the previous request (input + cache reads + cache writes, as Pi reports)
                                new    = previous answer's output + text added since, at 4 characters a token
-cached   = prefix if the model is unchanged and the cache is warm, else 0
+cached   = prefix if the model is unchanged and the cache is warm; on a switch BACK to a model that answered
+           earlier (since the last compaction, within its cache lifetime), that model's last prompt; else 0
            warm = not the first call, no compaction since, prefix ≥ the model's minimum cacheable size,
                   seconds since the last call ≤ the cache lifetime
 cost     = (cached − tail)·cache_read + tail·input + (prompt − cached)·input·write_multiplier + out·output
@@ -62,11 +63,19 @@ cost     = (cached − tail)·cache_read + tail·input + (prompt − cached)·in
 It also prices the steady state (each later call warm, on either model) and the **payback**: how many later
 calls repay the switch's extra cost. Example from `runs/smoke/routed-2/` (22,403-token prompt): the first
 Hydrogen call after a switch cost $0.034; the next ones, ~90% from cache, $0.006–0.007. A step **down** only
-happens if it pays back within 5 calls. Each decision records the estimate, and the next decision records the
-usage the provider reported for that call (`previousCallUsage`), so estimates can be checked against bills.
-*Not yet checked across many calls: KNOWN_GAPS.*
+happens if it pays back within 5 calls. **Every** decision after the first records staying priced against each
+other tier (`estimates`: `stayUsd`, `switchUsd`, payback), whether or not a switch was weighed, and the next
+decision records the usage the provider reported for that call (`previousCallUsage`), so estimates can be checked
+against bills.
+Checked on 255 recorded tuning calls (`experiments/estimate-check/`): first calls after a switch cost 0.91x
+the estimate (median; 0.60x before switch-back pricing), calls that stay 1.05x, totals within 9%. The estimator
+uses list prices; OpenRouter bills DeepSeek at the serving host's price (0.89x–2.10x list,
+`experiments/openrouter-hosts/`).
 
 ## 5. What a switch loses
+
+Each switch decision records it in the trace (`switchLoses`): the warm cached tokens the old model had, why the
+cache was cold anyway if it was, and how many thinking blocks of other models Pi will not send.
 
 - **The cache.** A model cannot read another model's cache: the next call pays full input price (section 4).
   Observed: `experiments/midrun/route-1/` (Hydrogen read 0 cached tokens after the switch).

@@ -1,6 +1,6 @@
 {
   "name": "copperline-router",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Model router for the Pi coding agent: policy, engines, switch pricing.",
   "type": "module",

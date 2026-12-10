@@ -294,3 +294,15 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
 - v0.7.0 cut Best's cost on 2 of 3 tasks. Still 3-10x B, which passes all 3. What moves Best up now:
   UP-FAILED-COMMANDS (2 failed commands) at calls 4, 17, 18; in click, up and down 3 times each.
 - Spend so far $1.73 of $10. Evidence: `runs/tuning/set1-p0.7.0/`.
+
+## 2026-12-10: Final-rubric fixes (plugin 0.3.0, policy 0.8.0)
+- Every decision records stay vs switch for each other tier (`estimates`); each switch records what it loses
+  (`switchLoses`: warm cache tokens, other models' thinking blocks Pi drops). A policy without floors is refused (G9);
+  sub-task and engine spend count toward the budget (G13); the latency target is measured and reported (G8).
+- **OpenRouter serves DeepSeek from several hosts at different prices** (0.89x–2.10x list per host, 1.17x overall over
+  313 calls; Hydrogen exactly list) and keeps a session on one host (292 of 293 calls). `experiments/openrouter-hosts/`.
+- **A switch back to a model used earlier reads its last prompt from cache** (DeepSeek: 44,224 of 49,229 tokens). The
+  estimator now prices that: switch estimates 0.60x -> 0.91x of actual (median, 20 switches). `experiments/estimate-check/`.
+- Results script `scripts/make_results.py` (matches Harbor's cost to the cent on tuning set 1); check run
+  `runs/tuning/check-p0.8.0/` (pass, $0.042, 1 switch).
+

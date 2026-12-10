@@ -108,3 +108,29 @@ test("R4-5 a switch that is cheaper only for the next call (our cache went cold)
 	assert.ok(e.switchWarmPerCallUsd > e.stayWarmPerCallUsd, "every later call is dearer");
 	assert.equal(e.paybackCalls, "never");
 });
+
+test("switching BACK to a model used recently reads its last prompt from its cache (tuning set 1, experiments/estimate-check/)", async () => {
+	const { estimateSwitch } = await import("../src/cost.ts");
+	const { real } = await import("./helpers.ts");
+	const [t1, , t3] = real.policy.tiers;
+	const base = { prefixTokens: 49_000, newTokens: 600, expectedOutputTokens: 200, secondsSinceLastCall: 5, compactedSinceLastCall: false, current: t3, candidate: t1, prices: real.prices };
+	const cold = estimateSwitch(base);
+	assert.equal(cold.switchCachedTokens, 0, "never used: nothing cached");
+	const back = estimateSwitch({ ...base, candidateLastCall: { secondsAgo: 30, promptTokens: 44_000 } });
+	assert.equal(back.switchCachedTokens, 44_000);
+	assert.ok(back.switchUsd < cold.switchUsd);
+	const tooOld = estimateSwitch({ ...base, candidateLastCall: { secondsAgo: real.prices[t1.model].cacheTtlSeconds + 1, promptTokens: 44_000 } });
+	assert.equal(tooOld.switchCachedTokens, 0, "past its cache lifetime");
+	const bigger = estimateSwitch({ ...base, candidateLastCall: { secondsAgo: 1, promptTokens: 10_000_000 } });
+	assert.equal(bigger.switchCachedTokens, 49_600, "never more than the whole prompt");
+});
+
+test("features: each model's last call, forgotten after a compaction", async () => {
+	const { buildFeatures } = await import("../src/features.ts");
+	const ans = (model: string, at: number, input: number) => ({ role: "assistant", provider: "p", model, timestamp: at, usage: { input, output: 1, cacheRead: 0, cacheWrite: 0 }, content: [{ type: "text", text: "x" }] });
+	const msgs: unknown[] = [{ role: "user", content: "go", timestamp: 0 }, ans("a", 1000, 100), ans("b", 2000, 200), ans("a", 3000, 300)];
+	const f = buildFeatures(msgs, { windowCalls: 8, workspaceRoot: null, nowMs: 5000 });
+	assert.deepEqual(f.lastCallByModel, { "p/a": { secondsAgo: 2, promptTokens: 300 }, "p/b": { secondsAgo: 3, promptTokens: 200 } });
+	const g = buildFeatures([...msgs.slice(0, 3), { role: "compactionSummary", summary: "s", timestamp: 2500 }, msgs[3]], { windowCalls: 8, workspaceRoot: null, nowMs: 5000 });
+	assert.deepEqual(g.lastCallByModel, { "p/a": { secondsAgo: 2, promptTokens: 300 } }, "b's prompt is gone with the compaction");
+});

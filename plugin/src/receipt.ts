@@ -70,6 +70,8 @@ export interface TaskReceipt {
 	tokens: { uncachedInput: number; cachedInput: number; cacheWrite: number; output: number };
 	/** cached input / all input tokens; null if no input was reported. */
 	cacheHitRate: number | null;
+	/** Call times against the policy's latency target (POLICY.md: measured and reported, no routing effect). */
+	latency: { targetSeconds: number | null; timedCalls: number; medianCallSeconds: number | null; callsOverTarget: number | null };
 	/** Configuration A's model: the policy's highest tier. */
 	pinnedModel: string;
 	/** ESTIMATE: the same calls, all on pinnedModel. See pinnedEstimateUsd. */
@@ -97,7 +99,15 @@ export function pinnedEstimateUsd(calls: CallUsage[], price: ModelPrice): number
 	return total;
 }
 
-export function taskReceipt(calls: CallUsage[], prices: Record<string, ModelPrice>, policy: Pick<Policy, "tiers">): TaskReceipt {
+/** Median of the calls' durations in seconds, how many were timed, and how many went over the target. */
+export function latencyOf(calls: CallUsage[], targetSeconds: number | null): TaskReceipt["latency"] {
+	const secs = calls.map((c) => c.durationMs).filter((d): d is number => typeof d === "number" && Number.isFinite(d) && d >= 0).map((d) => d / 1000).sort((a, b) => a - b);
+	const n = secs.length;
+	const median = n === 0 ? null : n % 2 ? secs[(n - 1) / 2] : (secs[n / 2 - 1] + secs[n / 2]) / 2;
+	return { targetSeconds, timedCalls: n, medianCallSeconds: median, callsOverTarget: targetSeconds === null ? null : secs.filter((s) => s > targetSeconds).length };
+}
+
+export function taskReceipt(calls: CallUsage[], prices: Record<string, ModelPrice>, policy: Pick<Policy, "tiers"> & Partial<Pick<Policy, "latencyTargetSeconds">>): TaskReceipt {
 	const models: TaskReceipt["models"] = {};
 	const tokens = { uncachedInput: 0, cachedInput: 0, cacheWrite: 0, output: 0 };
 	let costUsd = 0;
@@ -129,6 +139,7 @@ export function taskReceipt(calls: CallUsage[], prices: Record<string, ModelPric
 		costUsd,
 		tokens,
 		cacheHitRate: allInput > 0 ? tokens.cachedInput / allInput : null,
+		latency: latencyOf(calls, policy.latencyTargetSeconds ?? null),
 		pinnedModel,
 		pinnedEstimateUsd: pinned,
 		pinnedEstimateNote: "estimate: same token counts per call on the pinned model, previous prompt cached if within its cache lifetime",
@@ -145,6 +156,11 @@ export function receiptText(r: TaskReceipt): string {
 		`model mix: ${mix || "none"}`,
 		`cost: $${r.costUsd.toFixed(4)} at list prices; cache hit rate ${pct(r.cacheHitRate)}` +
 			` (cached ${r.tokens.cachedInput}, uncached ${r.tokens.uncachedInput}, cache writes ${r.tokens.cacheWrite}, output ${r.tokens.output} tokens)`,
+		r.latency.medianCallSeconds === null
+			? "call time: not reported"
+			: `call time: median ${r.latency.medianCallSeconds.toFixed(1)} s over ${r.latency.timedCalls} calls` +
+				(r.latency.targetSeconds === null ? "" : `; ${r.latency.callsOverTarget} over the ${r.latency.targetSeconds} s target`) +
+				" (includes any wait for the request pacer)",
 		r.pinnedEstimateUsd === null
 			? `staying pinned to ${short(r.pinnedModel)}: no price known`
 			: `ESTIMATE, staying pinned to ${short(r.pinnedModel)} (configuration A): $${r.pinnedEstimateUsd.toFixed(4)} (${r.pinnedEstimateNote})`,

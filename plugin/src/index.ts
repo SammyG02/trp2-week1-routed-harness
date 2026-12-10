@@ -25,13 +25,13 @@ import { createJevEngine } from "./engines/jev.ts";
 import { createRulesEngine } from "./engines/rules.ts";
 import { listCostUsd } from "./cost.ts";
 import { childArgs, routeDelegate, runChild } from "./delegate.ts";
-import { buildFeatures } from "./features.ts";
+import { buildFeatures, switchLosses } from "./features.ts";
 import { explainDecision, receiptText, taskReceipt } from "./receipt.ts";
 import { decide, DELEGATE_KINDS, loadPolicy, type Decision, type DelegateKind, type Policy } from "./policy.ts";
 import { signalValue } from "./signals.ts";
 import { SIGNAL_NAMES, type CallUsage, type Engine, type EngineAdvice, type EngineContext, type ModelChoice, type SessionFeatures } from "./types.ts";
 
-export const PLUGIN_VERSION = "0.2.0";
+export const PLUGIN_VERSION = "0.3.0";
 export const PROVIDER = "copperline";
 export const MODEL_ID = "auto";
 
@@ -242,7 +242,7 @@ export default function copperline(pi: PiLike): void {
 					// usage that cannot be recorded in Pi is still in the trace
 				}
 			}
-			const d = decide({ policy, prices, state: request.state, features, advice });
+			const d = decide({ policy, prices, state: request.state, features, advice, otherSpendUsd: delegateUsdSoFar + engineUsdSoFar });
 			last = d;
 			recent.push({ d, callIndex: features.callIndex });
 			if (recent.length > 5) recent.shift();
@@ -264,7 +264,12 @@ export default function copperline(pi: PiLike): void {
 				engineNote,
 				advice: d.advice,
 				considered: d.considered,
+				// Staying priced against every other tier, on every call (empty on the first call).
+				estimates: d.estimates,
+				// On a switch: the warm cache the old model had, and the other models' thinking Pi will not send.
+				switchLoses: d.switched ? switchLosses(features, d.choice.model, d.considered?.estimate ?? null) : null,
 				costSoFarUsd: d.costSoFarUsd,
+				otherSpendUsd: d.otherSpendUsd,
 				floorTier: d.floorTier,
 				signals: signalSummary(features),
 				cache: {
@@ -275,7 +280,14 @@ export default function copperline(pi: PiLike): void {
 				},
 				touchedPaths: features.touchedPaths.length,
 				// What the provider reported for the previous call, to check that call's estimate against.
-				previousCallUsage: prevCall ? { ...prevCall, listCostUsd: listCostUsd(prevCall, prices) } : null,
+				previousCallUsage: prevCall
+					? {
+							...prevCall,
+							listCostUsd: listCostUsd(prevCall, prices),
+							// The policy's latency target: measured and reported, it changes no decision (POLICY.md).
+							overLatencyTarget: typeof prevCall.durationMs === "number" ? prevCall.durationMs / 1000 > policy.latencyTargetSeconds : null,
+						}
+					: null,
 			});
 			return { model, thinkingLevel: d.choice.effort, state: d.nextState };
 		},

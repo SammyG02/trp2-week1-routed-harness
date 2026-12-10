@@ -29,7 +29,9 @@
 #   STATE-INVALID-RESET            the saved router state was unreadable: started over
 # These ids are reserved: a rule below may not use them.
 
-version: "0.7.0"   # 0.7.0 (9 Dec): UP-NO-PROGRESS counts only after the first change; the rules engine no longer reads the
+version: "0.8.0"   # 0.8.0 (10 Dec): no routing rule changed. The budget now also counts sub-tasks and engine calls (KNOWN_GAPS G13);
+                   #   the latency target is measured and reported (G8); a policy file with no floors is refused (G9).
+                   # 0.7.0 (9 Dec): UP-NO-PROGRESS counts only after the first change; the rules engine no longer reads the
                    #   task text (tuning set 1: both sent exploring sessions to tier 2; NOTES.md 9 Dec).
                    # 0.6.0 (9 Dec): delegate section (level 2 sub-tasks).
                    # 0.5.0 (9 Dec): tier 1 DeepSeek V4.1 Flash (solved freezegun-582 pinned; two model makers); engine jev available;
@@ -49,12 +51,13 @@ tiers:
 # Tier used for the first call of a task (unless confident engine advice or a floor says otherwise).
 start_tier: 1
 
-# Budget per task, in US dollars at list prices. Once a task has spent this much, the router stops
-# stepping up (floors still apply).
+# Budget per task, in US dollars at list prices: the task's own model calls plus its sub-tasks and engine
+# calls. Once a task has spent this much, the router stops stepping up (floors still apply).
 cost_ceiling_per_task_usd: 0.50
 
-# Target time for one model call. NOT USED YET: it is read and checked, but no decision
-# depends on it (KNOWN_GAPS.md G8).
+# Target time for one model call. Measured and reported, not used to route: every decision records whether
+# the previous call took longer, and the receipt gives the median call time and the calls over the target.
+# No decision depends on it, because nothing we measured tells us which model to pick for speed.
 latency_target_seconds: 60
 
 # How many recent model calls the step-up signals look at (calls_without_progress looks at the whole
@@ -70,7 +73,8 @@ engine:
   # Advice less confident than this is ignored.
   min_confidence: 0.6
 
-# Minimum tiers for sensitive work. If the session has named a file or folder matching one of these
+# Minimum tiers for sensitive work (at least one is required: a policy file without floors is refused).
+# If the session has named a file or folder matching one of these
 # paths (read, changed, listed, searched in, or used in a shell command), the tier can never be lower
 # than min_tier for the rest of the task. Which paths the router can see: KNOWN_GAPS.md G5.
 floors:

@@ -181,10 +181,16 @@ test("#5 a saved tier the policy no longer has is moved to the nearest tier, not
 });
 
 test("#7 signal_window_calls must be a whole number >= 1", () => {
-	const p = (w: string) => head.replace("signal_window_calls: 8", `signal_window_calls: ${w}`);
+	const p = (w: string) => head.replace("signal_window_calls: 8", `signal_window_calls: ${w}`) + "floors: [{id: F, paths: [auth/**], min_tier: 2}]";
 	assert.throws(() => parsePolicy(p("0")), /at least 1/);
 	assert.throws(() => parsePolicy(p("2.5")), /whole number/);
 	assert.doesNotThrow(() => parsePolicy(p("3")));
+});
+
+test("G9 a policy with no floors (section missing, or empty) is refused, so Pi stops at start-up", () => {
+	assert.throws(() => parsePolicy(head), /no floors/);
+	assert.throws(() => parsePolicy(head + "floors: []"), /no floors/);
+	assert.doesNotThrow(() => parsePolicy(head + "floors: [{id: F, paths: [auth/**], min_tier: 2}]"));
 });
 
 test("#9 signal names inherited from Object (constructor, toString) are rejected", () => {
@@ -446,4 +452,51 @@ test("pool of 8 Dec: the same calm session steps down from Hydrogen to gpt-oss-1
 	const d = decide({ policy, prices, state: state(3, { calmCalls: 10 }), features: f, advice: advice(2, 0.9) });
 	assert.equal(d.tier, 2);
 	assert.ok(d.rulesFired.includes("DOWN-CALM-AND-PAYS"));
+});
+
+// ---- final-rubric additions (10 Dec): stay vs switch on every decision, what a switch loses ----
+
+test("every call after the first prices staying against each other tier; the first call has none", () => {
+	const first = decide({ policy, prices, state: null, features: features({}), advice: advice(2, 0.4) });
+	assert.deepEqual(first.estimates, []);
+	const d = decide({ policy, prices, state: state(2, { callsSinceSwitch: 10 }), features: features({ prefixTokens: 30_000, newTokens: 500, secondsSinceLastCall: 5 }), advice: advice(2, 0.4) });
+	assert.equal(d.switched, false);
+	assert.deepEqual(d.estimates.map((e) => e.tier), [1, 3], "no switch weighed, still priced");
+	for (const e of d.estimates) {
+		assert.ok(e.estimate.cacheWarm);
+		assert.ok(e.estimate.stayUsd > 0 && e.estimate.switchUsd > 0);
+		assert.equal(e.estimate.stayUsd, d.estimates[0].estimate.stayUsd, "staying costs the same whichever tier it is compared with");
+	}
+	assertPlainJson(d.estimates);
+});
+
+test("a switch's estimate in `estimates` is the same one recorded in `considered`", () => {
+	const d = decide({ policy, prices, state: state(1, { callsSinceSwitch: 10 }), features: failures(2), advice: advice(1, 0.4) });
+	assert.equal(d.switched, true);
+	const same = d.estimates.find((e) => e.tier === d.tier);
+	assert.deepEqual(same?.estimate, d.considered?.estimate);
+});
+
+test("G13 sub-task and engine spend count toward the cost ceiling", () => {
+	const under = decide({ policy, prices, state: state(1, { callsSinceSwitch: 10, costSoFarUsd: 0.1 }), features: failures(2), advice: advice(1, 0.4) });
+	assert.equal(under.tier, 2, "under budget: trouble steps up");
+	const over = decide({ policy, prices, state: state(1, { callsSinceSwitch: 10, costSoFarUsd: 0.1 }), features: failures(2), advice: advice(1, 0.4), otherSpendUsd: policy.costCeilingPerTaskUsd });
+	assert.equal(over.tier, 1, "the helpers spent the budget: no step-up");
+	assert.ok(over.rulesFired.includes("COST-CEILING"));
+	assert.equal(over.otherSpendUsd, policy.costCeilingPerTaskUsd);
+	for (const bad of [Number.NaN, -5, Infinity]) assert.equal(decide({ policy, prices, state: state(1), features: failures(2), advice: advice(1, 0.4), otherSpendUsd: bad }).otherSpendUsd, 0);
+});
+
+test("the latency target is measured and reported: median call time and calls over the target", async () => {
+	const { latencyOf, taskReceipt, receiptText } = await import("../src/receipt.ts");
+	const call = (ms?: number) => ({ at: 1, model: policy.tiers[0].model, input: 10, output: 1, cacheRead: 0, cacheWrite: 0, piCostUsd: 0, ...(ms === undefined ? {} : { durationMs: ms }) });
+	assert.deepEqual(latencyOf([call(2000), call(90_000), call(4000), call()], 60), { targetSeconds: 60, timedCalls: 3, medianCallSeconds: 4, callsOverTarget: 1 });
+	assert.deepEqual(latencyOf([call(1000), call(3000)], null), { targetSeconds: null, timedCalls: 2, medianCallSeconds: 2, callsOverTarget: null });
+	const r = taskReceipt([call(2000), call(70_000)], prices, { tiers: policy.tiers, latencyTargetSeconds: 60 });
+	assert.match(receiptText(r), /median 36\.0 s over 2 calls; 1 over the 60 s target/);
+	// It changes no decision: the same session routes the same with any target.
+	const f = failures(2);
+	const a = decide({ policy, prices, state: state(1, { callsSinceSwitch: 10 }), features: f, advice: advice(1, 0.4) });
+	const b = decide({ policy: { ...policy, latencyTargetSeconds: 1 }, prices, state: state(1, { callsSinceSwitch: 10 }), features: f, advice: advice(1, 0.4) });
+	assert.deepEqual(a, b);
 });

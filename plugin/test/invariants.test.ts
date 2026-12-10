@@ -30,7 +30,7 @@ function randomPolicy(r: ReturnType<typeof rng>): { policy: Policy; prices: Retu
 	}
 	const ids = ["A-ONE", "B-TWO", "C-THREE", "D-FOUR", "E-FIVE", "F-SIX", "G-SEVEN", "H-EIGHT", "I-NINE"];
 	let next = 0;
-	const floors = Array.from({ length: r.int(0, 3) }, () => `  - {id: ${ids[next++]}, paths: [${JSON.stringify(r.pick(["payments/**", "**/payments/**", "auth/**", "**/auth/**", "docs/**", "*.md"]))}], min_tier: ${r.int(1, n)}}`);
+	const floors = Array.from({ length: r.int(1, 3) }, () => `  - {id: ${ids[next++]}, paths: [${JSON.stringify(r.pick(["payments/**", "**/payments/**", "auth/**", "**/auth/**", "docs/**", "*.md"]))}], min_tier: ${r.int(1, n)}}`);
 	const ups = Array.from({ length: r.int(0, 4) }, () => `  - {id: ${ids[next++]}, signal: ${r.pick(SIGNAL_NAMES)}, at_least: ${r.int(1, 4)}}`);
 	const text = [
 		`version: "${r.int(0, 9)}.${r.int(0, 9)}"`,

@@ -265,3 +265,20 @@ test("R4-8 a piped test run is judged by its summary; without one it is neither 
 	b.bash("pytest -q | tail -1", "1 failed, 2 passed in 0.2s");
 	assert.equal(value(computeSignals(b.msgs, 8), "failing_test_runs"), 1);
 });
+
+test("what a switch loses: the warm prefix, and every other model's thinking (Pi sends a model only its own)", async () => {
+	const { buildFeatures, switchLosses } = await import("../src/features.ts");
+	const ans = (provider: string, model: string, thinking: string) => ({
+		role: "assistant", provider, model, timestamp: 1, usage: { input: 100, output: 10, cacheRead: 5000, cacheWrite: 0 },
+		content: [{ type: "thinking", thinking, thinkingSignature: "sig" }, { type: "text", text: "ok" }],
+	});
+	const msgs = [{ role: "user", content: "fix it", timestamp: 0 }, ans("openrouter", "deepseek/flash", "abcd"), ans("openrouter", "google/hydrogen", "xy"), ans("openrouter", "deepseek/flash", "ef")];
+	const f = buildFeatures(msgs, { windowCalls: 8, workspaceRoot: null, nowMs: 10 });
+	assert.deepEqual(f.thinkingByModel, { "openrouter/deepseek/flash": { blocks: 2, chars: 6 }, "openrouter/google/hydrogen": { blocks: 1, chars: 2 } });
+	const toHydrogen = switchLosses(f, "openrouter/google/hydrogen", { cacheWarm: true, coldReason: null });
+	assert.deepEqual(toHydrogen, { warmCacheTokensLost: 5100, cacheColdAnyway: null, thinkingBlocksNotSent: 2, thinkingCharsNotSent: 6 });
+	const cold = switchLosses(f, "openrouter/deepseek/flash", { cacheWarm: false, coldReason: "first call" });
+	assert.equal(cold.warmCacheTokensLost, 0, "a cold cache is not lost by switching");
+	assert.equal(cold.cacheColdAnyway, "first call");
+	assert.equal(cold.thinkingBlocksNotSent, 1);
+});

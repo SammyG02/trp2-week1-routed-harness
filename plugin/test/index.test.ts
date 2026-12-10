@@ -126,7 +126,7 @@ test("X6 receipt names the model, the rules and the engine", () => {
 	void p;
 	const text = receipt({
 		policyVersion: "0.2.0", engine: "rules", advice: { tier: 1, confidence: 0.7, reason: "calm" }, fromTier: 2, tier: 1,
-		choice: real.policy.tiers[0], switched: true, rulesFired: ["DOWN-CALM-AND-PAYS"], considered: null, costSoFarUsd: 0.01, floorTier: 1,
+		choice: real.policy.tiers[0], switched: true, rulesFired: ["DOWN-CALM-AND-PAYS"], considered: null, estimates: [], costSoFarUsd: 0.01, otherSpendUsd: 0, floorTier: 1,
 		nextState: { tier: 1, calmCalls: 0, callsSinceSwitch: 0, floorTier: 1, floorIds: [], costSoFarUsd: 0.01, costCountedThrough: 1, stepUpAt: -1 },
 	});
 	assert.match(text, /tier 1 \(was 2\)/);
@@ -184,11 +184,11 @@ test("R2 task receipt: model mix, switches, cache hit rate, labelled estimate", 
 });
 
 test("R3 plain words use the policy's why for its own rules and say when a switch was priced", () => {
-	const est = { cacheWarm: true, coldReason: null, stayUsd: 0.001, switchUsd: 0.03, stayWarmPerCallUsd: 0.001, switchWarmPerCallUsd: 0.004, paybackCalls: "never" as const };
+	const est = { cacheWarm: true, coldReason: null, stayUsd: 0.001, switchUsd: 0.03, switchCachedTokens: 0, stayWarmPerCallUsd: 0.001, switchWarmPerCallUsd: 0.004, paybackCalls: "never" as const };
 	const text = explainDecision(
 		{
 			policyVersion: "0.3.0", engine: "rules", advice: null, fromTier: 1, tier: 2, choice: real.policy.tiers[1], switched: true,
-			rulesFired: ["FLOOR-PAYMENTS-AUTH"], considered: { tier: 2, choice: real.policy.tiers[1], estimate: est }, costSoFarUsd: 0.002, floorTier: 2,
+			rulesFired: ["FLOOR-PAYMENTS-AUTH"], considered: { tier: 2, choice: real.policy.tiers[1], estimate: est }, estimates: [{ tier: 2, choice: real.policy.tiers[1], estimate: est }], costSoFarUsd: 0.002, otherSpendUsd: 0, floorTier: 2,
 			nextState: { tier: 2, calmCalls: 0, callsSinceSwitch: 0, floorTier: 2, floorIds: ["FLOOR-PAYMENTS-AUTH"], costSoFarUsd: 0.002, costCountedThrough: 1, stepUpAt: -1 },
 		},
 		3,

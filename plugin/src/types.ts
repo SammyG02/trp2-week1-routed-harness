@@ -42,6 +42,8 @@ export interface CallUsage {
 	cacheWrite: number;
 	/** Pi's own cost for the call (Pi's catalog prices); used if the model is not in prices.yaml. */
 	piCostUsd: number;
+	/** How long the call took as Pi recorded it (durationMs; includes any wait for the request pacer). */
+	durationMs?: number;
 }
 
 /** What the router knows about the session before a model call. */
@@ -71,6 +73,14 @@ export interface SessionFeatures {
 	calls: CallUsage[];
 	/** The latest steps, clipped, for engines that read them (never the task text). */
 	steps?: RecentSteps;
+	/**
+	 * Thinking blocks in the messages, per model that wrote them ("provider/model"). Pi 1.8.0 sends a
+	 * model only its own thinking blocks (pi-ai transform-messages.js drops other models'), so after a
+	 * switch the new model does not see the others'. Used to record what a switch loses.
+	 */
+	thinkingByModel?: Record<string, { blocks: number; chars: number }>;
+	/** Each model's last call still in the messages after the last compaction: seconds ago and its prompt size. */
+	lastCallByModel?: Record<string, { secondsAgo: number; promptTokens: number }>;
 }
 
 /** What the agent did last, as an engine may see it. Text is clipped; the task text is not here. */

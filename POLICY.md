@@ -1,4 +1,4 @@
-# Copperline routing policy, version 0.7.0
+# Copperline routing policy, version 0.8.0
 
 The router picks which AI model answers each step of a coding task. **This page says how it decides.**
 The rules live in one file, [`policy/copperline.policy.yaml`](policy/copperline.policy.yaml), and this page
@@ -45,12 +45,18 @@ steps it takes for the switch to pay for itself.
 5. **Don't switch back and forth** (`HOLD-MIN-GAP`). At least 3 steps between two switches, because each
    switch throws the cache away.
 6. **Budget** (`COST-CEILING`). Once a task has spent $0.50 at list prices, the router stops stepping up.
+   What a task spends includes its helper agents (sub-tasks, below) and the engine's questions.
 7. **Sensitive code, applied last** (`FLOOR-PAYMENTS-AUTH`). Once the task touches a file or folder under
    `payments/` or `auth/` (reads, edits, lists, searches or names it in a command), every later step runs on
    tier 2. Nothing can go below this: not the engine, not the budget, not anything written in the task.
    *Why:* mistakes in payments or login code are the most expensive mistakes Copperline can make.
 
-**Target time per step: 60 seconds.** Written down but not used yet; no rule depends on it (KNOWN_GAPS G8).
+**Target time per model call: 60 seconds.** Measured and reported, never used to pick a model: every decision
+records whether the previous call took longer, and the receipt shows the median call time and how many calls
+went over. We have no measurement that says which model to choose for speed, so speed does not move the tier.
+
+**A policy file must name at least one sensitive-code floor.** A file without one is refused and Pi stops at
+start-up, so the floor can never disappear silently.
 
 ## Sub-tasks (`DELEGATE-BY-KIND`)
 
@@ -91,6 +97,7 @@ Changing the engine changes no rule on this page.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.8.0 | 10 Dec | No routing rule changed. The budget also counts sub-tasks and engine questions; the 60-second target is measured and reported; a policy file without floors is refused |
 | 0.7.0 | 9 Dec | No-progress rule counts only after the first change; rules engine ignores the task text (tuning: both moved exploring tasks to the expensive model) |
 | 0.6.0 | 9 Dec | Sub-tasks (delegate) added |
 | 0.5.0 | 9 Dec | Tier 1 = DeepSeek V4.1 Flash; engine jev available |

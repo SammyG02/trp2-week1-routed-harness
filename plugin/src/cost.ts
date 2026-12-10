@@ -40,6 +40,15 @@ export interface CallCostInput {
 	current: ModelChoice;
 	candidate: ModelChoice;
 	prices: Record<string, ModelPrice>;
+	/**
+	 * The candidate model's last call in this task, if it answered one since the last compaction: how
+	 * long ago and how big its prompt was. That prompt is an exact prefix of the next one (the
+	 * conversation only grows, and Pi sends a model the same messages it saw before), so a switch BACK
+	 * to it reads that much from its cache if it is still within its cache lifetime. Observed in tuning
+	 * set 1: after a 2 -> 1 switch DeepSeek read 44,224 of 49,229 prompt tokens from cache
+	 * (experiments/estimate-check/).
+	 */
+	candidateLastCall?: { secondsAgo: number; promptTokens: number } | null;
 }
 
 export interface SwitchEstimate {
@@ -51,6 +60,8 @@ export interface SwitchEstimate {
 	stayUsd: number;
 	/** Cost of the next call if we switch to the candidate. */
 	switchUsd: number;
+	/** Prompt tokens the candidate is expected to read from its own cache on that call. */
+	switchCachedTokens: number;
 	/** Cost of each later call, cache warm, on the current and on the candidate model. */
 	stayWarmPerCallUsd: number;
 	switchWarmPerCallUsd: number;
@@ -123,7 +134,15 @@ export function estimateSwitch(x: CallCostInput): SwitchEstimate {
 	// it only if the provider says effort changes don't reset the cache.
 	const effortChanges = x.candidate.effort !== x.current.effort;
 	const keepsCache = x.candidate.model === x.current.model && warm && !(effortChanges && cur.effortChangeResetsCache);
-	const switchUsd = requestInputUsd(cand, keepsCache ? prefix : 0, total) + out * cand.output * PER_TOKEN;
+	// Another model has nothing of this prompt cached, unless it answered earlier in the task, recently
+	// enough: then its last prompt (a prefix of this one) is still in its cache.
+	let switchCachedTokens = keepsCache ? prefix : 0;
+	const back = x.candidateLastCall;
+	if (x.candidate.model !== x.current.model && back && Number.isFinite(back.secondsAgo) && back.secondsAgo >= 0 && back.secondsAgo <= cand.cacheTtlSeconds) {
+		const t = Math.min(safe(back.promptTokens), total);
+		if (t >= cand.minCacheTokens) switchCachedTokens = t;
+	}
+	const switchUsd = requestInputUsd(cand, switchCachedTokens, total) + out * cand.output * PER_TOKEN;
 
 	// Steady state afterwards: each call reads the prefix from a warm cache (if long enough to be cached).
 	const warmCost = (p: ModelPrice) => requestInputUsd(p, prefix >= p.minCacheTokens ? prefix : 0, total) + out * p.output * PER_TOKEN;
@@ -137,7 +156,7 @@ export function estimateSwitch(x: CallCostInput): SwitchEstimate {
 	else if (extra <= 0) paybackCalls = 0;
 	else paybackCalls = Math.ceil(extra / savingPerCall);
 
-	return { cacheWarm: warm, coldReason: reason, stayUsd, switchUsd, stayWarmPerCallUsd, switchWarmPerCallUsd, paybackCalls };
+	return { cacheWarm: warm, coldReason: reason, stayUsd, switchUsd, switchCachedTokens, stayWarmPerCallUsd, switchWarmPerCallUsd, paybackCalls };
 }
 
 /**

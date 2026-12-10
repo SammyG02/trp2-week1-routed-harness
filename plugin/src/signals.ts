@@ -35,6 +35,7 @@ export interface PiMessageLike {
 	provider?: unknown;
 	model?: unknown;
 	usage?: unknown;
+	durationMs?: unknown;
 }
 
 export interface Signals {
@@ -219,6 +220,7 @@ export function computeSignals(messages: readonly PiMessageLike[], windowCalls: 
 			cacheRead: nonNeg(u.cacheRead),
 			cacheWrite: nonNeg(u.cacheWrite),
 			piCostUsd: nonNeg(cost.total),
+			...(typeof a.durationMs === "number" && Number.isFinite(a.durationMs) && a.durationMs >= 0 ? { durationMs: a.durationMs } : {}),
 		});
 	}
 	// Before the first progress the agent is still reading and exploring, which is normal (in tuning set 1

@@ -67,7 +67,17 @@ export interface Decision {
 	rulesFired: string[];
 	/** The move made, or the step-down weighed, priced against staying (null if none). */
 	considered: { tier: number; choice: ModelChoice; estimate: SwitchEstimate } | null;
+	/**
+	 * Every call after the first: staying on the tier in use priced against switching to each other
+	 * tier, whether or not a switch was weighed. Each estimate's stayUsd is the cost of the next call if
+	 * nothing changes; switchUsd the cost if this call went to that tier. Empty on the first call (no
+	 * model in use yet, nothing cached to stay on).
+	 */
+	estimates: { tier: number; choice: ModelChoice; estimate: SwitchEstimate }[];
+	/** The task's own calls at list prices (kept in the router state). */
 	costSoFarUsd: number;
+	/** Sub-tasks and engine calls so far; with costSoFarUsd, what the cost ceiling compares. */
+	otherSpendUsd: number;
 	floorTier: number;
 	nextState: RouterState;
 }
@@ -237,7 +247,7 @@ export function parsePolicy(text: string): Policy {
 		);
 	})();
 
-	return {
+	const parsed: Policy = {
 		version: String(raw.version),
 		tiers,
 		startTier: tierNum(raw.start_tier, "start_tier"),
@@ -260,6 +270,11 @@ export function parsePolicy(text: string): Policy {
 		delegate,
 		why: whyById,
 	};
+	// Checked last, so a file with other mistakes reports those first. A policy without floors would let
+	// payments and login work run on any tier, silently (interim scenario S1, KNOWN_GAPS G9): refused, so
+	// Pi stops at start-up instead.
+	if (!parsed.floors.length) fail("floors: the policy has no floors; at least one minimum tier for sensitive paths is required");
+	return parsed;
 }
 
 /** Highest price accepted, $ per 1M tokens (today's dearest models are below $200). Together with
@@ -398,6 +413,9 @@ export function decide(args: {
 	features: SessionFeatures;
 	/** The engine's advice; null if the engine failed (index.ts catches its errors). */
 	advice: EngineAdvice | null;
+	/** Money the task spent outside its own messages so far (sub-task helpers, engine calls), at the
+	 * prices they were billed. Counts toward the cost ceiling (KNOWN_GAPS G13). */
+	otherSpendUsd?: number;
 }): Decision {
 	const { policy, prices } = args;
 	const features: Partial<SessionFeatures> = isObj(args.features) ? args.features : {};
@@ -490,6 +508,7 @@ export function decide(args: {
 			current: choiceOf(from),
 			candidate: choiceOf(to),
 			prices,
+			candidateLastCall: isObj(features.lastCallByModel) ? (features.lastCallByModel[choiceOf(to).model] ?? null) : null,
 		});
 	if (!firstCall && base > 1 && (target < base || (calmEnough && target === base))) {
 		const down = base - 1;
@@ -514,8 +533,10 @@ export function decide(args: {
 		heldByGap = true;
 	}
 
-	// 5. Cost ceiling: once the budget is spent, no more stepping up.
-	if (target > base && costSoFarUsd >= policy.costCeilingPerTaskUsd) {
+	// 5. Cost ceiling: once the budget is spent, no more stepping up. The task's own calls plus what
+	//    its sub-tasks and engine calls cost.
+	const otherSpendUsd = finiteOr(args.otherSpendUsd, 0) > 0 ? finiteOr(args.otherSpendUsd, 0) : 0;
+	if (target > base && costSoFarUsd + otherSpendUsd >= policy.costCeilingPerTaskUsd) {
 		fired.push(BUILT_IN_RULES.costCeiling);
 		target = base;
 	}
@@ -531,6 +552,9 @@ export function decide(args: {
 
 	if (!firstCall && target !== base) considered = { tier: target, choice: choiceOf(target), estimate: estimate(base, target) };
 	const switched = !firstCall && (target !== base || forcedSwitch);
+	// Stay vs switch, priced on every call, so any decision in the trace shows what staying would have cost.
+	const estimates: Decision["estimates"] = [];
+	if (!firstCall) for (let t = 1; t <= top; t++) if (t !== base) estimates.push({ tier: t, choice: choiceOf(t), estimate: estimate(base, t) });
 
 	// Evidence that raised the tier (or could not, because the tier is at the top, the budget is
 	// spent or a floor already applies) is used up. Evidence held back by the min-gap rule is kept,
@@ -555,7 +579,9 @@ export function decide(args: {
 		switched,
 		rulesFired: [...new Set(fired)],
 		considered,
+		estimates,
 		costSoFarUsd,
+		otherSpendUsd,
 		floorTier,
 		nextState: {
 			tier: target,

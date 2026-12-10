@@ -76,6 +76,32 @@ export function recentSteps(msgs: readonly PiMessageLike[]): RecentSteps {
 	};
 }
 
+/**
+ * What a switch to `toModel` loses, for the trace: the prefix the old model had warm in its cache
+ * (the new model reads none of it), and the thinking blocks of other models, which Pi does not send
+ * to the new model. Tool calls, tool results and visible text are kept.
+ */
+export function switchLosses(
+	f: Pick<SessionFeatures, "prefixTokens" | "thinkingByModel">,
+	toModel: string,
+	estimate: { cacheWarm: boolean; coldReason: string | null } | null,
+): { warmCacheTokensLost: number; cacheColdAnyway: string | null; thinkingBlocksNotSent: number; thinkingCharsNotSent: number } {
+	let blocks = 0;
+	let chars = 0;
+	for (const [who, t] of Object.entries(f.thinkingByModel ?? {})) {
+		if (who === toModel) continue;
+		blocks += t.blocks;
+		chars += t.chars;
+	}
+	const warm = estimate?.cacheWarm === true;
+	return {
+		warmCacheTokensLost: warm ? nonNeg(f.prefixTokens) : 0,
+		cacheColdAnyway: warm ? null : (estimate?.coldReason ?? "unknown"),
+		thinkingBlocksNotSent: blocks,
+		thinkingCharsNotSent: chars,
+	};
+}
+
 export function buildFeatures(messages: readonly unknown[], opts: { windowCalls: number; workspaceRoot: string | null; nowMs: number }): SessionFeatures {
 	const msgs = (Array.isArray(messages) ? messages : []) as PiMessageLike[];
 	const sig = computeSignals(msgs, opts.windowCalls, opts.workspaceRoot);
@@ -110,6 +136,35 @@ export function buildFeatures(messages: readonly unknown[], opts: { windowCalls:
 
 	const seconds = sig.lastCallAt === null ? null : Math.max(0, (opts.nowMs - sig.lastCallAt) / 1000);
 
+	// Each model's last call after the last compaction (a compaction replaces the conversation, so no
+	// earlier prompt is a prefix of the next one any more).
+	let lastCompactionAt = -Infinity;
+	for (const m of msgs) {
+		if (isObj(m) && m.role === "compactionSummary") {
+			const t = typeof m.timestamp === "number" ? m.timestamp : Date.parse(String(m.timestamp));
+			lastCompactionAt = Math.max(lastCompactionAt, Number.isFinite(t) ? t : Infinity);
+		}
+	}
+	const lastCallByModel: Record<string, { secondsAgo: number; promptTokens: number }> = {};
+	for (const c of sig.calls) {
+		if (!(c.at > lastCompactionAt)) continue;
+		const prompt = nonNeg(c.input) + nonNeg(c.cacheRead) + nonNeg(c.cacheWrite);
+		if (prompt <= 0) continue; // a call that failed sent nothing the provider could cache
+		lastCallByModel[c.model] = { secondsAgo: Math.max(0, (opts.nowMs - c.at) / 1000), promptTokens: prompt };
+	}
+
+	const thinkingByModel: Record<string, { blocks: number; chars: number }> = {};
+	for (const m of msgs) {
+		if (!isObj(m) || m.role !== "assistant" || !Array.isArray(m.content)) continue;
+		const who = `${String(m.provider ?? "?")}/${String(m.model ?? "?")}`;
+		for (const b of m.content) {
+			if (!isObj(b) || b.type !== "thinking") continue;
+			const t = (thinkingByModel[who] ??= { blocks: 0, chars: 0 });
+			t.blocks += 1;
+			t.chars += typeof b.thinking === "string" ? b.thinking.length : 0;
+		}
+	}
+
 	return {
 		callIndex: sig.callIndex,
 		evidence: sig.evidence,
@@ -123,5 +178,7 @@ export function buildFeatures(messages: readonly unknown[], opts: { windowCalls:
 		latestAt: sig.latestAt,
 		calls: sig.calls,
 		steps: recentSteps(msgs),
+		thinkingByModel,
+		lastCallByModel,
 	};
 }
