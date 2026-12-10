@@ -1,0 +1,3 @@
+config A: model openrouter/google/gemini-4-hydrogen (policy /workspaces/trp2-week1-routed-harness/policy/copperline.policy.yaml)
+run A gidgethub__gidgethub-225 -> /workspaces/trp2-week1-routed-harness/runs/tuning/parallel-check/A/gidgethub__gidgethub-225
+exit=0 wall_seconds=161 end=2026-12-10T15:41:39Z

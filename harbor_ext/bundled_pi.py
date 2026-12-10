@@ -37,10 +37,31 @@ _REMOTE_BUNDLE = "/tmp/pi-bundle.tar.gz"
 _BUNDLE_DIR = "$HOME/.pi-bundle"
 
 
+# The largest output of any call in our runs was 2,727 tokens (10 Dec); 64k leaves ample room and keeps
+# Hydrogen's worst case per call at 65,536 x $7.50/M = $0.49 instead of ~$7.
+MAX_OUTPUT_TOKENS = 65536
+_POLICY = Path(__file__).resolve().parent.parent / "policy" / "copperline.policy.yaml"
+
+
+
 class BundledPiOptions(PacedPiOptions):
     pi_bundle: str | None = Field(
         default=None,
         description="Path to a bundle from scripts/build_pi_bundle.sh (unset: Harbor's online install).",
+    )
+    compaction_reserve_tokens: int | None = Field(
+        default=None,
+        description="Experiments only (unset in A, B and Best): Pi's compaction.reserveTokens. Set near the "
+        "model's window to make Pi compact early (experiments/compaction/).",
+    )
+    compaction_keep_recent_tokens: int | None = Field(
+        default=None, description="Experiments only: Pi's compaction.keepRecentTokens."
+    )
+    max_output_tokens: int = Field(
+        default=MAX_OUTPUT_TOKENS,
+        description="Output-token cap per call for the pool's models (Pi models.json modelOverrides), the same "
+        "in A, B and Best. Pi otherwise asks for each model's full limit (~932k tokens), and OpenRouter "
+        "refuses a call whose worst case the key's limit or balance cannot cover (402; KNOWN_GAPS G17).",
     )
 
 
@@ -74,8 +95,36 @@ def load_bundle(bundle: str, want_version: str | None) -> tuple[Path, dict]:
     return path, manifest
 
 
-def install_command(sha256: str) -> str:
+def pool_models(policy_path: Path = _POLICY) -> list[str]:
+    """The policy's tier models, "provider/id"."""
+    import yaml
+
+    tiers = yaml.safe_load(policy_path.read_text())["tiers"]
+    return [t["model"] for t in tiers.values()]
+
+
+def pi_models_json(max_output_tokens: int, models: list[str] | None = None) -> str:
+    """Pi's models.json: cap the output tokens Pi asks for, for every model in the pool."""
+    providers: dict = {}
+    for m in models if models is not None else pool_models():
+        provider, model_id = m.split("/", 1)
+        providers.setdefault(provider, {"modelOverrides": {}})["modelOverrides"][model_id] = {"maxTokens": max_output_tokens}
+    return json.dumps({"providers": providers})
+
+
+def pi_settings(reserve: int | None = None, keep: int | None = None) -> str:
+    """Pi's settings.json: cache warming off for every configuration; compaction only if an experiment asks."""
+    settings: dict = {"cacheWarming": "off"}
+    compaction = {k: v for k, v in (("reserveTokens", reserve), ("keepRecentTokens", keep)) if v is not None}
+    if compaction:
+        settings["compaction"] = compaction
+    return json.dumps(settings)
+
+
+def install_command(sha256: str, settings_json: str | None = None, models_json: str | None = None) -> str:
     """Shell run as the agent user, after the bundle is copied to _REMOTE_BUNDLE."""
+    settings_json = settings_json or pi_settings()
+    models_json = models_json or pi_models_json(MAX_OUTPUT_TOKENS)
     return (
         "set -euo pipefail; "
         f'echo "{sha256}  {_REMOTE_BUNDLE}" | sha256sum -c - >/dev/null; '
@@ -87,7 +136,8 @@ def install_command(sha256: str) -> str:
         ". \"$HOME/.nvm/nvm.sh\"; "
         # Same Pi settings for A, B and Best: no cache-warming requests (Pi docs/settings.md).
         'mkdir -p "$HOME/.pi/agent"; '
-        "printf '%s\\n' '{\"cacheWarming\": \"off\"}' > \"$HOME/.pi/agent/settings.json\"; "
+        f"printf '%s\\n' {shlex.quote(settings_json)} > \"$HOME/.pi/agent/settings.json\"; "
+        f"printf '%s\\n' {shlex.quote(models_json)} > \"$HOME/.pi/agent/models.json\"; "
         "pi --version"
     )
 
@@ -105,4 +155,6 @@ class BundledPi(PacedPi):
         await environment.upload_file(path, _REMOTE_BUNDLE)
         # The copy is made by root; let the agent user read it.
         await self.exec_as_root(environment, command=f"chmod 644 {_REMOTE_BUNDLE}")
-        await self.exec_as_agent(environment, command=install_command(manifest["sha256"]))
+        settings = pi_settings(self.options.compaction_reserve_tokens, self.options.compaction_keep_recent_tokens)
+        models = pi_models_json(self.options.max_output_tokens)
+        await self.exec_as_agent(environment, command=install_command(manifest["sha256"], settings, models))

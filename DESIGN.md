@@ -93,6 +93,10 @@ Pi compacts when the context passes the model's window minus 16,384 tokens (Pi `
 models have 1M-token windows) and keeps the last 20,000 tokens. The router treats a compaction as a **cache
 reset**: when a `compactionSummary` follows the last answer, the prefix is 0 and the whole context counts as new,
 so the next call is priced cold. The summary call itself stays on the model in use (`DIRECT-KEEP-MODEL`).
+**Where this stops holding:** Pi 1.8.0 routes a call *before* it decides to compact, then sends that call with the
+compacted context. So the first call after an automatic compaction is priced on the old, warm context; the next
+decision records `compactedBeforeLastCall` (`experiments/compaction/`: priced $0.00042, really $0.00147, 0 of 9,410
+tokens cached). The summary is recognised as Pi sends it to the router: a user message with Pi's summary prefix.
 Floors and money spent live in the router's state (stored by Pi on the session branch), so they survive
 compaction removing the messages that set them.
 

@@ -1,0 +1,25 @@
+Skipping image OS validation for hb__830d16162e9fb87122bc8bcd5e6a8af8: docker inspect returned 1
+Running command: chmod 644 /tmp/pi-bundle.tar.gz
+Command outputs captured
+Running command: set -euo pipefail; echo "e491aa301ee3acc09726f93450ebfb23a0c319b85e93be63d25a068825d06bcd  /tmp/pi-bundle.tar.gz" | sha256sum -c - >/dev/null; mkdir -p "$HOME/.pi-bundle" "$HOME/.nvm"; tar -xzf /tmp/pi-bundle.tar.gz -C "$HOME/.pi-bundle"; printf '%s\n' 'export PATH="$HOME/.pi-bundle/bin:$PATH"' > "$HOME/.nvm/nvm.sh"; . "$HOME/.nvm/nvm.sh"; mkdir -p "$HOME/.pi/agent"; printf '%s\n' '{"cacheWarming": "off", "compaction": {"reserveTokens": 1030000, "keepRecentTokens": 6000}}' > "$HOME/.pi/agent/settings.json"; printf '%s\n' '{"providers": {"openrouter": {"modelOverrides": {"deepseek/deepseek-v4.1-flash": {"maxTokens": 65536}, "google/gemini-4-hydrogen": {"maxTokens": 65536}}}}}' > "$HOME/.pi/agent/models.json"; pi --version
+Command outputs captured
+Running command: chmod -R a+rX /tmp/copperline
+Command outputs captured
+Running command: mkdir -p /logs/agent/copperline
+Command outputs captured
+Running command: mkdir -p /tmp/harbor-pi-agent && chmod 700 /tmp/harbor-pi-agent
+Command outputs captured
+Running command: pi_instruction_77f1d40bc67d467eb8c3423b93808420="$PI_INSTRUCTION_77F1D40BC67D467EB8C3423B93808420"; unset PI_INSTRUCTION_77F1D40BC67D467EB8C3423B93808420; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_77f1d40bc67d467eb8c3423b93808420" | pi --print --mode json --session-dir /logs/agent/pi/sessions --model copperline/auto --extension /tmp/harbor-pi-agent/max-turns.ts 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Wrote Pi trajectory to /workspaces/trp2-week1-routed-harness/experiments/compaction/run-4-fixed/jobs/smoke/gidgethub__gidgethub-225__wNT5tFX/agent/trajectory.json
+Collecting main service artifacts

@@ -47,17 +47,20 @@ def main():
         sys.exit(__doc__)
     rows = []
     for f, recs in records(sys.argv[2:]):
+        # Routed decisions in file order: each one's call is reported by the next one (callIndex is not
+        # used to pair them: it counts the answers in the context, which drops after a compaction).
         ds = [r for r in recs if r.get("type") == "decision" and "callIndex" in r]
-        by_idx = {d["callIndex"]: d for d in ds}
-        for d in ds:
+        for k, d in enumerate(ds):
             pred, kind, est = predicted(d)
-            nxt = by_idx.get(d["callIndex"] + 1)
+            nxt = ds[k + 1] if k + 1 < len(ds) else None
             u = (nxt or {}).get("previousCallUsage")
             if pred is None or not u or pred <= 0 or not u.get("listCostUsd"):
                 continue
             if u.get("model") != d.get("model"):
                 continue  # the call was answered by another model than routed (should not happen)
-            rows.append(dict(file=str(f), call=d["callIndex"], kind=kind, warm=est.get("cacheWarm"), model=d["model"],
+            if ((nxt or {}).get("cache") or {}).get("compactedBeforeLastCall"):
+                kind = "after a compaction"  # Pi compacted after this decision: priced on the old context
+            rows.append(dict(file=str(f), call=d.get("callNumber", d["callIndex"]), kind=kind, warm=est.get("cacheWarm"), model=d["model"],
                              pred=pred, list=u["listCostUsd"], paid=u.get("piCostUsd") or u["listCostUsd"]))
     if not rows:
         sys.exit("no decisions with an estimate and a reported next call")
@@ -80,6 +83,7 @@ def main():
     L += block(rows, "all")
     L += block([r for r in rows if r["kind"] == "stay"], "stayed")
     L += block([r for r in rows if r["kind"] == "switch"], "switched (first call on the new model)")
+    L += block([r for r in rows if r["kind"] == "after a compaction"], "first call after a compaction (routed before Pi compacted)")
     L += block([r for r in rows if r["warm"]], "cache expected warm")
     L += block([r for r in rows if not r["warm"]], "cache expected cold")
     models = defaultdict(list)

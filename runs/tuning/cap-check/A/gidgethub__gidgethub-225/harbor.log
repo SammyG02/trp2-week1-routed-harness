@@ -1,0 +1,26 @@
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:02:23 0:00:00
+swe-rebench/swe-rebench-leaderboard • pi • google/gemini-4-hydrogen
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 2m 23s
+Results written to 
+/workspaces/trp2-week1-routed-harness/runs/tuning/cap-check/A/gidgethub__gidgeth
+ub-225/jobs/smoke/result.json
+Inspect results by running `harbor view 
+/workspaces/trp2-week1-routed-harness/runs/tuning/cap-check/A/gidgethub__gidgeth
+ub-225/jobs`
+Share results by running `harbor upload 
+/workspaces/trp2-week1-routed-harness/runs/tuning/cap-check/A/gidgethub__gidgeth
+ub-225/jobs/smoke`
+

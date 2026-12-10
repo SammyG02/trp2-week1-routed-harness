@@ -1,0 +1,26 @@
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:03:10 0:00:00
+swe-rebench/swe-rebench-leaderboard • pi • deepseek/deepseek-v4.1-flash
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 3m 10s
+Results written to 
+/workspaces/trp2-week1-routed-harness/runs/tuning/parallel-check/B/gidgethub__gi
+dgethub-225/jobs/smoke/result.json
+Inspect results by running `harbor view 
+/workspaces/trp2-week1-routed-harness/runs/tuning/parallel-check/B/gidgethub__gi
+dgethub-225/jobs`
+Share results by running `harbor upload 
+/workspaces/trp2-week1-routed-harness/runs/tuning/parallel-check/B/gidgethub__gi
+dgethub-225/jobs/smoke`
+

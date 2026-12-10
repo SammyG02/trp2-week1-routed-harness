@@ -25,7 +25,7 @@ import { createJevEngine } from "./engines/jev.ts";
 import { createRulesEngine } from "./engines/rules.ts";
 import { listCostUsd } from "./cost.ts";
 import { childArgs, routeDelegate, runChild } from "./delegate.ts";
-import { buildFeatures, switchLosses } from "./features.ts";
+import { buildFeatures, isCompactionSummary, switchLosses } from "./features.ts";
 import { explainDecision, receiptText, taskReceipt } from "./receipt.ts";
 import { decide, DELEGATE_KINDS, loadPolicy, type Decision, type DelegateKind, type Policy } from "./policy.ts";
 import { signalValue } from "./signals.ts";
@@ -152,6 +152,8 @@ export default function copperline(pi: PiLike): void {
 	/** Every call of the session so far as the provider reported it (from the latest request). */
 	let callsSoFar: CallUsage[] = [];
 	const loadedLogged = new Set<string>();
+	/** Routed calls per session, counting up (callIndex counts the answers in the context, which drops after a compaction). */
+	const callNumbers = new Map<string, number>();
 
 	const lookup = (ctx: RouteContext, choice: ModelChoice): PiModel => {
 		const { provider, id } = splitModel(choice.model);
@@ -251,6 +253,11 @@ export default function copperline(pi: PiLike): void {
 			const model = lookup(ctx, d.choice);
 			writeTrace(session, {
 				...base,
+				callNumber: (() => {
+					const n = (callNumbers.get(session) ?? 0) + 1;
+					callNumbers.set(session, n);
+					return n;
+				})(),
 				callIndex: features.callIndex,
 				model: modelName(model),
 				effort: d.choice.effort,
@@ -277,6 +284,14 @@ export default function copperline(pi: PiLike): void {
 					newTokens: features.newTokens,
 					secondsSinceLastCall: features.secondsSinceLastCall,
 					compacted: features.compactedSinceLastCall,
+					compactedBeforeLastCall: features.compactedBeforeLastCall ?? false,
+					// What the request held: messages, and summaries of a compaction among them (with their
+					// position and the last answer's), so a compaction the router misses shows in the trace.
+					messages: Array.isArray(request.messages) ? request.messages.length : null,
+					summaries: Array.isArray(request.messages)
+						? request.messages.flatMap((m, i) => (isCompactionSummary(m) ? [{ at: i, ts: (m as { timestamp?: unknown }).timestamp ?? null }] : []))
+						: null,
+					roles: Array.isArray(request.messages) ? request.messages.slice(0, 3).map((m) => String((m as { role?: unknown })?.role)) : null,
 				},
 				touchedPaths: features.touchedPaths.length,
 				// What the provider reported for the previous call, to check that call's estimate against.

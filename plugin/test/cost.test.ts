@@ -134,3 +134,42 @@ test("features: each model's last call, forgotten after a compaction", async () 
 	const g = buildFeatures([...msgs.slice(0, 3), { role: "compactionSummary", summary: "s", timestamp: 2500 }, msgs[3]], { windowCalls: 8, workspaceRoot: null, nowMs: 5000 });
 	assert.deepEqual(g.lastCallByModel, { "p/a": { secondsAgo: 2, promptTokens: 300 } }, "b's prompt is gone with the compaction");
 });
+
+test("compaction is a cache reset even though Pi keeps recent answers AFTER the summary (experiments/compaction/)", async () => {
+	const { buildFeatures } = await import("../src/features.ts");
+	const ans = (at: number, input: number) => ({ role: "assistant", provider: "p", model: "m", timestamp: at, usage: { input, output: 10, cacheRead: 0, cacheWrite: 0 }, content: [{ type: "text", text: "x" }] });
+	// What Pi sends after a compaction at t=5000: the summary first, then the kept messages (older answers).
+	const after = [{ role: "compactionSummary", summary: "what happened so far", tokensBefore: 19_000, timestamp: 5000 }, ans(3000, 9000), { role: "toolResult", toolCallId: "a", content: "ok", timestamp: 3100 }];
+	const f = buildFeatures(after, { windowCalls: 8, workspaceRoot: null, nowMs: 6000 });
+	assert.equal(f.compactedSinceLastCall, true);
+	assert.equal(f.prefixTokens, 0, "nothing of the old request is cached");
+	// The next call after that one: its answer is newer than the summary, so the cache is warm again.
+	const later = [...after, ans(6000, 2000)];
+	const g = buildFeatures(later, { windowCalls: 8, workspaceRoot: null, nowMs: 7000 });
+	assert.equal(g.compactedSinceLastCall, false);
+	assert.equal(g.prefixTokens, 2000);
+});
+
+test("compaction is seen in the form the router really receives: a user message with Pi's summary prefix", async () => {
+	const { buildFeatures, COMPACTION_SUMMARY_PREFIX } = await import("../src/features.ts");
+	const ans = (at: number, input: number) => ({ role: "assistant", provider: "p", model: "m", timestamp: at, usage: { input, output: 10, cacheRead: 0, cacheWrite: 0 }, content: [{ type: "text", text: "x" }] });
+	const summary = { role: "user", content: [{ type: "text", text: `${COMPACTION_SUMMARY_PREFIX}\n\n<summary>\nwhat happened\n</summary>` }], timestamp: 5000 };
+	const f = buildFeatures([summary, ans(3000, 9000), { role: "toolResult", toolCallId: "a", content: "ok", timestamp: 3100 }], { windowCalls: 8, workspaceRoot: null, nowMs: 6000 });
+	assert.equal(f.compactedSinceLastCall, true);
+	assert.equal(f.prefixTokens, 0);
+	const plain = { role: "user", content: [{ type: "text", text: "Fix the bug in auth/tokens.py" }], timestamp: 5000 };
+	assert.equal(buildFeatures([plain, ans(3000, 9000)], { windowCalls: 8, workspaceRoot: null, nowMs: 6000 }).compactedSinceLastCall, false, "an ordinary user message is not a compaction");
+});
+
+test("Pi routes before it compacts: the call after the compaction is marked on the next decision", async () => {
+	const { buildFeatures, COMPACTION_SUMMARY_PREFIX } = await import("../src/features.ts");
+	const ans = (at: number, input: number) => ({ role: "assistant", provider: "p", model: "m", timestamp: at, usage: { input, output: 10, cacheRead: 0, cacheWrite: 0 }, content: [{ type: "text", text: "x" }] });
+	const summary = { role: "user", content: [{ type: "text", text: `${COMPACTION_SUMMARY_PREFIX}\n<summary>s</summary>` }], timestamp: 5000 };
+	// Kept answer (3000), the summary (5000), then the first call after the compaction (5002).
+	const f = buildFeatures([summary, ans(3000, 9000), ans(5002, 7817)], { windowCalls: 8, workspaceRoot: null, nowMs: 6000 });
+	assert.equal(f.compactedSinceLastCall, false, "the last call already ran on the compacted context: warm again");
+	assert.equal(f.compactedBeforeLastCall, true);
+	assert.equal(f.prefixTokens, 7817);
+	const g = buildFeatures([summary, ans(3000, 9000), ans(5002, 7817), ans(5100, 8047)], { windowCalls: 8, workspaceRoot: null, nowMs: 6000 });
+	assert.equal(g.compactedBeforeLastCall, false, "only the first call after it");
+});

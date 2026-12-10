@@ -67,6 +67,9 @@ export interface SessionFeatures {
 	secondsSinceLastCall: number | null;
 	/** True if Pi compacted the conversation since the last call (the cache is then cold). */
 	compactedSinceLastCall: boolean;
+	/** True if Pi compacted just before the last call: that call ran cold, but was routed (and priced)
+	 * before the compaction, because Pi routes first and compacts after. */
+	compactedBeforeLastCall?: boolean;
 	/** Latest message timestamp (ms) in the messages: "now" for the evidence. */
 	latestAt: number;
 	/** Usage of every model call still in the messages. */
