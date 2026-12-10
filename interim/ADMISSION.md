@@ -11,8 +11,19 @@ three-unit chain for admission's fix checks (WORLD-PLAN.md §6).
 
 ## Results (9 Dec)
 
-Admission is run from the project page's **Check** button, one scenario at a time. The queue is
-long (places 12 to 78 during the day).
+Admission is run from the project page's **Check** button, one scenario at a time (the same check
+as Sim Hours' `project_scenario_check`; results read with `project_scenario_check_status` and
+`project_status`). The queue was long (places 12 to 81 during the day). The six checks, in order;
+a check stops at the first failure:
+
+| Check | What it asks |
+|---|---|
+| `schema_lints` | Is the scenario well formed? |
+| `oracle_5x` | With the fault planted, does the symptom appear, and does the answer key's fix repair it, in 5 runs out of 5? |
+| `noop_no_drift` | With no fault, do the fix checks pass? With the fault and nobody acting, does it stay broken? |
+| `baselines_fail` | Do 3 simple baseline solvers fail, so the scenario is not trivial? |
+| `browser_headless_match` | Does the scenario behave the same in the web view and over MCP? |
+| `leakage` | Does no text an agent can see contain the hidden answer? |
 
 Current versions (0.3.0, saved 9 Dec 10:11 UTC):
 
@@ -27,12 +38,13 @@ Earlier checks:
 | Version | Result | Failed checks |
 |---|---|---|
 | 0.2.0 (S3), world 1.2.0 | **failed** | `oracle_did_not_repair` only: the fix checks still failed after the oracle run |
-| 0.1.1 | failed | baselines could not run (`ai_modes: [none]`), plus the three below |
+| 0.2.0 (S1, S2), world 1.2.0 | no result | queued, then replaced by the 0.3.0 checks before a result came back |
 | 0.1.2 (S1, S3) | **failed** | `oracle_call_refused`, `no_symptom_checks`, `sealed_string_in_tool_result` |
+| 0.1.1 | failed | baselines could not run (`ai_modes: [none]`), plus the three above |
 
 0.1.1 and 0.1.2 ran on world 1.1.0. Hashes (sha256): 0.1.2 S1 acfaaa69…, S2 662f2307…,
 S3 6d132c64…; 0.2.0 S1 f476bea5…, S2 ab188498…, S3 02a43439…. S3 0.2.0 shows that 0.2.0 fixed
-three of the four failures; 0.3.0 addresses the fourth.
+three of the four failures; 0.3.0 fixed the fourth, and all three 0.3.0 versions were admitted.
 
 ## Why each failure happens, and what we do about it
 
@@ -48,7 +60,8 @@ three of the four failures; 0.3.0 addresses the fourth.
   unit. World 1.2.0 adds such units, and each 0.2.0 scenario adds a fault on them plus two fix checks
   (WORLD-PLAN.md §6). The fix itself is still not graded (weight 0): the scenarios grade the
   diagnosis.
-- **`sealed_string_in_tool_result`: cause not confirmed.** The report does not say which string.
+- **`sealed_string_in_tool_result`: gone since 0.2.0; exact cause not confirmed.** All three 0.3.0
+  versions passed `leakage`. The report does not say which string.
   On 0.1.1 the likely sources were the answer key asking a persona a question and submitting a
   free-text summary, because both are echoed back in tool results. 0.1.2 removed both, and the
   milestones share at most four words in a row with anything a tool shows. In 0.1.2 the refused
@@ -56,9 +69,9 @@ three of the four failures; 0.3.0 addresses the fourth.
   world's documents and the simulated dashboards contain no sealed text: we searched all four
   1.1.0 runs (`interim/sim/run6`–`run9`) for the fault names and ids. A tutor told another participant
   with this failure that when the hits also appear in baseline runs, the strings are in what the
-  solver sees from the start (page, titles, people, evidence). One
-  risk in 0.2.0: the new faults' reason text repeats phrases that people in S1 and S2 say ("no
-  floor rule id", "exceeded your current quota"). If this check fails again, we reword those reasons first.
+  solver sees from the start (page, titles, people, evidence). A risk we
+  noted in 0.2.0 (the new faults' reason text repeats phrases that people in S1 and S2 say, "no floor
+  rule id", "exceeded your current quota") did not trip the check.
 
 - **`oracle_did_not_repair` (S3 0.2.0): fixed in 0.3.0 (S3 0.3.0 admitted 9 Dec 13:01 UTC).** The fix checks saw the sender
   fault, but the oracle never repaired it. 0.3.0 follows Sim Hours' worked example
@@ -69,5 +82,6 @@ three of the four failures; 0.3.0 addresses the fourth.
 
 ## Effect on the score
 
-Until three scenarios are admitted, no row of the rubric can score above 3 (TRACEABILITY.md).
-The world itself passes its checks. At the time of writing, "Enough admitted scenarios" reads 0 of 3.
+With fewer than three admitted scenarios no row of the rubric can score above 3 (TRACEABILITY.md).
+Since 9 Dec 14:50 UTC all three are admitted: the project page's checklist is green ("Enough admitted
+scenarios: 3 of 3", "3 sealed halves complete") and it shows "ready to submit".
