@@ -33,6 +33,15 @@ PY="${HARBOR_PYTHON:-$HOME/.local/share/uv/tools/harbor/bin/python}"
 BUNDLE="$ROOT/vendor/pi-bundle-1.8.0-node22.23.5-linux-x64.tar.gz"
 
 [ -f "$IDS" ] || { echo "ids file not found: $IDS" >&2; exit 2; }
+
+# Keys: from the environment, else from the repo's git-ignored .env. Carriage returns are removed (a .env
+# saved on Windows ends each line with one, and a key with it fails authentication).
+if [ -z "${OPENROUTER_API_KEY:-}" ] && [ -f "$ROOT/.env" ]; then
+  set -a; . <(tr -d '\r' < "$ROOT/.env"); set +a
+fi
+export OPENROUTER_API_KEY="${OPENROUTER_API_KEY//$'\r'/}" GEMINI_API_KEY="${GEMINI_API_KEY:-}"
+GEMINI_API_KEY="${GEMINI_API_KEY//$'\r'/}"
+[ -n "$OPENROUTER_API_KEY" ] || { echo "OPENROUTER_API_KEY is not set (environment or .env)" >&2; exit 2; }
 [ -f "$BUNDLE" ] || { echo "Pi bundle missing: build it with scripts/build_pi_bundle.sh" >&2; exit 2; }
 
 # The models come from the policy file, so A and B always match the pool Best routes over.
