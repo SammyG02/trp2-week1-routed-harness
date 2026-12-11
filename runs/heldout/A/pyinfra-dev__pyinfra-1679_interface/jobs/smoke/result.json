@@ -1,0 +1,40 @@
+{
+    "schema_version": 1,
+    "id": "97a84710-1b4a-4b1b-916d-bb7d90d1c817",
+    "started_at": "2026-12-11T13:06:02.197508",
+    "updated_at": "2026-12-11T13:13:02.105825",
+    "finished_at": "2026-12-11T13:13:02.105825",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "pi__google/gemini-4-hydrogen__swe-rebench/swe-rebench-leaderboard": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "pyinfra-dev__pyinfra-1679_interf__2qrRkrR"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 825363,
+        "n_cache_tokens": 740606,
+        "n_output_tokens": 28963,
+        "cost_usd": 0.39990345
+    }
+}

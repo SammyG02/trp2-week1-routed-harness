@@ -1,0 +1,26 @@
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:03:57 0:00:00
+swe-rebench/swe-rebench-leaderboard • pi • deepseek/deepseek-v4.1-flash
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 3m 57s
+Results written to 
+/workspaces/trp2-week1-routed-harness/runs/heldout/B/pyinfra-dev__pyinfra-1679_i
+nterface/jobs/smoke/result.json
+Inspect results by running `harbor view 
+/workspaces/trp2-week1-routed-harness/runs/heldout/B/pyinfra-dev__pyinfra-1679_i
+nterface/jobs`
+Share results by running `harbor upload 
+/workspaces/trp2-week1-routed-harness/runs/heldout/B/pyinfra-dev__pyinfra-1679_i
+nterface/jobs/smoke`
+

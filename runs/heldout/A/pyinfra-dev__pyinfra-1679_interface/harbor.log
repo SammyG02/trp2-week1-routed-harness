@@ -1,0 +1,26 @@
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:06:59 0:00:00
+swe-rebench/swe-rebench-leaderboard • pi • google/gemini-4-hydrogen
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 6m 59s
+Results written to 
+/workspaces/trp2-week1-routed-harness/runs/heldout/A/pyinfra-dev__pyinfra-1679_i
+nterface/jobs/smoke/result.json
+Inspect results by running `harbor view 
+/workspaces/trp2-week1-routed-harness/runs/heldout/A/pyinfra-dev__pyinfra-1679_i
+nterface/jobs`
+Share results by running `harbor upload 
+/workspaces/trp2-week1-routed-harness/runs/heldout/A/pyinfra-dev__pyinfra-1679_i
+nterface/jobs/smoke`
+

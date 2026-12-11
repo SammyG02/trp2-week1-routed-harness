@@ -1,0 +1,20 @@
+spend cap per run: 0.65 USD
+config Best: model copperline/auto (policy /workspaces/trp2-week1-routed-harness/policy/copperline.policy.yaml)
+run Best nesquena__hermes-webui-330_interface -> /workspaces/trp2-week1-routed-harness/runs/heldout/Best/nesquena__hermes-webui-330_interface
+exit=0 wall_seconds=614 end=2026-12-11T13:05:38Z
+spend cap per run: 0.65 USD
+config Best: model copperline/auto (policy /workspaces/trp2-week1-routed-harness/policy/copperline.policy.yaml)
+run Best pyinfra-dev__pyinfra-1679_interface -> /workspaces/trp2-week1-routed-harness/runs/heldout/Best/pyinfra-dev__pyinfra-1679_interface
+exit=0 wall_seconds=276 end=2026-12-11T13:10:17Z
+spend cap per run: 0.65 USD
+config Best: model copperline/auto (policy /workspaces/trp2-week1-routed-harness/policy/copperline.policy.yaml)
+run Best copier-org__copier-2646 -> /workspaces/trp2-week1-routed-harness/runs/heldout/Best/copier-org__copier-2646
+exit=0 wall_seconds=389 end=2026-12-11T13:19:42Z
+spend cap per run: 0.65 USD
+config Best: model copperline/auto (policy /workspaces/trp2-week1-routed-harness/policy/copperline.policy.yaml)
+run Best olofk__fusesoc-776_interface -> /workspaces/trp2-week1-routed-harness/runs/heldout/Best/olofk__fusesoc-776_interface
+exit=0 wall_seconds=445 end=2026-12-11T13:52:43Z
+spend cap per run: 0.65 USD
+config Best: model copperline/auto (policy /workspaces/trp2-week1-routed-harness/policy/copperline.policy.yaml)
+run Best sigma67__ytmusicapi-909_interface -> /workspaces/trp2-week1-routed-harness/runs/heldout/Best/sigma67__ytmusicapi-909_interface
+exit=0 wall_seconds=431 end=2026-12-11T13:59:57Z

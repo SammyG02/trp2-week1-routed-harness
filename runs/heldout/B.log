@@ -1,0 +1,20 @@
+spend cap per run: 0.65 USD
+config B: model openrouter/deepseek/deepseek-v4.1-flash (policy /workspaces/trp2-week1-routed-harness/policy/copperline.policy.yaml)
+run B nesquena__hermes-webui-330_interface -> /workspaces/trp2-week1-routed-harness/runs/heldout/B/nesquena__hermes-webui-330_interface
+exit=0 wall_seconds=320 end=2026-12-11T13:00:45Z
+spend cap per run: 0.65 USD
+config B: model openrouter/deepseek/deepseek-v4.1-flash (policy /workspaces/trp2-week1-routed-harness/policy/copperline.policy.yaml)
+run B pyinfra-dev__pyinfra-1679_interface -> /workspaces/trp2-week1-routed-harness/runs/heldout/B/pyinfra-dev__pyinfra-1679_interface
+exit=0 wall_seconds=267 end=2026-12-11T13:10:08Z
+spend cap per run: 0.65 USD
+config B: model openrouter/deepseek/deepseek-v4.1-flash (policy /workspaces/trp2-week1-routed-harness/policy/copperline.policy.yaml)
+run B copier-org__copier-2646 -> /workspaces/trp2-week1-routed-harness/runs/heldout/B/copier-org__copier-2646
+exit=0 wall_seconds=761 end=2026-12-11T13:25:55Z
+spend cap per run: 0.65 USD
+config B: model openrouter/deepseek/deepseek-v4.1-flash (policy /workspaces/trp2-week1-routed-harness/policy/copperline.policy.yaml)
+run B olofk__fusesoc-776_interface -> /workspaces/trp2-week1-routed-harness/runs/heldout/B/olofk__fusesoc-776_interface
+exit=0 wall_seconds=292 end=2026-12-11T13:50:14Z
+spend cap per run: 0.65 USD
+config B: model openrouter/deepseek/deepseek-v4.1-flash (policy /workspaces/trp2-week1-routed-harness/policy/copperline.policy.yaml)
+run B sigma67__ytmusicapi-909_interface -> /workspaces/trp2-week1-routed-harness/runs/heldout/B/sigma67__ytmusicapi-909_interface
+exit=0 wall_seconds=456 end=2026-12-11T14:00:23Z

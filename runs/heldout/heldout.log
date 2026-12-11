@@ -1,0 +1,23 @@
+2026-12-11T12:55:22Z held-out run: 5 ids from HELDOUT.md -> /workspaces/trp2-week1-routed-harness/runs/heldout (commit 4028869)
+2026-12-11T12:55:23Z budget 7.13 USD for 5 tasks; spend cap per run 0.65 USD (worst case per task 1.37 USD)
+2026-12-11T12:55:24Z task 1/5 nesquena__hermes-webui-330_interface: A, B and Best
+2026-12-11T13:00:46Z done B nesquena__hermes-webui-330_interface: exit=0 wall_seconds=320 end=2026-12-11T13:00:45Z 
+2026-12-11T13:03:50Z done A nesquena__hermes-webui-330_interface: exit=0 wall_seconds=504 end=2026-12-11T13:03:49Z 
+2026-12-11T13:05:38Z done Best nesquena__hermes-webui-330_interface: exit=0 wall_seconds=614 end=2026-12-11T13:05:38Z 
+2026-12-11T13:05:39Z task 2/5 pyinfra-dev__pyinfra-1679_interface: A, B and Best
+2026-12-11T13:10:08Z done B pyinfra-dev__pyinfra-1679_interface: exit=0 wall_seconds=267 end=2026-12-11T13:10:08Z 
+2026-12-11T13:10:17Z done Best pyinfra-dev__pyinfra-1679_interface: exit=0 wall_seconds=276 end=2026-12-11T13:10:17Z 
+2026-12-11T13:13:09Z done A pyinfra-dev__pyinfra-1679_interface: exit=0 wall_seconds=448 end=2026-12-11T13:13:09Z 
+2026-12-11T13:13:11Z task 3/5 copier-org__copier-2646: A, B and Best
+2026-12-11T13:19:43Z done Best copier-org__copier-2646: exit=0 wall_seconds=389 end=2026-12-11T13:19:42Z 
+2026-12-11T13:25:56Z done B copier-org__copier-2646: exit=0 wall_seconds=761 end=2026-12-11T13:25:55Z 
+2026-12-11T13:45:17Z done A copier-org__copier-2646: exit=0 wall_seconds=1924 end=2026-12-11T13:45:16Z 
+2026-12-11T13:45:18Z task 4/5 olofk__fusesoc-776_interface: A, B and Best
+2026-12-11T13:50:15Z done B olofk__fusesoc-776_interface: exit=0 wall_seconds=292 end=2026-12-11T13:50:14Z 
+2026-12-11T13:52:43Z done Best olofk__fusesoc-776_interface: exit=0 wall_seconds=445 end=2026-12-11T13:52:43Z 
+2026-12-11T13:52:44Z done A olofk__fusesoc-776_interface: exit=0 wall_seconds=445 end=2026-12-11T13:52:44Z 
+2026-12-11T13:52:45Z task 5/5 sigma67__ytmusicapi-909_interface: A, B and Best
+2026-12-11T13:59:58Z done Best sigma67__ytmusicapi-909_interface: exit=0 wall_seconds=431 end=2026-12-11T13:59:57Z 
+2026-12-11T14:00:23Z done B sigma67__ytmusicapi-909_interface: exit=0 wall_seconds=456 end=2026-12-11T14:00:23Z 
+2026-12-11T14:01:41Z done A sigma67__ytmusicapi-909_interface: exit=0 wall_seconds=534 end=2026-12-11T14:01:41Z 
+2026-12-11T14:01:41Z all 5 ids done

@@ -1,0 +1,147 @@
+{
+    "schema_version": 1,
+    "id": "ef150973-71ea-4b05-a643-2955404cbec0",
+    "task_name": "swe-rebench/sigma67__ytmusicapi-909_interface",
+    "trial_name": "sigma67__ytmusicapi-909_interfac__9eAA9rU",
+    "trial_uri": "file:///workspaces/trp2-week1-routed-harness/runs/heldout/A/sigma67__ytmusicapi-909_interface/jobs/smoke/sigma67__ytmusicapi-909_interfac__9eAA9rU",
+    "task_id": {
+        "org": "swe-rebench",
+        "name": "sigma67__ytmusicapi-909_interface",
+        "ref": "sha256:0ae897d34831274cdc8d8d25139898c0ef06074dc5c72982fac63b3123af9988"
+    },
+    "source": "swe-rebench/swe-rebench-leaderboard",
+    "task_checksum": "30375d64af3679e013b1a8aa5e2862d695bb9db11168fa223ba85e745ee5c5ae",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": null,
+            "git_url": null,
+            "git_commit_id": null,
+            "name": "swe-rebench/sigma67__ytmusicapi-909_interface",
+            "ref": "sha256:0ae897d34831274cdc8d8d25139898c0ef06074dc5c72982fac63b3123af9988",
+            "overwrite": false,
+            "download_dir": null,
+            "source": "swe-rebench/swe-rebench-leaderboard"
+        },
+        "trial_name": "sigma67__ytmusicapi-909_interfac__9eAA9rU",
+        "trials_dir": "/workspaces/trp2-week1-routed-harness/runs/heldout/A/sigma67__ytmusicapi-909_interface/jobs/smoke",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "harbor_ext.bundled_pi:BundledPi",
+            "import_path": null,
+            "model_name": "openrouter/google/gemini-4-hydrogen",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "1.8.0",
+                "max_turns": 80,
+                "pace_rpm": 12,
+                "pi_bundle": "/workspaces/trp2-week1-routed-harness/vendor/pi-bundle-1.8.0-node22.23.5-linux-x64.tar.gz",
+                "spend_cap_usd": 0.65
+            },
+            "env": {
+                "OPENROUTER_API_KEY": "${OPENROUTER_API_KEY}",
+                "GEMINI_API_KEY": "${GEMINI_API_KEY}"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "01c90247-88ee-486a-8600-092214fbe01c",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "pi",
+        "version": "1.8.0",
+        "model_info": {
+            "name": "google/gemini-4-hydrogen",
+            "provider": "openrouter"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 1001881,
+        "n_cache_tokens": 909941,
+        "n_output_tokens": 13801,
+        "cost_usd": 0.309663075,
+        "model_usage": {
+            "openrouter/google/gemini-4-hydrogen": {
+                "n_input_tokens": 1001881,
+                "n_cache_tokens": 909941,
+                "n_output_tokens": 13801,
+                "cost_usd": 0.3096630749999999
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-11T13:53:03.162655Z",
+    "finished_at": "2026-12-11T14:01:34.481612Z",
+    "environment_setup": {
+        "started_at": "2026-12-11T13:53:03.211526Z",
+        "finished_at": "2026-12-11T13:53:24.696517Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-11T13:53:24.696612Z",
+        "finished_at": "2026-12-11T13:53:37.247984Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-11T13:53:37.248617Z",
+        "finished_at": "2026-12-11T13:59:54.865015Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-11T13:59:56.008291Z",
+        "finished_at": "2026-12-11T14:01:22.362297Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

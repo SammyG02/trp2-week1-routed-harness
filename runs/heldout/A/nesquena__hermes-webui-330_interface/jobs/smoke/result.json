@@ -1,0 +1,40 @@
+{
+    "schema_version": 1,
+    "id": "43aa9361-7188-48cc-9caf-60c7795b79da",
+    "started_at": "2026-12-11T12:55:46.379234",
+    "updated_at": "2026-12-11T13:03:42.681294",
+    "finished_at": "2026-12-11T13:03:42.681294",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "pi__google/gemini-4-hydrogen__swe-rebench/swe-rebench-leaderboard": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "nesquena__hermes-webui-330_inter__QAJ26nX"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 2545753,
+        "n_cache_tokens": 2385256,
+        "n_output_tokens": 33080,
+        "cost_usd": 0.6677397
+    }
+}

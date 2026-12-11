@@ -1,0 +1,26 @@
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:31:35 0:00:00
+swe-rebench/swe-rebench-leaderboard • pi • google/gemini-4-hydrogen
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 31m 35s
+Results written to 
+/workspaces/trp2-week1-routed-harness/runs/heldout/A/copier-org__copier-2646/job
+s/smoke/result.json
+Inspect results by running `harbor view 
+/workspaces/trp2-week1-routed-harness/runs/heldout/A/copier-org__copier-2646/job
+s`
+Share results by running `harbor upload 
+/workspaces/trp2-week1-routed-harness/runs/heldout/A/copier-org__copier-2646/job
+s/smoke`
+
