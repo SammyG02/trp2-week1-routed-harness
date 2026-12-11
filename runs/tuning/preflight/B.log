@@ -1,0 +1,4 @@
+spend cap per run: 0.10 USD
+config B: model openrouter/deepseek/deepseek-v4.1-flash (policy /workspaces/trp2-week1-routed-harness/policy/copperline.policy.yaml)
+run B gidgethub__gidgethub-225 -> /workspaces/trp2-week1-routed-harness/runs/tuning/preflight/B/gidgethub__gidgethub-225
+exit=0 wall_seconds=162 end=2026-12-11T12:27:55Z

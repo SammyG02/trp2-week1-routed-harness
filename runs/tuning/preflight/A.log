@@ -1,0 +1,4 @@
+spend cap per run: 0.10 USD
+config A: model openrouter/google/gemini-4-hydrogen (policy /workspaces/trp2-week1-routed-harness/policy/copperline.policy.yaml)
+run A gidgethub__gidgethub-225 -> /workspaces/trp2-week1-routed-harness/runs/tuning/preflight/A/gidgethub__gidgethub-225
+exit=0 wall_seconds=156 end=2026-12-11T12:27:50Z

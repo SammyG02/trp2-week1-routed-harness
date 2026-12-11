@@ -1,0 +1,4 @@
+spend cap per run: 0.10 USD
+config Best: model copperline/auto (policy /workspaces/trp2-week1-routed-harness/policy/copperline.policy.yaml)
+run Best gidgethub__gidgethub-225 -> /workspaces/trp2-week1-routed-harness/runs/tuning/preflight/Best/gidgethub__gidgethub-225
+exit=0 wall_seconds=197 end=2026-12-11T12:28:28Z

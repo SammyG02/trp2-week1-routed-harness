@@ -339,3 +339,10 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
 - B and Best wrote `f"{message}: {errors}"` and passed. In Best (`parallel-check/Best/`) Hydrogen wrote that fix
   (call 16; calls 1-8 on DeepSeek, 9-18 on Hydrogen). So it was a formatting choice, not a gap in Hydrogen's
   ability; 2 runs on 1 task support no claim that the strong model alone fails tasks.
+
+## 2026-12-11: Practice run before the held-out runs (`runs/tuning/preflight/`)
+- Held-out pipeline (`run_heldout.sh`, commit 05d3ebc) on gidgethub-225 with the spend cap set low on purpose
+  (`SPEND_CAP_USD=0.10`): first Harbor runs of plugin 0.3.1 and of the spend cap (added after the last tuning run).
+- Plugin 0.3.1 loaded. The cap stopped A at $0.1160 (fail) and Best at $0.1102 (pass: its fix was already in place,
+  so the verifier passed it; G18). B passed at $0.0130, under the cap. A run can pass the cap by one call (checked
+  after each call). make_results.py named both capped runs. Budget after: $7.13, held-out cap $0.65.
