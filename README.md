@@ -37,7 +37,7 @@ routing off; `/route engine jev` or `/route engine rules` swaps the engine for t
 scripts/run.sh <A|B|Best> <file-with-task-ids> [out-root]
 ```
 - **A**: Pi pinned to the policy's strongest model (Gemini 4 Hydrogen), default effort.
-- **B**: Pi pinned to the cheapest model (DeepSeek V4.1 Flash).
+- **B**: Pi pinned to the cheapest model (DeepSeek V4.1 Flash), default effort (Pi's default is high thinking; Best's tier 1 runs DeepSeek at low: KNOWN_GAPS G21).
 - **Best**: Pi with the router, engine `rules` (named in the policy; `COPPERLINE_ENGINE=jev` overrides it).
 
 All three use the same Pi bundle, the same 80-turn limit, the same request pacer (12 calls a minute) and the same
