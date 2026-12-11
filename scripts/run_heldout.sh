@@ -25,7 +25,7 @@ log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$LOG"; }
 
 mapfile -t IDS < <("$PY" -c 'import re,sys
 seen=[]
-for t in re.findall(r"\b[A-Za-z0-9][A-Za-z0-9_.-]*__[A-Za-z0-9_.-]+-\d+\b", open(sys.argv[1]).read()):
+for t in re.findall(r"\b[A-Za-z0-9][A-Za-z0-9_.-]*__[A-Za-z0-9_.-]+-\d+(?:_[A-Za-z]+)*\b", open(sys.argv[1]).read()):
     if t not in seen: seen.append(t)
 for t in seen: print(t)' "$IDS_FILE")   # prints nothing when there are no ids
 [ ${#IDS[@]} -gt 0 ] || { echo "no task ids in $IDS_FILE" >&2; exit 2; }

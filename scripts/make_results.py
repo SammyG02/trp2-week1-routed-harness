@@ -4,7 +4,7 @@
 Usage:
   scripts/make_results.py <ids-file> <runs-root> [--out RESULTS.md] [--traces traces/]
 
-<ids-file>   HELDOUT.md (or any file): every token shaped like owner__repo-123 is a task id, in order.
+<ids-file>   HELDOUT.md (or any file): every token shaped like owner__repo-123 (or owner__repo-123_interface) is a task id, in order.
 <runs-root>  folder holding <config>/<id>/ as written by scripts/run.sh (A, B, Best).
 --traces     also write <dir>/<id>.jsonl: the Best run's decision records, each with the task outcome.
 
@@ -32,7 +32,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIGS = ["A", "B", "Best"]
-ID_RE = re.compile(r"\b[A-Za-z0-9][A-Za-z0-9_.-]*__[A-Za-z0-9_.-]+-\d+\b")
+ID_RE = re.compile(r"\b[A-Za-z0-9][A-Za-z0-9_.-]*__[A-Za-z0-9_.-]+-\d+(?:_[A-Za-z]+)*\b")
 
 
 def read_ids(path: Path) -> list[str]:
