@@ -330,3 +330,12 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
   answer N, which drifts when a call fails (Pi saves the failed answer; the router counts the retry, not the failure)
   and after a compaction (callIndex drops). Paired in order instead: 537 routed requests, 24 traces, 0 mismatches
   (DESIGN.md §7). The routing was never wrong.
+
+## 2026-12-11: Why A failed gidgethub-225 (both runs)
+- Both A runs fixed the crash but wrote `f"{message}: {errors!r}"`, copying the `repr(...)` style of the code
+  below it. `!r` adds quotes; the hidden test `test_422_errors_as_string` checks the exact text, so it failed
+  (1 failed, 56 passed; `verifier/test-stdout.txt` in `runs/tuning/cap-check/A/`, `parallel-check/A/`).
+  The bug report says nothing about the message's format.
+- B and Best wrote `f"{message}: {errors}"` and passed. In Best (`parallel-check/Best/`) Hydrogen wrote that fix
+  (call 16; calls 1-8 on DeepSeek, 9-18 on Hydrogen). So it was a formatting choice, not a gap in Hydrogen's
+  ability; 2 runs on 1 task support no claim that the strong model alone fails tasks.
