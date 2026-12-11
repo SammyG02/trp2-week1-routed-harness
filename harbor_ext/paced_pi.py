@@ -37,7 +37,7 @@ class PacedPiOptions(PiOptions):
         default=None,
         gt=0,
         description="Stop the run once its model calls have cost this much (provider-reported cost). The same "
-        "cap for A, B and Best; a capped run counts as not passed (KNOWN_GAPS G18). Unset: no cap.",
+        "cap for A, B and Best; the verifier then judges the code as the run left it (KNOWN_GAPS G18). Unset: no cap.",
     )
 
 
