@@ -1,0 +1,68 @@
+Images space usage:
+
+REPOSITORY                                                             TAG       IMAGE ID       CREATED        SIZE      SHARED SIZE   UNIQUE SIZE   CONTAINERS
+swerebench/sweb.eval.x86_64.nesquena_1776_hermes-webui-330_interface   latest    a186f0d34c37   6 months ago   4.46GB    3.754GB       707.1MB       0
+swerebench/sweb.eval.x86_64.pyinfra-dev_1776_pyinfra-1679_interface    latest    006ad338382e   6 months ago   4.63GB    3.754GB       871.9MB       0
+swerebench/sweb.eval.x86_64.copier-org_1776_copier-2646                latest    bb745d823b4f   6 months ago   4.53GB    3.754GB       773.3MB       0
+swerebench/sweb.eval.x86_64.olofk_1776_fusesoc-776_interface           latest    1e971791d4ce   6 months ago   4.51GB    3.754GB       756.9MB       0
+swerebench/sweb.eval.x86_64.pallets_1776_click-3239                    latest    e63b10ca62e0   6 months ago   4.46GB    3.754GB       705.5MB       0
+swerebench/sweb.eval.x86_64.sigma67_1776_ytmusicapi-909_interface      latest    e86fc82c391b   6 months ago   4.47GB    3.754GB       716.1MB       0
+swerebench/sweb.eval.x86_64.gidgethub_1776_gidgethub-225               latest    d6457cf1ac31   7 months ago   4.68GB    3.007GB       1.677GB       0
+swerebench/sweb.eval.x86_64.spulec_1776_freezegun-582                  latest    377e66a5ab96   7 months ago   4.98GB    3.007GB       1.976GB       0
+swerebench/sweb.eval.x86_64.macbre_1776_sql-metadata-553               latest    8cbbf233c089   7 months ago   4.53GB    3.007GB       1.526GB       0
+hello-world                                                            latest    1e4c05b897a7   8 months ago   25.9kB    0B            25.87kB       0
+
+Containers space usage:
+
+CONTAINER ID   IMAGE     COMMAND   LOCAL VOLUMES   SIZE      CREATED   STATUS    NAMES
+
+Local Volumes space usage:
+
+VOLUME NAME   LINKS     SIZE
+
+Build cache usage: 4.069GB
+
+CACHE ID       CACHE TYPE     SIZE      CREATED        LAST USED      USAGE     SHARED
+zr41usxelc19   regular        30.2MB    4 days ago     4 days ago     1         true
+l26t0uq49426   regular        64.5MB    4 days ago     4 days ago     1         true
+v2hvda53f3fh   regular        160MB     4 days ago     4 days ago     1         true
+kx85c5cdcw8c   regular        592MB     4 days ago     4 days ago     1         true
+su5yjamemhrx   regular        384MB     4 days ago     4 days ago     1         true
+pe98hnjvatk3   regular        97.7MB    4 days ago     4 days ago     1         true
+4oh7x0cjrydd   regular        62.3MB    4 days ago     4 days ago     1         false
+e5z7vwntxt5t   regular        117B      4 days ago     4 days ago     1         true
+lv2zi6eozhf6   regular        8.29kB    4 days ago     2 days ago     36        false
+v2f7u52mgj4y   regular        343MB     2 days ago     2 days ago     1         true
+y80z6ynxhxwz   regular        62.3MB    2 days ago     2 days ago     1         false
+wdzhl5g017fd   regular        144B      2 days ago     2 days ago     1         true
+pgyslhakcjub   regular        203MB     2 days ago     2 days ago     1         true
+v15s6ozl2t6d   regular        522B      2 days ago     2 days ago     1         true
+6iks9jvyhrj9   regular        390MB     2 days ago     2 days ago     1         true
+dr56n3zlvlbq   regular        62.3MB    2 days ago     2 days ago     1         false
+led5j5j8ge7b   regular        144B      2 days ago     2 days ago     1         true
+i5isj9myf48j   regular        191MB     2 days ago     2 days ago     2         true
+j0q78p0ukkno   regular        62.3MB    2 days ago     2 days ago     1         false
+z9yzzkrk82z9   regular        8.29kB    2 days ago     2 days ago     6         false
+p96cgzxn1qv8   regular        8.29kB    2 days ago     2 days ago     6         false
+oykvkgjucc8h   regular        8.29kB    2 days ago     23 hours ago   27        false
+yg1ufyvpsel6   regular        62.3MB    23 hours ago   23 hours ago   1         false
+nwkgyeqp5qwa   regular        191MB     23 hours ago   23 hours ago   1         true
+axssrmczzea3   regular        8.29kB    23 hours ago   23 hours ago   2         false
+nm6511ix3317   regular        248MB     22 hours ago   22 hours ago   1         true
+xi7rfrqg4zwl   regular        62.3MB    22 hours ago   22 hours ago   1         false
+6cl8563yox3k   regular        8.29kB    22 hours ago   22 hours ago   2         false
+bwkiohrq83ar   regular        212MB     22 hours ago   22 hours ago   1         true
+uk8hyxh7at2o   regular        62.3MB    22 hours ago   22 hours ago   1         false
+bdta5fio35v2   regular        8.29kB    22 hours ago   22 hours ago   2         false
+jsbgh02gf1mh   regular        211MB     22 hours ago   22 hours ago   1         true
+vec4vj9or0ku   regular        62.3MB    22 hours ago   22 hours ago   1         false
+yi3xt1v5txmu   regular        8.29kB    22 hours ago   22 hours ago   2         false
+2ksq0h6vvi09   regular        193MB     22 hours ago   22 hours ago   1         true
+qby0kagkvbmy   regular        62.3MB    22 hours ago   22 hours ago   1         false
+9233pkbslm24   source.local   4.1kB     44 hours ago   22 hours ago   28        false
+vzeeviynmt4q   source.local   8.19kB    4 days ago     22 hours ago   53        false
+y5f9v5sad51r   source.local   4.1kB     4 days ago     22 hours ago   53        false
+wtmh9888t7au   source.local   8.19kB    44 hours ago   22 hours ago   13        false
+6ffuluo54uyd   regular        8.29kB    22 hours ago   22 hours ago   2         false
+fjtyrioegjj2   source.local   4.1kB     2 days ago     22 hours ago   32        false
+cg6sl5uynx34   source.local   8.19kB    2 days ago     22 hours ago   47        false

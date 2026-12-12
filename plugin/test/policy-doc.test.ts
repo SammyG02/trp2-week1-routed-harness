@@ -46,6 +46,6 @@ test("POLICY.md states every value of the live policy file, rule by rule", () =>
 	has(`| a small, exactly described edit | ${p.delegate.byKind.edit} |`, "delegate.tiers.edit");
 	assert.equal(p.tiers.length, 2, "POLICY.md's model table lists two tiers");
 	assert.ok(p.tiers[0].model.endsWith("deepseek-v4.1-flash") && p.tiers[1].model.endsWith("gemini-4-hydrogen"));
-	has("| 1 (cheap) | DeepSeek V4.1 Flash |", "tier 1 model");
-	has("| 2 (strong) | Gemini 4 Hydrogen |", "tier 2 model");
+	has(`| 1 (cheap) | DeepSeek V4.1 Flash | DeepSeek | ${p.tiers[0].effort} |`, "tier 1 model and effort");
+	has(`| 2 (strong) | Gemini 4 Hydrogen | Google | ${p.tiers[1].effort} |`, "tier 2 model and effort");
 });

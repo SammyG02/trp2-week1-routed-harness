@@ -173,7 +173,7 @@ def main() -> None:
     for c in CONFIGS:
         rs = list(data[c].values())
         passed = sum(1 for r in rs if r["status"] == "passed")
-        cost = {k: sum(r.get("cost", {}).get(k, 0) for r in rs) for k in ("paid", "cached", "uncached", "output")}
+        cost = {k: sum(r.get("cost", {}).get(k, 0) for r in rs) for k in ("paid", "list", "cached", "uncached", "output")}
         other = sum(r.get("otherCost", 0) for r in rs)
         total = cost["paid"] + other
         tok = {k: sum(r.get("tokens", {}).get(k, 0) for r in rs) for k in ("input", "cacheRead", "cacheWrite", "output")}
@@ -181,7 +181,7 @@ def main() -> None:
         lat = [x for r in rs for x in r.get("latencies", [])]
         wall = [r["agentSeconds"] for r in rs if r.get("agentSeconds") is not None]
         per = (lambda x: x / passed) if passed else (lambda x: None)
-        summary[c] = dict(passed=passed, total=total, perPassed=per(total), cached=per(cost["cached"]),
+        summary[c] = dict(passed=passed, total=total, paidCalls=cost["paid"], listCalls=cost["list"], perPassed=per(total), cached=per(cost["cached"]),
                           uncached=per(cost["uncached"]), output=per(cost["output"]), other=per(other),
                           hit=tok["cacheRead"] / all_in if all_in else None,
                           lat=statistics.median(lat) if lat else None, calls=sum(r.get("calls", 0) for r in rs),
@@ -203,6 +203,18 @@ def main() -> None:
                  f"{'—' if s['hit'] is None else f'{100 * s['hit']:.1f}%'} | {fmt_s(s['lat'])} ({s['calls']} calls) | {fmt_s(s['wall'])} | {s['switches']} |")
     L.append("")
 
+    # What was paid against list price: OpenRouter bills some models at the serving host's price (KNOWN_GAPS G16).
+    L.append("## Paid and list price\n")
+    L.append("Model calls only (helpers and engine are in the table above). Paid = what the provider charged; list = the same "
+             "tokens at the prices in policy/prices.yaml.\n")
+    L.append("| Config | Paid | At list price | Paid ÷ list |")
+    L.append("|---|---|---|---|")
+    for c in CONFIGS:
+        s = summary[c]
+        ratio = f"{s['paidCalls'] / s['listCalls']:.2f}" if s["listCalls"] else "—"
+        L.append(f"| {c} | {fmt_usd(s['paidCalls'])} | {fmt_usd(s['listCalls'])} | {ratio} |")
+    L.append("")
+
     # Where Best did worse than A, task by task.
     worse_pass = [i for i in ids if data["A"][i]["status"] == "passed" and data["Best"][i]["status"] != "passed"]
     worse_cost = [i for i in ids if "cost" in data["A"][i] and "cost" in data["Best"][i]
@@ -214,6 +226,14 @@ def main() -> None:
         L.append("- **Cost per passed task:** Best's is higher than A's.")
     if summary["Best"]["lat"] is not None and summary["A"]["lat"] is not None and summary["Best"]["lat"] > summary["A"]["lat"]:
         L.append("- **Median latency per call:** Best's is higher than A's.")
+    L.append("")
+
+    # The same against B (the cheap model alone): the brief asks only about A; this is for openness.
+    b_pass = [i for i in ids if data["B"][i]["status"] == "passed" and data["Best"][i]["status"] != "passed"]
+    L.append("## Where Best did worse than B\n")
+    L.append(f"- **Passed by B, not by Best:** {', '.join(b_pass) if b_pass else 'none'}.")
+    if summary["Best"]["total"] is not None and summary["B"]["total"] and summary["Best"]["total"] > summary["B"]["total"]:
+        L.append(f"- **Total spend:** Best's is {summary['Best']['total'] / summary['B']['total']:.1f}x B's.")
     L.append("")
 
     L.append("## Task by task\n")

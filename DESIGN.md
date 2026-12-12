@@ -43,6 +43,7 @@ or `/route engine <name>` swaps it with no policy change. Engine usage is added 
 
 The tier of a sub-task comes from `delegate.tiers` by kind (search 1, review 2, edit 1), raised by any floor the
 spec's paths touch. The child process runner is adapted from Pi's MIT example `examples/extensions/subagent`.
+The agent never chose `delegate` in a Harbor run; it is shown working in `experiments/delegate-smoke/` (KNOWN_GAPS G22).
 
 ## 4. The switch-cost model (`cost.ts`)
 
@@ -68,7 +69,8 @@ other tier (`estimates`: `stayUsd`, `switchUsd`, payback), whether or not a swit
 decision records the usage the provider reported for that call (`previousCallUsage`), so estimates can be checked
 against bills.
 Checked on 255 recorded tuning calls (`experiments/estimate-check/`): first calls after a switch cost 0.91x
-the estimate (median; 0.60x before switch-back pricing), calls that stay 1.05x, totals within 9%. The estimator
+the estimate (median; 0.60x before switch-back pricing), calls that stay 1.05x, totals within 9%. On the held-out
+Best runs (`experiments/estimate-check-heldout/`, 178 calls): switches 0.80x (9), stays 1.02x, total within 11%. The estimator
 uses list prices; OpenRouter bills DeepSeek at the serving host's price (0.89x–2.10x list,
 `experiments/openrouter-hosts/`).
 
@@ -105,5 +107,5 @@ compaction removing the messages that set them.
 Yes. Tested on Pi 1.8.0 in a container: `experiments/midrun/route-1/` — the call after the `auth/` read was
 routed to tier 3 (policy v0.2.0, which had three tiers) and Pi's session file shows that call answered by that model; every router decision matches
 the model Pi recorded. `scripts/check_routing_matches.py` repeats the check over every committed trace: on
-10 Dec, 24 traces and 537 routed requests (retries and the forced compactions included), 0 mismatches
-between the model routed and the model that answered.
+11 Dec, 30 traces and 750 routed requests (the 5 held-out Best runs, retries and the forced compactions included),
+0 mismatches between the model routed and the model that answered.

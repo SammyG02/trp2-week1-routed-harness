@@ -3,13 +3,12 @@
 Dated decisions and results. Each fact says how it was checked. Unverified points are marked and
 stay out of graded documents. Numbers come from scripts and run files, not typed by hand.
 
-**In short (as of 9 Dec):**
-- Runs happen on a PC in a local Docker setup. One test task passed with Harbor's oracle (P1.2),
-  with Pi on Gemini (P1.3), and with Pi plus our request pacer.
-- Google's free tier allows 15 requests a minute. Pi ends a session on that 429 instead of waiting
-  (KNOWN_GAPS G10). Our pacer keeps Pi at 12 a minute, and that run had no 429.
-- The Interim world (1.2.0) and three scenarios (0.3.0) are saved in Sim Hours as drafts (not
-  submitted). Admission results are pending (interim/ADMISSION.md). Predictions are in PREDICTIONS.md.
+**In short (as of 11 Dec):**
+- Runs happen on a PC in a local Docker setup, through Harbor 0.28.0 and Pi 1.8.0, with a request pacer (12 a minute)
+  and, for the held-out runs, a spend cap per run (KNOWN_GAPS G18).
+- The interim (world 1.2.0, three admitted scenarios, PREDICTIONS.md) was submitted on 10 Dec.
+- Pool: DeepSeek V4.1 Flash (tier 1) and Gemini 4 Hydrogen (tier 2), both through OpenRouter; policy 0.8.0, plugin 0.3.1.
+- Held-out runs done 11 Dec (entry below): B 4/5, A 2/5, Best 2/5 (RESULTS.md).
 
 ## 2026-12-07 (Mon): setup decisions
 - Versions: Pi 1.8.0 (needs Node ≥22.19), Harbor 0.28.0 (needs Python ≥3.12). *How:* npm and PyPI.
@@ -346,3 +345,16 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
 - Plugin 0.3.1 loaded. The cap stopped A at $0.1160 (fail) and Best at $0.1102 (pass: its fix was already in place,
   so the verifier passed it; G18). B passed at $0.0130, under the cap. A run can pass the cap by one call (checked
   after each call). make_results.py named both capped runs. Budget after: $7.13, held-out cap $0.65.
+
+## 2026-12-11: Held-out runs (`runs/heldout/`, tag `heldout-freeze` = 4028869)
+- 15 runs, 12:55–14:01 UTC, spend cap $0.65 per run; no infrastructure rerun, no 402 or 429; one run capped (A,
+  hermes-webui). $3.36 spent. B 4/5 ($0.15), A 2/5 ($2.24), Best 2/5 ($0.97); 0 routing mismatches in 188 requests.
+- Found after the runs: B ran DeepSeek at high thinking (Pi raises its default, medium, which DeepSeek lacks), Best's
+  tier 1 at low (KNOWN_GAPS G21). The agent never used the `delegate` tool in a Harbor run (G22).
+- Why Best lost to B on two tasks: FAILURES.md F3, F4. Nothing was rerun or changed after the runs.
+
+## 2026-12-12: Checks after the runs (no rerun, nothing in the plugin changed)
+- Harbor's reference solution (no model) on ytmusicapi: reward 0, the same 3 live-network tests fail as for A, B and Best
+  (`experiments/oracle-ytmusicapi/`). No configuration could pass that task in our container (KNOWN_GAPS G23).
+- Paid against list price (RESULTS.md, new table): B paid 2.02x list (DeepSeek's host), Best 1.06x, A 1.00x. At list
+  prices Best cost 12.1x B, not 6.3x.

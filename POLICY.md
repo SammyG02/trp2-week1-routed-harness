@@ -7,13 +7,15 @@ records the names of the rules behind it, written here in `CAPITALS`.
 
 ## The models it may use
 
-| Tier | Model | Maker | Price per million tokens (new input / output / input the provider already has cached) |
-|---|---|---|---|
-| 1 (cheap) | DeepSeek V4.1 Flash | DeepSeek | $0.12 / $0.48 / $0.0024 |
-| 2 (strong) | Gemini 4 Hydrogen | Google | $1.50 / $7.50 / $0.075 |
+| Tier | Model | Maker | Thinking effort | Price per million tokens (new input / output / input the provider already has cached) |
+|---|---|---|---|---|
+| 1 (cheap) | DeepSeek V4.1 Flash | DeepSeek | low | $0.12 / $0.48 / $0.0024 |
+| 2 (strong) | Gemini 4 Hydrogen | Google | medium | $1.50 / $7.50 / $0.075 |
 
 Both go through OpenRouter. Prices were checked on OpenRouter on 9 Dec 2026; [`policy/prices.yaml`](policy/prices.yaml)
-lists each price with its source and date. Tier 2 costs about 12 to 16 times as much as tier 1.
+lists each price with its source and date. Tier 2 costs about 12 to 16 times as much as tier 1. "Thinking effort" is how much the model reasons before it
+answers; each tier always runs at its own effort, so the router changes effort only together with the model.
+(Pinned to DeepSeek without this policy, Pi runs it at high effort: KNOWN_GAPS G21.)
 
 ## Why switching models is not free
 
