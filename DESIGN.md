@@ -6,33 +6,22 @@ v0.8.0 ([POLICY.md](POLICY.md)). Code: [`plugin/src/`](plugin/src/).
 
 ## 1. How a decision is made
 
-Pi asks the virtual model `copperline/auto` which real model to use before **every** model call
-(`pi.registerVirtualModel`, `route()` in `index.ts`). For each call:
-
-1. `features.ts` reads the messages Pi is about to send: call number, run signals (`signals.ts`), paths the
-   session named, prefix size and new tokens, seconds since the last call, whether Pi compacted.
-2. The **engine** gives advice: `{tier, confidence, reason}`. Advice only.
-3. `policy.ts` `decide()` (pure: no clock, no Pi) applies the rules in the order of POLICY.md and returns the
-   tier, the rule ids that fired, the stay/switch estimate and the router's state. **Floors are applied last**,
-   after the engine, the step rules and the cost ceiling, so nothing goes below a floor.
-4. The decision is written to the trace (one JSONL line) and the chosen model and effort go back to Pi.
-
-Requests outside the task's work (`reason: "direct"`, e.g. a compaction summary) stay on the model in use;
-Pi's retries of a failed call stay on the failed model (its cache); `/route off` keeps the model in use.
+Before **every** model call Pi asks the virtual model `copperline/auto` which real model to use (`route()` in
+`index.ts`). `features.ts` reads what Pi is about to send (call number, run signals from `signals.ts`, paths named,
+prefix and new tokens, time since the last call, compaction); the **engine** advises `{tier, confidence, reason}`;
+`policy.ts` `decide()` (pure: no clock, no Pi) applies the rules in POLICY.md's order and returns the tier, the rules
+fired, the stay/switch estimates and the new state. **Floors are applied last**, after the engine, the step rules and
+the cost ceiling. The decision goes to the trace (one JSONL line) and the model and effort back to Pi. Calls outside
+the task's work (a compaction summary) and Pi's retries stay on the model in use; so does everything after `/route off`.
 
 ## 2. Two engines, one interface
 
-`Engine.advise(features, ctx?) → {tier, confidence, reason, usage?, detail?}` (`types.ts`).
-
-| Engine | Uses | Sees |
-|---|---|---|
-| `rules` (`engines/rules.ts`) | no AI model | run signals and call number |
-| `jev` (`engines/jev.ts`) | TypeSafe's Jev 1.14 through OpenRouter, via Pi's `ctx.modelRegistry.classify` (~$0.00003 a call) | the latest tool calls, their results (clipped), the calls before, the agent's last note, the signals |
-
-Jev is asked *which kind of step comes next* (explore / change / verify / finish); `change` maps to the top
-tier, the rest to tier 1, and the confidence is the summed probability. **Neither engine reads the task
-text**, so a sentence planted in a ticket does not reach them. The policy names the engine; `COPPERLINE_ENGINE`
-or `/route engine <name>` swaps it with no policy change. Engine usage is added to Pi with `pi.appendUsage`.
+`Engine.advise(features, ctx?) → {tier, confidence, reason, usage?}` (`types.ts`). `rules` (`engines/rules.ts`)
+uses no AI model and sees the run signals and call number. `jev` (`engines/jev.ts`) asks TypeSafe's Jev 1.14
+(through Pi's `classify`, ~$0.00003 a call) which kind of step comes next, from the latest tool calls, results and
+the agent's last note; `change` maps to the top tier. **Neither reads the task text**, so a sentence planted in a
+ticket does not reach them. The policy names the engine; `COPPERLINE_ENGINE` or `/route engine <name>` swaps it
+with no policy change. In the held-out runs the `rules` engine changed no decision (KNOWN_GAPS G30).
 
 ## 3. Two levels of routing
 
@@ -80,31 +69,25 @@ tasks (CLAIMS.md H5).
 
 ## 5. What a switch loses
 
-Each switch decision records it in the trace (`switchLoses`): the warm cached tokens the old model had, why the
-cache was cold anyway if it was, and how many thinking blocks of other models Pi will not send.
-
-- **The cache.** A model cannot read another model's cache: the next call pays full input price, unless the new
-  model answered earlier in the session and its own cache is still warm (section 4).
-  Observed: `experiments/midrun/route-1/` (Hydrogen read 0 cached tokens after the switch).
-- **The previous model's reasoning.** Pi drops thinking blocks from another model and strips its signatures
-  (pi-ai `dist/api/transform-messages.js`, `transformMessages`). The new model sees tool calls, results and
-  visible text only.
-- **Provider formats.** Google's own API rejects another model's replayed tool calls without a
-  `thought_signature` (400), so a step down into it ended a session (`runs/tuning/p0.3.0/`). Since v0.4.0 every
-  tier goes through one API (OpenRouter), where switches both ways work (`experiments/midrun/route-2-step-down/`).
-- **Effort.** Changing effort on a Gemini 4 model loses the cache (`effort_change_resets_cache` in prices.yaml).
+Each switch records it in the trace (`switchLoses`): the old model's warm cached tokens and the thinking blocks Pi
+will not send.
+- **The cache.** A model cannot read another's cache, so the next call pays full input price, unless the new model
+  answered earlier and its own cache is still warm (section 4). Seen in `experiments/midrun/route-1/`.
+- **The previous model's reasoning.** Pi drops other models' thinking blocks and signatures (pi-ai
+  `transform-messages.js`); the new model sees tool calls, results and visible text only.
+- **Provider formats.** Google's own API rejects replayed tool calls without a `thought_signature` (400), which
+  ended a session after a step down (`runs/tuning/p0.3.0/`). Since v0.4.0 every tier goes through OpenRouter, where
+  switches both ways work (`experiments/midrun/route-2-step-down/`).
+- **Effort.** Changing effort on a Gemini 4 model also loses its cache (`effort_change_resets_cache`, prices.yaml).
 
 ## 6. Compaction
 
-Pi compacts when the context passes the model's window minus 16,384 tokens (Pi `docs/compaction.md`; both pool
-models have 1M-token windows) and keeps the last 20,000 tokens. The router treats a compaction as a **cache
-reset**: when a `compactionSummary` follows the last answer, the prefix is 0 and the whole context counts as new,
-so the next call is priced cold. The summary call itself stays on the model in use (`DIRECT-KEEP-MODEL`).
-**Where this stops holding:** Pi 1.8.0 routes a call *before* it decides to compact, then sends that call with the
-compacted context. So the first call after an automatic compaction is priced on the old, warm context; the next
-decision records `compactedBeforeLastCall` (`experiments/compaction/`: priced $0.00042, really $0.00147, 0 of 9,410
-tokens cached). The summary is recognised as Pi sends it to the router: a user message with Pi's summary prefix.
-Floors and money spent live in the router's state, so they survive compaction.
+Pi compacts near the model's window (1M tokens for both models) and keeps the last 20,000 tokens. The router treats a
+compaction as a **cache reset**: the prefix is 0 and the next call is priced cold; the summary call stays on the
+model in use. **Where this stops holding:** Pi 1.8.0 routes a call *before* it decides to compact, so the first call
+after an automatic compaction is priced warm and runs cold; the next decision records `compactedBeforeLastCall`
+(`experiments/compaction/`: priced $0.00042, really $0.00147). No held-out run compacted. Floors and money spent live
+in the router's state, so they survive compaction.
 
 ## 7. Does a model change take effect at the next call?
 
