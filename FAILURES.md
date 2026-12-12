@@ -71,7 +71,8 @@ rule (it counts sub-task and engine spend toward the budget, reports the latency
 no floors; KNOWN_GAPS G15). The last change makes S1 impossible in our runs; it is scored as written anyway.
 
 **Why none happened:** all three were rated unlikely because their causes had been removed before the interim: S1 by
-the floor test and, since plugin 0.3.0, a refusal at start-up; S2 by moving every call to OpenRouter, whose 429 Pi
+the floor test (and, after the predictions were frozen, plugin 0.3.0's refusal at start-up made it impossible:
+commit `3e2dc62`, 10 Dec 15:37, after the interim commit at 11:14; G15); S2 by moving every call to OpenRouter, whose 429 Pi
 retries; S3 by checking that Pi reads OpenRouter's cached tokens for both models.
 
 **What the predictions missed:** two things no scenario covered. First, the agent looking up the upstream fix

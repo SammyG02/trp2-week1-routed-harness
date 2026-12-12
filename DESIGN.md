@@ -104,13 +104,10 @@ so the next call is priced cold. The summary call itself stays on the model in u
 compacted context. So the first call after an automatic compaction is priced on the old, warm context; the next
 decision records `compactedBeforeLastCall` (`experiments/compaction/`: priced $0.00042, really $0.00147, 0 of 9,410
 tokens cached). The summary is recognised as Pi sends it to the router: a user message with Pi's summary prefix.
-Floors and money spent live in the router's state (stored by Pi on the session branch), so they survive
-compaction removing the messages that set them.
+Floors and money spent live in the router's state, so they survive compaction.
 
 ## 7. Does a model change take effect at the next call?
 
-Yes. Tested on Pi 1.8.0 in a container: `experiments/midrun/route-1/` — the call after the `auth/` read was
-routed to tier 3 (policy v0.2.0, which had three tiers) and Pi's session file shows that call answered by that model; every router decision matches
-the model Pi recorded. `scripts/check_routing_matches.py` repeats the check over every committed trace: on
-11 Dec, 30 traces and 750 routed requests (the 5 held-out Best runs, retries and the forced compactions included),
-0 mismatches between the model routed and the model that answered.
+Yes. `experiments/midrun/route-1/` (Pi 1.8.0 in a container): the call after the `auth/` read was routed to the
+floor tier and Pi's session file shows it answered by that model. `scripts/check_routing_matches.py` repeats the
+check over every committed trace: 750 routed requests in 30 traces (188 in the held-out Best runs), 0 mismatches.

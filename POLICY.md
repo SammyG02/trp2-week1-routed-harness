@@ -47,8 +47,9 @@ steps it takes for the switch to pay for itself.
    | `UP-SAME-FILE-EDITS` | the same file was edited 3 times in the last 8 steps | Going in circles |
    | `UP-NO-PROGRESS` | after the first sign of progress (a file changed or a test run that passed), 6 steps in a row changed no file and passed no test (reading and exploring before that first sign does not count). A passing test run on unchanged code counts as that first sign (KNOWN_GAPS G26) | Not getting anywhere |
 
-4. **Step down when calm, and only if it saves money** (`DOWN-CALM-AND-PAYS`). After 6 calm steps in a row,
-   the router may go down one tier, but only if the switch pays for itself within 5 steps. If not, it
+4. **Step down when calm, and only if it saves money** (`DOWN-CALM-AND-PAYS`). After 6 calm steps in a row (a calm step is one where
+   no step-up rule fired and the model did not change; failures already counted by an earlier step-up do not
+   make a step un-calm), the router may go down one tier, but only if the switch pays for itself within 5 steps. If not, it
    stays and records `DOWN-CALM-AND-PAYS:BLOCKED`.
 5. **Don't switch back and forth** (`HOLD-MIN-GAP`). At least 3 steps between two switches, because each
    switch throws the cache away.
@@ -115,7 +116,7 @@ policy lacks, or could not be read: moved to the nearest tier, or started over).
 | Version | Date | Change |
 |---|---|---|
 | 0.8.0 | 10 Dec | No routing rule changed. The budget also counts sub-tasks and engine questions; the 60-second target is measured and reported; a policy file without floors is refused |
-| 0.7.0 | 9 Dec | No-progress rule counts only after the first change; rules engine ignores the task text (tuning: both moved exploring tasks to the expensive model) |
+| 0.7.0 | 9 Dec | No-progress rule counts only after the first sign of progress (a change, or a passing test run: KNOWN_GAPS G26); rules engine ignores the task text (tuning: both moved exploring tasks to the expensive model) |
 | 0.6.0 | 9 Dec | Sub-tasks (delegate) added |
 | 0.5.0 | 9 Dec | Tier 1 = DeepSeek V4.1 Flash; engine jev available |
 | 0.4.0 | 9 Dec | Tier 1 through OpenRouter (a step down to Google's own service broke the session) |
