@@ -28,9 +28,10 @@ steps it takes for the switch to pay for itself.
 ## The rules, in the order they are applied
 
 1. **Start** (`START-TIER`). A task starts on tier 1.
-   *Why start cheap and step up, not start strong and step down:* in our trial runs the cheap model solved
-   5 tasks out of 5 for $0.011 to $0.027 each. The strong model failed one task twice (on the format of an error message, not the
-   bug; KNOWN_GAPS G19) and spent about $0.03 on its first 6 steps alone. Starting on tier 2 would pay for those steps on every task, because coming
+   *Why start cheap and step up, not start strong and step down:* cost. The strong model spent about $0.03 on
+   its first 6 steps alone in each trial run, more than the cheap model's whole run ($0.011 to $0.027). The cheap
+   model's 5 trial passes are weaker evidence than they looked: in 4 of them it had downloaded the project's own
+   code from the internet first (KNOWN_GAPS G28). Starting on tier 2 would pay for those steps on every task, because coming
    down takes 6 calm steps (rule 4). Trouble shows at the step it happens, so stepping up is quick; that a
    task is easy only shows after several calm steps. Starting on tier 2 was never tried (KNOWN_GAPS G19).
 2. **Advice** (`ENGINE-ADVICE`). An "engine" may suggest a tier. Its suggestion counts only if it is at
@@ -99,6 +100,15 @@ Changing the engine changes no rule on this page.
   `COPPERLINE_OFF=1` starts Pi with routing off.
 - `/route engine jev` or `/route engine rules` swaps the engine for the session.
 - Every decision is written as one line to a trace file (`~/.copperline/traces/`, or the run's log folder).
+- The receipt and `/route` price calls at **list prices**; OpenRouter billed DeepSeek at about twice list in our
+  held-out runs (KNOWN_GAPS G16), so for tier 1 the real bill can be higher than the receipt says.
+
+**Other names a decision can record** (built into the code, not set in the policy file): `DIRECT-KEEP-MODEL` (a
+call outside the task's work, such as a compaction summary, stays on the model in use); `RETRY-SAME-MODEL` (Pi retries
+a failed call on the same model and cache); `ROUTER-OFF` (routing is off); `ENGINE-ADVICE-INVALID` (the engine's
+answer was unusable and was ignored); `NO-STEP-DOWN-RULE` (the engine advised going down, but the policy has no
+step-down rule); `STATE-TIER-OUT-OF-RANGE` and `STATE-INVALID-RESET` (the saved router state named a tier this
+policy lacks, or could not be read: moved to the nearest tier, or started over).
 
 ## Version history
 

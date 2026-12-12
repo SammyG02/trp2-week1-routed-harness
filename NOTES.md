@@ -365,3 +365,4 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
 - Same review: POLICY.md described `UP-NO-PROGRESS` as starting only after the first code change; the code also
   starts it at a passing test run (G26). POLICY.md corrected; code unchanged.
 
+- Same review, second round: the tuning runs had the same lookups (G28); POLICY.md rule 1 now rests on cost, not on the cheap model's tuning passes.

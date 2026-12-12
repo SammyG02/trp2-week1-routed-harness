@@ -49,7 +49,7 @@ If you run the router in the second test:
   again and again, no progress), and back down when things are calm and the switch pays for itself.
 - Work that touches `payments/` or `auth/` always runs on the strong model.
 - `/route` explains the last decisions in plain words and the cost so far. Each task ends with a receipt: which
-  models ran, the cost, the share read from cache, and an estimate of the cost on the strong model alone.
+  models ran, the cost at list prices (the real bill for the cheap model was about twice that), the share read from cache, and an estimate of the cost on the strong model alone.
 - The rules are one page, [POLICY.md](POLICY.md).
 
 ## How to turn it off

@@ -61,33 +61,30 @@ cost     = (cached − tail)·cache_read + tail·input + (prompt − cached)·in
            out  = the session's average output per call
 ```
 
-It also prices the steady state (each later call warm, on either model) and the **payback**: how many later
-calls repay the switch's extra cost. Example from `runs/smoke/routed-2/` (22,403-token prompt): the first
-Hydrogen call after a switch cost $0.034; the next ones, ~90% from cache, $0.006–0.007. A step **down** only
-happens if it pays back within 5 calls. **Every** decision after the first records staying priced against each
-other tier (`estimates`: `stayUsd`, `switchUsd`, payback), whether or not a switch was weighed, and the next
-decision records the usage the provider reported for that call (`previousCallUsage`), so estimates can be checked
-against bills.
-Checked on 255 recorded tuning calls (`experiments/estimate-check/`): first calls after a switch cost 0.91x
-the estimate (median; 0.60x before switch-back pricing), calls that stay 1.05x, totals within 9%. On the held-out
-Best runs (`experiments/estimate-check-heldout/`, 178 calls): switches 0.80x (9), stays 1.02x, total within 11%. The estimator
-uses list prices; OpenRouter bills DeepSeek at the serving host's price (0.89x–2.10x list,
-`experiments/openrouter-hosts/`).
+It also prices the steady state (each later call warm) and the **payback**: how many later calls repay the
+switch's extra cost (`runs/smoke/routed-2/`: the first Hydrogen call after a switch $0.034, the next ones, ~90% from
+cache, $0.006–0.007). Every decision records staying priced against each other tier (`estimates`), and the next
+decision records the usage the provider reported (`previousCallUsage`), so estimates can be checked against bills:
+switches 0.91x the estimate and stays 1.05x (median, 255 tuning calls, `experiments/estimate-check/`); 0.80x and
+1.02x on the held-out Best runs (178 calls, `experiments/estimate-check-heldout/`), at list prices. OpenRouter bills
+DeepSeek at the serving host's price (0.89x–2.10x list, `experiments/openrouter-hosts/`; G16).
 
-**When a step-up pays.** Step-ups are not gated by price (only the floors and the cost ceiling limit them): a
-trouble signal says the cheap tier is failing, and a call's price says nothing about that. They are priced and
-recorded all the same. In the 6 held-out step-ups (`traces/`, decisions with an `UP-` rule and a tier change) the first
-Hydrogen call was estimated at $0.015–0.089 against $0.0002–0.0008 for staying, 21–196x. Over a whole task, Best
-cost $0.08–0.52 more than B on the 4 tasks where it stepped up (RESULTS.md, "Task by task"). If a passed task is worth
-what A paid per pass ($1.12), a step-up pays only if it raises the chance of passing by about 7–46 percentage points.
-Nothing in our runs shows it did: Best passed 1 of those 4 tasks (CLAIMS.md H5), on one run each.
+**When a switch pays.** A step **down** happens only if it pays back within 5 calls. With tiers about 12x apart that
+test never bound: all 3 held-out step-downs and all 5 blocked ones had a payback of 0 calls, so the calm-steps count
+did all the blocking (the `:BLOCKED` label does not say which). Step-**ups** are not gated by price, since a trouble
+signal says the cheap tier is failing; they are priced all the same. In the 6 held-out step-ups the first Hydrogen
+call was estimated at 21–196x the cost of staying ($0.015–0.089 against $0.0002–0.0008), and Best cost $0.08–0.52
+more than B on the 4 tasks where it stepped up (RESULTS.md). Valuing a pass at A's cost per pass ($1.12), a step-up
+pays only if it raises the chance of passing by about 7–46 points. Nothing shows it did: Best passed 1 of those 4
+tasks (CLAIMS.md H5).
 
 ## 5. What a switch loses
 
 Each switch decision records it in the trace (`switchLoses`): the warm cached tokens the old model had, why the
 cache was cold anyway if it was, and how many thinking blocks of other models Pi will not send.
 
-- **The cache.** A model cannot read another model's cache: the next call pays full input price (section 4).
+- **The cache.** A model cannot read another model's cache: the next call pays full input price, unless the new
+  model answered earlier in the session and its own cache is still warm (section 4).
   Observed: `experiments/midrun/route-1/` (Hydrogen read 0 cached tokens after the switch).
 - **The previous model's reasoning.** Pi drops thinking blocks from another model and strips its signatures
   (pi-ai `dist/api/transform-messages.js`, `transformMessages`). The new model sees tool calls, results and

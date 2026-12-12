@@ -70,7 +70,7 @@ Owner: **U** = Samuel, **C** = Claude, **U+C** = together. Requirement/deliverab
 - [x] **P5.7 (C)** *Done: 0ab2d9f (runs), 0d4b9a4 (traces).* `runs/` + `traces/` committed; outcomes attached.
 - [x] **P5.8 (C)** *Done: 0d4b9a4.* RESULTS.md generated (one table; where Best did worse than A). (F7)
 - [x] **P5.9 (C)** *Done 11 Dec: F3–F4, Brier 0.0022.* FAILURES.md matched to predictions + Brier score by script. (F8)
-- [ ] **P5.10 (U+C)** *Written 11–12 Dec (H1–H7, G21–G27); Samuel's review left.* CLAIMS.md + KNOWN_GAPS.md. (F9)
+- [ ] **P5.10 (U+C)** *Written 11–12 Dec (H1–H7, G21–G28); Samuel's review left.* CLAIMS.md + KNOWN_GAPS.md. (F9)
 - [ ] **P5.11 (U+C)** *Written 11 Dec; Samuel's review left.* MEMO.md. (F10)
 - [ ] **P5.12 (U+C)** Interview prep: 5 random Best decisions, weakest claim, each figure's computation; the Pi 429 finding (NOTES.md 8 Dec, P1.3; README finding 2, G10, CLAIMS C10).
 - [ ] **P5.13 (U)** Submit link + final commit (target 20:00 EAT).
