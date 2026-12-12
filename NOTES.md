@@ -366,3 +366,4 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
   starts it at a passing test run (G26). POLICY.md corrected; code unchanged.
 
 - Same review, second round: the tuning runs had the same lookups (G28); POLICY.md rule 1 now rests on cost, not on the cheap model's tuning passes.
+- Round 5 of the review: the engine changed no held-out decision (G30); no difference in DeepSeek's reasoning between B (high) and Best (low) was seen, so the docs no longer blame low thinking (G21).

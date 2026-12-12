@@ -49,8 +49,10 @@ steps it takes for the switch to pay for itself.
 
 4. **Step down when calm, and only if it saves money** (`DOWN-CALM-AND-PAYS`). After 6 calm steps in a row (a calm step is one where
    no step-up rule fired and the model did not change; failures already counted by an earlier step-up do not
-   make a step un-calm), the router may go down one tier, but only if the switch pays for itself within 5 steps. If not, it
-   stays and records `DOWN-CALM-AND-PAYS:BLOCKED`.
+   make a step un-calm), the router may go down one tier, but only if the switch pays for itself within 5 steps. If a step down is
+   asked for (by the engine) but the session is not calm long enough or the switch does not pay, it stays and
+   records `DOWN-CALM-AND-PAYS:BLOCKED`. With our two tiers a step down always pays at once, so in our runs every
+   block came from the calm count (DESIGN.md §4).
 5. **Don't switch back and forth** (`HOLD-MIN-GAP`). At least 3 steps between two switches, because each
    switch throws the cache away.
 6. **Budget** (`COST-CEILING`). Once a task has spent $0.50 at list prices, the router stops stepping up.

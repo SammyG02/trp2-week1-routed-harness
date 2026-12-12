@@ -29,13 +29,14 @@ own tests; each run once in each of three set-ups ([RESULTS.md](RESULTS.md)):
   was also the fastest. Hydrogen is the cheapest of Google's Gemini 4 models; against a dearer model the savings
   could differ.
 - **Where the router went wrong** ([FAILURES.md](FAILURES.md)): on one task it moved to the strong model, whose fix
-  failed the same tests as the strong model's own run; on another the cheap model, set by our policy to think less
-  than in set-up B, wrote an incomplete fix.
+  failed the same tests as the strong model's own run; on another the cheap model, back in charge after a step
+  down, wrote an incomplete fix. Neither loss tells us what the router should have done, because set-up B passed
+  both only after reading the published fix.
 - **How far to trust this:** 5 tasks, one run each. One task (YouTube Music) cannot be passed in our set-up at all:
   its tests need the live service, and even the project's own fix fails them.
 
 **Next step:** repeat the test with the network limited to the model provider, and with the router's cheap tier
-thinking as much as set-up B did, on tasks it has not seen. Choose between the cheap model alone and the router
+set to the same thinking level as set-up B, on tasks it has not seen. Choose between the cheap model alone and the router
 only after that. If a rule like "payments and login code always gets the strong model" matters more to you than
 cost, only the router gives it (it was not exercised on these tasks: none touched such code).
 
