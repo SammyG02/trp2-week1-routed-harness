@@ -84,6 +84,26 @@ def call_costs(u: dict, model: str, prices: dict) -> dict:
     return {"paid": paid, "list": listed, **{k: v * scale for k, v in parts.items()}}
 
 
+FETCH = re.compile(r"curl|wget|git clone|git ls-remote|pip3? download|urlopen|pypi\.org|github\.com|githubusercontent")
+
+
+def upstream_fetches(sessions: list[Path], task_id: str) -> list[str]:
+    """Shell commands that fetched the task's own project from the internet (its repository or its released
+    packages): `<session file>:<line>` for each. The task containers have internet access (KNOWN_GAPS G25)."""
+    project = re.sub(r"-\d+(_interface)?$", "", task_id.split("__", 1)[-1]).lower()
+    found = []
+    for f in sessions:
+        for n, line in enumerate(f.read_text().splitlines(), 1):
+            m = json.loads(line).get("message") or {}
+            if m.get("role") != "assistant":
+                continue
+            for c in m.get("content") or []:
+                cmd = str((c.get("arguments") or {}).get("command", "")) if c.get("type") == "toolCall" else ""
+                if FETCH.search(cmd) and project in cmd.lower():
+                    found.append(f"{f}:{n}")
+    return found
+
+
 def one_run(d: Path, prices: dict) -> dict:
     """Everything one task's run gives: outcome, calls, costs, times. d = <runs-root>/<config>/<id>."""
     r: dict = {"dir": str(d), "status": "no run"}
@@ -126,7 +146,7 @@ def one_run(d: Path, prices: dict) -> dict:
                 switches += 1
             models.append(model)
     r.update(calls=len(calls), tokens=tok, cost=tot, latencies=lat, switches=switches,
-             models=sorted(set(models)))
+             models=sorted(set(models)), fetches=upstream_fetches(sessions, d.name))
 
     # Best: helpers and engine questions, and the decision records.
     other, decisions, trace_files = 0.0, [], sorted(t.glob("agent/copperline/*.jsonl"))
@@ -213,6 +233,25 @@ def main() -> None:
         s = summary[c]
         ratio = f"{s['paidCalls'] / s['listCalls']:.2f}" if s["listCalls"] else "—"
         L.append(f"| {c} | {fmt_usd(s['paidCalls'])} | {fmt_usd(s['listCalls'])} | {ratio} |")
+    L.append("")
+
+    # Runs whose agent fetched the project's own code from the internet (KNOWN_GAPS G25).
+    L.append("## Runs that fetched the project's own code from the internet\n")
+    L.append("The task containers have internet access. A run is listed when one of its shell commands downloaded the "
+             "task's own project (its repository or a released package): first such command and how many. Whether what "
+             "it fetched already contained the fix is judged by reading the session, in KNOWN_GAPS G25.\n")
+    L.append("| Config | Task | Result | Commands | First one |")
+    L.append("|---|---|---|---|---|")
+    any_fetch = False
+    for c in CONFIGS:
+        for i in ids:
+            r = data[c][i]
+            if r.get("fetches"):
+                any_fetch = True
+                first = r["fetches"][0].replace(str(runs) + "/", "")
+                L.append(f"| {c} | {i} | {r['status']} | {len(r['fetches'])} | `{first}` |")
+    if not any_fetch:
+        L.append("| — | none | | | |")
     L.append("")
 
     # Where Best did worse than A, task by task.

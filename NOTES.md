@@ -358,3 +358,10 @@ figures from `scripts/summarize_trial.py` and `scripts/session_calls.py`.
   (`experiments/oracle-ytmusicapi/`). No configuration could pass that task in our container (KNOWN_GAPS G23).
 - Paid against list price (RESULTS.md, new table): B paid 2.02x list (DeepSeek's host), Best 1.06x, A 1.00x. At list
   prices Best cost 12.1x B, not 6.3x.
+- **Found by an independent review of the run files: the task containers have internet access, and agents read the
+  maintainers' fix online** in all 4 of B's passes and in Best's copier pass; A never fetched anything (KNOWN_GAPS
+  G25; RESULTS.md now lists every such run). Counting only runs that did not see the fix: A 2, Best 1, B 0. The memo
+  no longer recommends the cheap model alone. Not rerun.
+- Same review: POLICY.md described `UP-NO-PROGRESS` as starting only after the first code change; the code also
+  starts it at a passing test run (G26). POLICY.md corrected; code unchanged.
+

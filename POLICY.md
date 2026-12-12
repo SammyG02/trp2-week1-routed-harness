@@ -44,7 +44,7 @@ steps it takes for the switch to pay for itself.
    | `UP-FAILED-COMMANDS` | 2 shell commands really failed in the last 8 steps (a search finding nothing is not a failure) | The model is stuck |
    | `UP-FAILING-TESTS` | 2 test runs reported failures in the last 8 steps | The fix is harder than it looked |
    | `UP-SAME-FILE-EDITS` | the same file was edited 3 times in the last 8 steps | Going in circles |
-   | `UP-NO-PROGRESS` | after the agent has started changing code, 6 steps in a row changed no file and passed no test (reading and exploring before the first change does not count) | Not getting anywhere |
+   | `UP-NO-PROGRESS` | after the first sign of progress (a file changed or a test run that passed), 6 steps in a row changed no file and passed no test (reading and exploring before that first sign does not count). A passing test run on unchanged code counts as that first sign (KNOWN_GAPS G26) | Not getting anywhere |
 
 4. **Step down when calm, and only if it saves money** (`DOWN-CALM-AND-PAYS`). After 6 calm steps in a row,
    the router may go down one tier, but only if the switch pays for itself within 5 steps. If not, it

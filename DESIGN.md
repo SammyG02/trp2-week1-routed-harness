@@ -38,7 +38,7 @@ or `/route engine <name>` swaps it with no policy change. Engine usage is added 
 
 | Level | When | Context the model receives | What it costs |
 |---|---|---|---|
-| 1: between calls | every call of the session | Pi's whole context, unchanged (the plugin never rewrites a request) | the next call on the new model reads no cache (section 4) |
+| 1: between calls | every call of the session | Pi's whole context, unchanged (the plugin never rewrites a request) | the next call on the new model reads no cache, unless that model answered earlier in the session and its cache is still warm (then it reads its own last prompt: section 4) |
 | 2: sub-tasks (`delegate` tool, `delegate.ts`) | when the agent calls `delegate` | only the spec the agent wrote, a 3-line header, the files it names, and the repository on disk; a fresh `pi --no-session --no-extensions` with read-only tools for search/review | the child's calls (reported with `appendUsage`, traced, in the receipt) plus the parent's call that writes the spec; no warm cache is lost, the child starts empty |
 
 The tier of a sub-task comes from `delegate.tiers` by kind (search 1, review 2, edit 1), raised by any floor the
@@ -73,6 +73,14 @@ the estimate (median; 0.60x before switch-back pricing), calls that stay 1.05x, 
 Best runs (`experiments/estimate-check-heldout/`, 178 calls): switches 0.80x (9), stays 1.02x, total within 11%. The estimator
 uses list prices; OpenRouter bills DeepSeek at the serving host's price (0.89x–2.10x list,
 `experiments/openrouter-hosts/`).
+
+**When a step-up pays.** Step-ups are not gated by price (only the floors and the cost ceiling limit them): a
+trouble signal says the cheap tier is failing, and a call's price says nothing about that. They are priced and
+recorded all the same. In the 6 held-out step-ups (`traces/`, decisions with an `UP-` rule and a tier change) the first
+Hydrogen call was estimated at $0.015–0.089 against $0.0002–0.0008 for staying, 21–196x. Over a whole task, Best
+cost $0.08–0.52 more than B on the 4 tasks where it stepped up (RESULTS.md, "Task by task"). If a passed task is worth
+what A paid per pass ($1.12), a step-up pays only if it raises the chance of passing by about 7–46 percentage points.
+Nothing in our runs shows it did: Best passed 1 of those 4 tasks (CLAIMS.md H5), on one run each.
 
 ## 5. What a switch loses
 

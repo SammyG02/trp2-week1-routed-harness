@@ -18,6 +18,22 @@ Model calls only (helpers and engine are in the table above). Paid = what the pr
 | B | $0.1524 | $0.0756 | 2.02 |
 | Best | $0.9671 | $0.9119 | 1.06 |
 
+## Runs that fetched the project's own code from the internet
+
+The task containers have internet access. A run is listed when one of its shell commands downloaded the task's own project (its repository or a released package): first such command and how many. Whether what it fetched already contained the fix is judged by reading the session, in KNOWN_GAPS G25.
+
+| Config | Task | Result | Commands | First one |
+|---|---|---|---|---|
+| B | nesquena__hermes-webui-330_interface | passed | 7 | `B/nesquena__hermes-webui-330_interface/jobs/smoke/nesquena__hermes-webui-330_inter__noNs8TQ/agent/pi/sessions/2026-12-11T12-56-39-242Z_01a2652d-5449-76ad-bb02-47f823de2b16.jsonl:44` |
+| B | pyinfra-dev__pyinfra-1679_interface | passed | 6 | `B/pyinfra-dev__pyinfra-1679_interface/jobs/smoke/pyinfra-dev__pyinfra-1679_interf__oeVaYKk/agent/pi/sessions/2026-12-11T13-06-42-554Z_01a26536-88f5-734f-8b73-65b6c789576e.jsonl:29` |
+| B | copier-org__copier-2646 | passed | 10 | `B/copier-org__copier-2646/jobs/smoke/copier-org__copier-2646__PLiE5uJ/agent/pi/sessions/2026-12-11T13-14-13-330Z_01a2653d-69d0-7330-b67c-e39310ad6995.jsonl:44` |
+| B | olofk__fusesoc-776_interface | passed | 5 | `B/olofk__fusesoc-776_interface/jobs/smoke/olofk__fusesoc-776_interface__LbsmAMy/agent/pi/sessions/2026-12-11T13-46-26-118Z_01a2655a-e7c4-7343-ad3e-d540c7e5f0fe.jsonl:41` |
+| B | sigma67__ytmusicapi-909_interface | failed | 5 | `B/sigma67__ytmusicapi-909_interface/jobs/smoke/sigma67__ytmusicapi-909_interfac__JqEDwEa/agent/pi/sessions/2026-12-11T13-53-38-069Z_01a26561-7f13-77e1-89d1-014b367bd816.jsonl:27` |
+| Best | pyinfra-dev__pyinfra-1679_interface | failed | 1 | `Best/pyinfra-dev__pyinfra-1679_interface/jobs/smoke/pyinfra-dev__pyinfra-1679_interf__EWBrT94/agent/pi/sessions/2026-12-11T13-06-42-172Z_01a26536-877b-7040-b78a-d85d81686858.jsonl:28` |
+| Best | copier-org__copier-2646 | passed | 2 | `Best/copier-org__copier-2646/jobs/smoke/copier-org__copier-2646__xZvWMK3/agent/pi/sessions/2026-12-11T13-14-14-490Z_01a2653d-6e55-741e-be2a-6e0c85a1b3cf.jsonl:48` |
+| Best | olofk__fusesoc-776_interface | passed | 1 | `Best/olofk__fusesoc-776_interface/jobs/smoke/olofk__fusesoc-776_interface__FAnoNJr/agent/pi/sessions/2026-12-11T13-46-27-097Z_01a2655a-eb97-70fb-88b6-32028fe21db0.jsonl:51` |
+| Best | sigma67__ytmusicapi-909_interface | failed | 4 | `Best/sigma67__ytmusicapi-909_interface/jobs/smoke/sigma67__ytmusicapi-909_interfac__7fqSXJT/agent/pi/sessions/2026-12-11T13-53-39-748Z_01a26561-85a2-7475-a76a-5034c935306b.jsonl:41` |
+
 ## Where Best did worse than A
 
 - **Passed by A, not by Best:** none.
