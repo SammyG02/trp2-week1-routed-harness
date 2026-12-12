@@ -51,7 +51,9 @@ If you run the router in the second test:
 - Work that touches `payments/` or `auth/` runs on the strong model, for every path the router can see in the
   session (a path built inside a script can be missed: [KNOWN_GAPS.md](KNOWN_GAPS.md), item G5).
 - `/route` explains the last decisions in plain words and the cost so far. Each task ends with a receipt: which
-  models ran, the cost at list prices (the real bill for the cheap model was about twice that), the share read from cache, and an estimate of the cost on the strong model alone.
+  models ran, the cost at list prices (the real bill for the cheap model was about twice that), the share read from cache, and a rough estimate of
+  the cost on the strong model alone (same steps priced on it; on our tasks it came to between half and 1.4 times what the strong model's own
+  runs cost).
 - The rules are one page, [POLICY.md](POLICY.md).
 
 ## How to turn it off

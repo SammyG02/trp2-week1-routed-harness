@@ -118,7 +118,7 @@ policy lacks, or could not be read: moved to the nearest tier, or started over).
 | Version | Date | Change |
 |---|---|---|
 | 0.8.0 | 10 Dec | No routing rule changed. The budget also counts sub-tasks and engine questions; the 60-second target is measured and reported; a policy file without floors is refused |
-| 0.7.0 | 9 Dec | No-progress rule counts only after the first sign of progress (a change, or a passing test run: KNOWN_GAPS G26); rules engine ignores the task text (tuning: both moved exploring tasks to the expensive model) |
+| 0.7.0 | 9 Dec | No-progress rule counts only after the first change (as written then; the code also counts a passing test run as the first sign: KNOWN_GAPS G26); rules engine ignores the task text (tuning: both moved exploring tasks to the expensive model) |
 | 0.6.0 | 9 Dec | Sub-tasks (delegate) added |
 | 0.5.0 | 9 Dec | Tier 1 = DeepSeek V4.1 Flash; engine jev available |
 | 0.4.0 | 9 Dec | Tier 1 through OpenRouter (a step down to Google's own service broke the session) |
