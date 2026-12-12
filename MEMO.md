@@ -33,7 +33,8 @@ A pilot: five recent GitHub issues (SWE-rebench), judged by each project's own t
   its tests need the live service, and even the project's own fix fails them.
 
 The repeat test should also give the router's cheap tier the same thinking setting as set-up B. If "payments and
-login code always gets the strong model" matters more than cost, only the router gives it (not exercised here).
+login code always gets the strong model" matters more than cost, the router gives it while running the rest
+cheaply; set-up A gives it at 2.3 times the router's cost (not exercised here).
 
 ## What an engineer will see
 

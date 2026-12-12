@@ -29,7 +29,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (evidence exists)
 | F6 | `traces/` — one JSONL record per decision in the Best runs | P5.6, P5.7 | `traces/` | Switch economics / Explanation | ✅ |
 | F7 | RESULTS.md — one table, A/B/Best on held-out ids only; says plainly where Best did worse than A | P4.8, P5.8 | RESULTS.md | Results integrity | ✅ |
 | F8 | FAILURES.md — every plugin failure, matched to PREDICTIONS scenarios | L2, P5.9 | FAILURES.md (F1–F4, I1–I3, Brier 0.0022) | Failure prediction 10% | ✅ |
-| F9 | CLAIMS.md (confidence + file:lines) + KNOWN_GAPS.md (every gap) | L1, P5.10 | KNOWN_GAPS.md (G1–G30); CLAIMS.md (C1–C10, H1–H7) | Calibrated claims 15% | ✅ |
+| F9 | CLAIMS.md (confidence + file:lines) + KNOWN_GAPS.md (every gap) | L1, P5.10 | KNOWN_GAPS.md (G1–G31); CLAIMS.md (C1–C10, H1–H7) | Calibrated claims 15% | ✅ |
 | F10 | MEMO.md — one page to the VP, recommendation first | P5.11 | MEMO.md | Explanation | ✅ |
 | OWN | A finding nobody asked for, with evidence (the final doc's example: "provider behaviour the documentation gets wrong") | P1.4, P1.5, P1.6 | README "What we found that the documentation does not say" (4 findings): `experiments/openrouter-hosts/`, `experiments/estimate-check/`, `runs/tuning/p0.3.0/`, `runs/smoke/pi/` | Ownership 5% | ✅ |
 
